@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 import subprocess
 import time
-import urllib.request
+
+from client import Client
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -47,12 +48,7 @@ def counter(output, name):
 
 
 def request(path, payload=None):
-    body = None if payload is None else json.dumps(payload).encode()
-    req = urllib.request.Request(
-        "http://127.0.0.1:8080" + path, data=body,
-        headers={"Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(req, timeout=10) as response:
+    with client.open(path, "POST" if payload is not None else "GET", payload) as response:
         return response.status, response.headers, json.load(response)
 
 
@@ -114,4 +110,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    client = Client().login()
+    try:
+        main()
+    finally:
+        client.logout()

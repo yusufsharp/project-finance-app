@@ -11,10 +11,10 @@ import json
 from pathlib import Path
 import subprocess
 import time
-import urllib.error
-import urllib.request
 import uuid
 from zoneinfo import ZoneInfo
+
+from client import Client
 
 ROOT = Path(__file__).resolve().parents[1]
 PG_NODES = ("pg1", "pg2", "pg3")
@@ -52,11 +52,8 @@ def wait_for(description, function, timeout=90):
 
 
 def request(path, payload=None):
-    req = urllib.request.Request("http://127.0.0.1:8080" + path,
-                                 data=None if payload is None else json.dumps(payload).encode(),
-                                 headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=10) as response:
-        return response.status, dict(response.headers), json.load(response)
+    with client.open(path, "POST" if payload is not None else "GET", payload) as response:
+        return response.status, response.headers, json.load(response)
 
 
 def create():
@@ -227,6 +224,7 @@ def main():
 
 
 if __name__ == "__main__":
+    client = Client().login()
     try:
         main()
     except Exception as error:
@@ -237,3 +235,4 @@ if __name__ == "__main__":
         output = ROOT / "output" / "hw5"
         output.mkdir(parents=True, exist_ok=True)
         (output / "report.json").write_text(json.dumps(REPORT, ensure_ascii=False, indent=2) + "\n")
+        client.logout()

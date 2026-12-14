@@ -6,26 +6,30 @@
 
 ```sh
 cd /Users/marat/project-finance-tracker/project-finance-app
+python3 scripts/start_hw5.py
 docker compose config --quiet
-docker compose up --build -d --wait
 docker compose ps
 ```
 
-Для первого запуска без `.env` вместо первых команд Compose используется `python3 scripts/start_hw5.py`: он создаёт секреты и при необходимости переносит старые данные. Для уже настроенного проекта достаточно команд выше.
+С ДЗ 7 проверяйте интерфейс по HTTPS. [Вход и доверие локальному CA](HW7.md#запуск-и-вход). Для всех следующих команд curl с финансовыми данными откройте сессию администратора в терминале. При истечении сессии повторите команду.
+
+```sh
+python3 scripts/client.py login
+```
 
 **Ожидается:** Compose собирает/запускает проект; 16 основных сервисов healthy. Если ранее выполнялся restore, может быть также 17-й сервис db-restore. Единственный опубликованный прикладной порт — `127.0.0.1:8080`; у БД, брокера, Redis и etcd публичных портов нет.
 
 ```sh
-curl -i http://127.0.0.1:8080/health/frontend
-curl -i http://127.0.0.1:8080/health/ready
-curl -i http://127.0.0.1:8080/api
+curl --cacert output/hw7/pki/ca.crt -i https://127.0.0.1:8080/health/frontend
+curl --cacert output/hw7/pki/ca.crt -i https://127.0.0.1:8080/health/ready
+curl --cacert output/hw7/pki/ca.crt -i https://127.0.0.1:8080/api
 ```
 
 **Ожидается:** 200, `ok`; 200, `{"ready": true}`; 200, `{"message": "Hello, world!"}` соответственно. Корень `/` теперь возвращает HTML frontend.
 
 ## 2. Интерфейс: полный пользовательский сценарий
 
-Откройте http://127.0.0.1:8080/.
+Откройте https://127.0.0.1:8080/ и войдите под именем `admin`.
 
 1. Запомните баланс, сумму доходов и расходов.
 2. Нажмите «Добавить операцию». Выберите «Доход», сумма `1000.25`, категория `Ручная проверка — доход`.
@@ -53,7 +57,7 @@ curl -i http://127.0.0.1:8080/api
 Создайте отдельную запись и сохраните UUID в переменной терминала:
 
 ```sh
-MANUAL_ID=$(curl -fsS http://127.0.0.1:8080/operations \
+MANUAL_ID=$(curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -fsS https://127.0.0.1:8080/operations \
   -H 'Content-Type: application/json' \
   -d '{"amount":"123.45","category":"Ручная проверка API","kind":"expense"}' \
   | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
@@ -63,8 +67,8 @@ printf '%s\n' "$MANUAL_ID"
 **Ожидается:** UUID, например `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`.
 
 ```sh
-curl -i http://127.0.0.1:8080/operations
-curl -i "http://127.0.0.1:8080/operations/$MANUAL_ID"
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i https://127.0.0.1:8080/operations
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i "https://127.0.0.1:8080/operations/$MANUAL_ID"
 docker compose exec -T db-backup psql -h db -U finance -d finance \
   -c "SELECT id, amount, category, kind, created_at FROM operations WHERE id='$MANUAL_ID';"
 ```
@@ -77,8 +81,8 @@ docker compose exec -T db-backup psql -h db -U finance -d finance \
 
 ```sh
 docker compose exec -T cache redis-cli DEL "operation:$MANUAL_ID"
-curl -i "http://127.0.0.1:8080/operations/$MANUAL_ID"
-curl -i "http://127.0.0.1:8080/operations/$MANUAL_ID"
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i "https://127.0.0.1:8080/operations/$MANUAL_ID"
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i "https://127.0.0.1:8080/operations/$MANUAL_ID"
 docker compose exec -T cache redis-cli GET "operation:$MANUAL_ID"
 docker compose exec -T cache redis-cli TTL "operation:$MANUAL_ID"
 ```
@@ -88,12 +92,12 @@ docker compose exec -T cache redis-cli TTL "operation:$MANUAL_ID"
 ## 5. API: UPDATE, инвалидация кэша и DELETE
 
 ```sh
-curl -i -X PUT "http://127.0.0.1:8080/operations/$MANUAL_ID" \
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i -X PUT "https://127.0.0.1:8080/operations/$MANUAL_ID" \
   -H 'Content-Type: application/json' \
   -d '{"amount":"200.00","category":"Ручная проверка API — изменено","kind":"income"}'
 docker compose exec -T cache redis-cli GET "operation:$MANUAL_ID"
-curl -i "http://127.0.0.1:8080/operations/$MANUAL_ID"
-curl -i "http://127.0.0.1:8080/operations/$MANUAL_ID"
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i "https://127.0.0.1:8080/operations/$MANUAL_ID"
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i "https://127.0.0.1:8080/operations/$MANUAL_ID"
 ```
 
 **Ожидается:** PUT 200, тип `income`, сумма `200.00`, прежний UUID и дата создания. Сразу после PUT ключ Redis отсутствует (если никто параллельно не читает запись). Первый GET получает новую версию из database, второй — ту же версию из cache.
@@ -108,8 +112,8 @@ docker compose exec -T db-backup psql -h db -U finance -d finance \
 После проверки события из следующего пункта удалите именно эту запись:
 
 ```sh
-curl -i -X DELETE "http://127.0.0.1:8080/operations/$MANUAL_ID"
-curl -i "http://127.0.0.1:8080/operations/$MANUAL_ID"
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i -X DELETE "https://127.0.0.1:8080/operations/$MANUAL_ID"
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i "https://127.0.0.1:8080/operations/$MANUAL_ID"
 docker compose exec -T cache redis-cli GET "operation:$MANUAL_ID"
 docker compose exec -T db-backup psql -h db -U finance -d finance \
   -c "SELECT * FROM operations WHERE id='$MANUAL_ID';"
@@ -139,21 +143,21 @@ docker compose exec -T rabbit1 rabbitmqctl list_queues \
 Каждый POST ниже должен вернуть **400**:
 
 ```sh
-curl -i http://127.0.0.1:8080/operations -H 'Content-Type: application/json' -d '{"amount":"0","category":"Тест"}'
-curl -i http://127.0.0.1:8080/operations -H 'Content-Type: application/json' -d '{"amount":"-1","category":"Тест"}'
-curl -i http://127.0.0.1:8080/operations -H 'Content-Type: application/json' -d '{"amount":"1.001","category":"Тест"}'
-curl -i http://127.0.0.1:8080/operations -H 'Content-Type: application/json' -d '{"amount":"NaN","category":"Тест"}'
-curl -i http://127.0.0.1:8080/operations -H 'Content-Type: application/json' -d '{"amount":"1","category":"   "}'
-curl -i http://127.0.0.1:8080/operations -H 'Content-Type: application/json' -d '{"amount":"1","category":"Тест","kind":"other"}'
-curl -i http://127.0.0.1:8080/operations -H 'Content-Type: application/json' -d '{broken'
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i https://127.0.0.1:8080/operations -H 'Content-Type: application/json' -d '{"amount":"0","category":"Тест"}'
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i https://127.0.0.1:8080/operations -H 'Content-Type: application/json' -d '{"amount":"-1","category":"Тест"}'
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i https://127.0.0.1:8080/operations -H 'Content-Type: application/json' -d '{"amount":"1.001","category":"Тест"}'
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i https://127.0.0.1:8080/operations -H 'Content-Type: application/json' -d '{"amount":"NaN","category":"Тест"}'
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i https://127.0.0.1:8080/operations -H 'Content-Type: application/json' -d '{"amount":"1","category":"   "}'
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i https://127.0.0.1:8080/operations -H 'Content-Type: application/json' -d '{"amount":"1","category":"Тест","kind":"other"}'
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i https://127.0.0.1:8080/operations -H 'Content-Type: application/json' -d '{broken'
 ```
 
 Несуществующие маршруты/UUID — **404**:
 
 ```sh
-curl -i http://127.0.0.1:8080/operations/not-a-uuid
-curl -i http://127.0.0.1:8080/operations/00000000-0000-0000-0000-000000000000
-curl -i http://127.0.0.1:8080/missing-file.js
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i https://127.0.0.1:8080/operations/not-a-uuid
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i https://127.0.0.1:8080/operations/00000000-0000-0000-0000-000000000000
+curl --cacert output/hw7/pki/ca.crt -i https://127.0.0.1:8080/missing-file.js
 ```
 
 ## 8. Сети, права и все правила firewall
@@ -219,7 +223,7 @@ docker compose exec --user root operations iptables -nvxL OUTPUT
 Перед началом убедитесь, что чтение коллекции проходит:
 
 ```sh
-curl -i http://127.0.0.1:8080/operations
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i https://127.0.0.1:8080/operations
 ```
 
 Добавьте временный запрет **первым** в OUTPUT, перед разрешением ESTABLISHED. Это блокирует и уже открытые соединения operations с db:
@@ -228,7 +232,7 @@ curl -i http://127.0.0.1:8080/operations
 docker compose exec --user root operations iptables -I OUTPUT 1 \
   -p tcp -d 172.29.20.10 --dport 5432 \
   -m comment --comment manual-db-block -j REJECT --reject-with tcp-reset
-curl -i http://127.0.0.1:8080/operations
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i https://127.0.0.1:8080/operations
 docker compose exec --user root operations iptables -nvxL OUTPUT
 ```
 
@@ -240,8 +244,8 @@ docker compose exec --user root operations iptables -nvxL OUTPUT
 docker compose exec --user root operations iptables -D OUTPUT \
   -p tcp -d 172.29.20.10 --dport 5432 \
   -m comment --comment manual-db-block -j REJECT --reject-with tcp-reset
-curl -i http://127.0.0.1:8080/operations
-curl -i http://127.0.0.1:8080/health/ready
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i https://127.0.0.1:8080/operations
+curl --cacert output/hw7/pki/ca.crt -i https://127.0.0.1:8080/health/ready
 ```
 
 **Ожидается:** снова 200; во frontend «Повторить» возвращает актуальные данные. Не добавляйте правило повторно, пока не удалили первое. Если терминал потерян, `docker compose restart operations` заново устанавливает штатный firewall и убирает временное правило.
@@ -262,7 +266,7 @@ docker compose exec etcd1 etcdctl endpoint health --cluster
 Создайте подтверждённую запись до аварии:
 
 ```sh
-HA_DB_ID=$(curl -fsS http://127.0.0.1:8080/operations \
+HA_DB_ID=$(curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -fsS https://127.0.0.1:8080/operations \
   -H 'Content-Type: application/json' \
   -d '{"amount":"5.25","category":"Ручная проверка HA БД"}' \
   | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
@@ -286,11 +290,11 @@ docker inspect --format '{{.State.Running}} {{.State.ExitCode}}' "$PG_CID"
 
 ```sh
 docker compose exec "$PG_CALLER" patronictl -c /etc/patroni.yml list
-curl -i http://127.0.0.1:8080/health/ready
-curl -i http://127.0.0.1:8080/operations \
+curl --cacert output/hw7/pki/ca.crt -i https://127.0.0.1:8080/health/ready
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i https://127.0.0.1:8080/operations \
   -H 'Content-Type: application/json' \
   -d '{"amount":"6.25","category":"Запись после failover БД"}'
-curl -i "http://127.0.0.1:8080/operations/$HA_DB_ID"
+curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -i "https://127.0.0.1:8080/operations/$HA_DB_ID"
 ```
 
 **Ожидается:** новый Leader отличается от PG_OLD; POST 201; старая операция сохранилась, GET 200 с `X-Data-Source: database`. До завершения переключения временные 503 ожидаемы. Это доказывает возможность записи и сохранность данных после аварии одного primary.
@@ -325,7 +329,7 @@ docker compose exec rabbit1 rabbitmqctl list_queues \
 
 ```sh
 docker compose stop notifications
-MQ_BEFORE_ID=$(curl -fsS http://127.0.0.1:8080/operations \
+MQ_BEFORE_ID=$(curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -fsS https://127.0.0.1:8080/operations \
   -H 'Content-Type: application/json' \
   -d '{"amount":"7.25","category":"Событие до аварии брокера"}' \
   | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
@@ -355,7 +359,7 @@ docker compose exec "$MQ_CALLER" rabbitmqctl list_queues \
 Создайте новое событие с одним выключенным узлом:
 
 ```sh
-MQ_AFTER_ID=$(curl -fsS http://127.0.0.1:8080/operations \
+MQ_AFTER_ID=$(curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -fsS https://127.0.0.1:8080/operations \
   -H 'Content-Type: application/json' \
   -d '{"amount":"8.25","category":"Событие после аварии брокера"}' \
   | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
@@ -462,7 +466,7 @@ docker compose up -d --wait operations
 
 ```sh
 docker compose ps
-curl -i http://127.0.0.1:8080/health/ready
+curl --cacert output/hw7/pki/ca.crt -i https://127.0.0.1:8080/health/ready
 docker compose exec pg1 patronictl -c /etc/patroni.yml list
 docker compose exec rabbit1 rabbitmqctl list_queues name type leader members online
 docker compose exec etcd1 etcdctl endpoint health --cluster
@@ -488,10 +492,11 @@ docker compose exec etcd1 etcdctl endpoint health --cluster
 
 ```sh
 python3 scripts/start_hw6.py
+python3 scripts/client.py login
 kubectl --kubeconfig output/hw6/kubeconfig -n finance get pods,svc -o wide
 cat k8s/hw6/haproxy.cfg
 for i in 1 2 3 4 5 6; do
-  curl -fsS -o /dev/null -D - http://127.0.0.1:8086/operations | grep -Ei '^(HTTP/|X-Pod:|X-Backend:|X-Data-Source:)'
+  curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -fsS -o /dev/null -D - https://127.0.0.1:8086/operations | grep -Ei '^(HTTP/|X-Pod:|X-Backend:|X-Data-Source:)'
 done
 kubectl --kubeconfig output/hw6/kubeconfig -n finance logs deployment/gateway -c haproxy --tail=6
 sh scripts/load_hw6.sh
@@ -500,3 +505,12 @@ sh scripts/load_hw6.sh
 Три пода `operations-0/1/2` должны быть готовы 1/1, шлюз 2/2. У каждого HTTP 200 совпадают `X-Backend` и `X-Pod`, а `X-Data-Source` указывает `database`. При последовательных запросах видны все три имени. За минуту k6 отправляет около 3600 запросов. В `output/hw6/load-3.json` проверьте распределение `verified_requests_by_pod` и пустой список `failed_thresholds`.
 
 Для проверки 3 → 2 → 3 выполните `python3 scripts/verify_hw6.py`. При принудительном прерывании восстановите три пода командой `kubectl --kubeconfig output/hw6/kubeconfig -n finance scale statefulset/operations --replicas=3`. [Результаты, ограничения и остановка кластера](HW6.md).
+
+## 15. ДЗ 7. Проверка ролей, IP и сертификатов
+
+1. Войдите администратором и создайте читателя через «Пользователи». В приватном окне войдите под его именем. Убедитесь, что список виден, а кнопок добавления, изменения и удаления нет.
+2. Назначьте этому пользователю роль «Редактор». Обновите журнал в приватном окне. Старая сессия завершена. После входа доступны добавление и изменение. Удалять операции и управлять пользователями может только администратор.
+3. Проверьте автоматические отказы и завершение старых сессий командой `python3 scripts/verify_hw7.py --with-kind`. Для одного Compose уберите `--with-kind`. В отчёте должны быть HTTP 401 без сессии, 403 для запрещённой роли и адреса, 400 при обычном HTTP, 200 для разрешённого HTTPS.
+4. Удалите созданного вручную пользователя, выйдите в браузере и выполните `python3 scripts/client.py logout` для закрытия сессии curl.
+
+[Инструкция по проверке цепочки, ротации и отзыву](HW7.md#3-замена-и-отзыв-серверного-сертификата) · [Протокол измерений](evidence/hw7/verify.txt)

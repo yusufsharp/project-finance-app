@@ -6,6 +6,9 @@ from pathlib import Path
 import secrets
 import subprocess
 
+import tls
+from client import ensure_admin
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -37,6 +40,7 @@ def primary_sql(query):
 
 
 def main():
+    tls.initialize()
     setup_secrets()
     compose("config", "--quiet")
     # Finish image builds before pausing the original application.
@@ -91,7 +95,8 @@ def main():
                                                "operation_count": original_count}) + "\n")
         print(f"Migrated and verified {original_count} operations", flush=True)
     compose("up", "-d", "--wait", "--wait-timeout", "180", capture=False)
-    print("HW5 ready: http://127.0.0.1:8080/", flush=True)
+    ensure_admin()
+    print("Compose ready: https://127.0.0.1:8080/", flush=True)
 
 
 if __name__ == "__main__":

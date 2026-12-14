@@ -6,3 +6,45 @@
 @media(max-width:480px){.sidebar{padding:14px 16px}.brand{font-size:23px;gap:8px}.nav-item{font-size:11px;padding:9px 8px}.nav-item svg{width:14px;height:14px}.page-content{padding:24px 16px 16px}.topbar{padding:0 16px;font-size:10px}.breadcrumb span{margin:0 7px}.sync{font-size:8px;gap:5px}h1{font-size:31px;letter-spacing:-1.3px}.eyebrow{font-size:9px}.stats{gap:10px}.stat{padding:18px 14px}.stat strong{font-size:24px;letter-spacing:-1px}.balance strong{font-size:34px}.stat-label{font-size:10px}.stat-foot{font-size:9px}.trend{height:24px;width:24px}.section-heading h2{font-size:14px}.period-label{gap:5px}.period-label select{font-size:10px;max-width:163px}.filters{padding:0 16px 16px;gap:8px}.filters select{width:125px;font-size:10px}.search input{font-size:10px}.panel-heading{padding:21px 16px 18px}th:first-child,td:first-child{padding-left:16px}th:last-child,td:last-child{padding-right:10px}th,td{padding-left:5px;padding-right:5px}.operation-name{gap:8px}.operation-icon{width:28px;height:30px;border-radius:9px}.operation-copy strong,.operations-view .operation-copy strong{max-width:106px;font-size:10px}.operation-copy small{font-size:8px}.date-cell{font-size:8px}.operation-amount{font-size:10px}.row-actions .icon-button{width:25px}.row-actions .icon-button svg{width:13px;height:13px}th{font-size:8px;letter-spacing:.4px}.insights{grid-template-columns:1fr}.category-line{font-size:11px}.category-line span{max-width:220px}.pagination{padding:13px 16px}.tip-card{padding:18px}footer{font-size:8px;flex-direction:column;gap:8px}.error-banner{align-items:flex-start;flex-direction:column;gap:12px}dialog{padding:25px}.dialog-actions .button{font-size:11px;padding:12px}.empty-state{padding:32px 16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .operations-view .overview.table-period{display:block}.operations-view .overview .stats{display:none}.operations-view .overview .section-heading{margin-bottom:24px}.operations-view .overview .section-heading h2{font-size:15px}
+
+/* Sign-in and administration */
+#signin{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px}
+.login-panel{display:grid;grid-template-columns:1fr 1.07fr;max-width:860px;width:100%;border-radius:26px;overflow:hidden;background:white;box-shadow:0 20px 70px #142e2212}
+.login-art{background:#172c29;padding:39px;display:flex;flex-direction:column;justify-content:space-between}
+.login-art .coins{width:100%;height:auto;margin:auto;overflow:visible}
+#login-form{padding:64px 52px}
+#login-form h1{font-size:36px;margin-bottom:32px}
+#login-form .field{font-size:13px;font-weight:500}
+#login-form input{font-size:16px}
+#login-form button{width:100%;font-size:14px;margin-top:8px;min-height:46px}
+.login-hint,.access-note{font-size:12px;line-height:1.55;color:#66756c;margin:18px 0 0}
+.session-bar,.access-row{display:flex;gap:12px;align-items:center}
+.session-bar .button{padding:7px 12px;min-height:32px;font-size:11px}
+#account-name{display:block;max-width:106px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#users-dialog{width:min(580px,94vw);max-height:92svh;overflow:auto}
+#users-list{margin-top:18px}
+.access-row{border-bottom:1px solid var(--line);font-size:12px;padding:8px 0;min-height:55px;gap:6px}
+.access-row strong{margin-right:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.access-row .remove{color:var(--red)}
+#users-message{font-size:12px;color:var(--green);margin:14px 0}
+#create-user{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:20px;align-items:end}
+#create-user h3{grid-column:1/-1;font-size:16px;margin:0}
+#create-user .field{min-width:0;margin:0}
+#create-user select{min-height:42px}
+@media(max-width:760px){
+  .login-panel{grid-template-columns:1fr;max-width:435px}
+  .login-art{padding:22px 28px}
+  .login-art .coins{display:none}
+  #login-form{padding:36px 28px}
+  #login-form h1{font-size:30px}
+  .topbar .breadcrumb{display:none}
+  .session-bar{width:100%;gap:6px}
+  .session-bar .sync{margin-right:auto}
+  .session-bar .button{padding:6px 9px}
+}
+@media(max-width:500px){
+  #signin{padding:16px}
+  #create-user{grid-template-columns:1fr}
+  .access-row select{max-width:126px}
+  #users-dialog{padding:20px}
+}

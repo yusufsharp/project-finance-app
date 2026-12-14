@@ -1,0 +1,13 @@
+Previous serial: 01E9C87BD74E28C70273891B73FEDC9C
+Current serial: 01E9C87BD74E28C70273891B73FEDC9D
+8080: TLSv1.3, verified serial 01E9C87BD74E28C70273891B73FEDC9D
+secret/ingress-tls serverside-applied
+deployment.apps/gateway restarted
+Waiting for deployment "gateway" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "gateway" rollout to finish: 1 old replicas are pending termination...
+deployment "gateway" successfully rolled out
+8086: TLSv1.3, verified serial 01E9C87BD74E28C70273891B73FEDC9D
+output/hw7/tls/tls.crt: OK
+CN=localhost
+error 23 at 0 depth lookup: certificate revoked
+error output/hw7/pki/issued/01E9C87BD74E28C70273891B73FEDC9C.pem: verification failed

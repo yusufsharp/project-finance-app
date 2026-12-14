@@ -3,18 +3,14 @@
 import argparse
 import json
 import urllib.error
-import urllib.request
 import uuid
 
-BASE = 'http://127.0.0.1:8080'
+from client import Client
 
 
 def request(path, method='GET', payload=None, expected=200):
-    body = None if payload is None else json.dumps(payload).encode()
-    req = urllib.request.Request(BASE + path, data=body, method=method,
-                                 headers={'Content-Type': 'application/json'})
     try:
-        response = urllib.request.urlopen(req, timeout=20)
+        response = client.open(path, method, payload)
     except urllib.error.HTTPError as error:
         response = error
     with response:
@@ -87,6 +83,8 @@ def main():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--hw6', action='store_true', help='Test the local Kubernetes frontend')
-    if parser.parse_args().hw6:
-        BASE = 'http://127.0.0.1:8086'
-    main()
+    client = Client(8086 if parser.parse_args().hw6 else 8080).login()
+    try:
+        main()
+    finally:
+        client.logout()

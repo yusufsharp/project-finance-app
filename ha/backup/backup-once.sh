@@ -12,7 +12,7 @@ fi
 temporary=''
 trap 'test -z "$temporary" || rm -f "$temporary"' EXIT
 temporary=$(mktemp /backups/.pending.XXXXXX)
-pg_dump --host db --username finance --dbname finance --format custom --no-owner --no-acl --file "$temporary"
+pg_dump --exclude-table-data=public.app_sessions --host db --username finance --dbname finance --format custom --no-owner --no-acl --file "$temporary"
 pg_restore --list "$temporary" >/dev/null
 name="finance-$(date -u +%Y%m%dT%H%M%SZ)-$$.dump"
 mv "$temporary" "/backups/$name"

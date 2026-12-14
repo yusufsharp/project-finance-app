@@ -4,9 +4,10 @@ metadata:
   name: gateway
 spec:
   type: NodePort
+  externalTrafficPolicy: Local
   selector: {app: gateway}
   ports:
-    - {name: http, port: 8080, targetPort: 8080, nodePort: 30080}
+    - {name: https, port: 8080, targetPort: 8080, nodePort: 30080}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -22,6 +23,8 @@ spec:
     spec:
       automountServiceAccountToken: false
       volumes:
+        - name: tls
+          secret: {secretName: ingress-tls, defaultMode: 0400}
         - name: proxy-config
           configMap: {name: haproxy}
       containers:
@@ -30,8 +33,14 @@ spec:
           imagePullPolicy: Never
           env:
             - {name: API_ORIGIN, value: "http://127.0.0.1:8081"}
+            - {name: PROBE_IP, value: "10.244.0.1"}
+            - name: CLIENT_CIDR
+              valueFrom:
+                configMapKeyRef: {name: ingress-acl, key: client-cidr}
+          volumeMounts:
+            - {name: tls, mountPath: /run/kopilka, readOnly: true}
           ports:
-            - {name: http, containerPort: 8080}
+            - {name: https, containerPort: 8080}
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -41,7 +50,7 @@ spec:
             requests: {cpu: 50m, memory: 24Mi}
             limits: {cpu: 500m, memory: 96Mi}
           readinessProbe:
-            httpGet: {path: /health/frontend, port: http}
+            httpGet: {scheme: HTTPS, path: /health/frontend, port: https}
             periodSeconds: 3
             timeoutSeconds: 3
         - name: haproxy

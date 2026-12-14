@@ -57,12 +57,14 @@ services:
     cap_add: [CHOWN, SETUID, SETGID, NET_BIND_SERVICE]
     security_opt: [no-new-privileges:true]
     ports: [127.0.0.1:8080:8080]
+    volumes:
+      - ./output/hw7/tls:/run/kopilka:ro
     depends_on:
       operations: {condition: service_healthy}
     networks:
       edge: {ipv4_address: 172.29.10.11}
     healthcheck:
-      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:8080/health/frontend']
+      test: [CMD, wget, -q, --no-check-certificate, -O, /dev/null, 'https://127.0.0.1:8080/health/frontend']
       interval: 5s
       timeout: 3s
       retries: 12
@@ -77,6 +79,7 @@ services:
     security_opt: [no-new-privileges:true]
     environment:
       FIREWALL_ROLE: operations
+      API_ALLOWED_PEERS: 127.0.0.1/32,172.29.10.11/32
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       RABBITMQ_USER: finance
       RABBITMQ_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}

@@ -2,7 +2,7 @@
 """Temporarily block operations -> db and prove HTTP failure and recovery."""
 import subprocess
 import urllib.error
-import urllib.request
+from client import Client
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,7 +17,7 @@ def firewall(*args):
 
 def status():
     try:
-        with urllib.request.urlopen('http://127.0.0.1:8080/operations', timeout=15) as response:
+        with client.open('/operations') as response:
             return response.status
     except urllib.error.HTTPError as error:
         return error.code
@@ -46,4 +46,8 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    client = Client().login()
+    try:
+        main()
+    finally:
+        client.logout()

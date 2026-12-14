@@ -18,8 +18,7 @@ services:
         condition: service_healthy
       broker:
         condition: service_healthy
-    ports:
-      - "127.0.0.1:8080:8080"
+    # Historical stack. Never publish the plaintext backend.
     networks:
       edge:
         ipv4_address: 172.29.10.10

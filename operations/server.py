@@ -8,6 +8,8 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from access import Access
+
 import pika
 import psycopg
 import redis
@@ -97,12 +99,26 @@ def serialize(row):
 
 
 class OperationsHandler(BaseHTTPRequestHandler):
-    def respond(self, status, payload, source=None):
+    def do_GET(self):
+        Access(self, database).dispatch(self.read_operation)
+
+    def do_POST(self):
+        Access(self, database).dispatch(self.create_operation)
+
+    def do_PUT(self):
+        Access(self, database).dispatch(self.mutate)
+
+    def do_DELETE(self):
+        Access(self, database).dispatch(lambda: self.mutate(delete=True))
+
+    def respond(self, status, payload, source=None, set_cookie=None):
         body = json.dumps(payload, ensure_ascii=False).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        if set_cookie:
+            self.send_header("Set-Cookie", set_cookie)
         if os.environ.get("POD_NAME"):
             self.send_header("X-Pod", os.environ["POD_NAME"])
         if source:
@@ -151,7 +167,7 @@ class OperationsHandler(BaseHTTPRequestHandler):
         except redis.RedisError:
             logging.warning("Cache invalidation failed")
 
-    def do_GET(self):
+    def read_operation(self):
         if self.path == "/health/ready":
             try:
                 with database() as conn:
@@ -177,7 +193,7 @@ class OperationsHandler(BaseHTTPRequestHandler):
         try:
             key = "operation:" + identifier
             # A per-operation transaction lock serializes cache fill and mutations.
-            # Cached reads still work during a database outage; cache fills require DB.
+            # Authentication always checks the shared DB before accessing cached data.
             try:
                 cached = cache.get(key)
             except redis.RedisError:
@@ -203,7 +219,7 @@ class OperationsHandler(BaseHTTPRequestHandler):
             logging.exception("Database read failed")
             self.respond(503, {"error": "База данных временно недоступна. Повторите запрос."})
 
-    def do_POST(self):
+    def create_operation(self):
         if self.path != "/operations":
             self.respond(404, {"error": "Endpoint not found"})
             return
@@ -255,11 +271,6 @@ class OperationsHandler(BaseHTTPRequestHandler):
             logging.exception("Database mutation failed")
             self.respond(503, {"error": "База данных временно недоступна. Повторите запрос."})
 
-    def do_PUT(self):
-        self.mutate()
-
-    def do_DELETE(self):
-        self.mutate(delete=True)
 
 
 if __name__ == "__main__":

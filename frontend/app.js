@@ -1,6 +1,9 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
 const state = { operations: [], page: 1, loaded: false, loading: false, editing: null, deleting: null, saving: false, deletingBusy: false };
+let currentUser;
+const roles = { viewer: 'Читатель', editor: 'Редактор', admin: 'Администратор' };
+const can = action => currentUser?.permissions.includes(action);
 const PAGE_SIZE = 8;
 const currency = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 2 });
 const money = (value) => currency.format(value / 100);
@@ -34,8 +37,10 @@ async function api(path, options = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 18000);
   try {
-    const response = await fetch(path, { ...options, signal: controller.signal, headers: { 'Content-Type': 'application/json', ...options.headers }, cache: 'no-store' });
+    const response = await fetch(path, { ...options, signal: controller.signal, headers: { 'Content-Type': 'application/json', 'X-Kopilka': '1', ...options.headers }, cache: 'no-store' });
     const result = await response.json().catch(() => ({}));
+    if (response.status === 401 && currentUser) location.reload();
+    if (response.status === 429) throw new Error('Слишком много попыток. Подождите несколько секунд.');
     if (!response.ok) throw new Error(result.error || 'Сервис временно недоступен. Повторите попытку.');
     return result;
   } catch (error) {
@@ -156,7 +161,9 @@ function renderTable(period = periodRows()) {
     remove.append(icon('trash')); remove.title = 'Удалить';
     remove.setAttribute('aria-label', 'Удалить: ' + row.category);
     remove.addEventListener('click', () => openDelete(row));
-    actions.append(edit, remove); actionsCell.append(actions);
+    if (can('write')) actions.append(edit);
+    if (can('delete')) actions.append(remove);
+    actionsCell.append(actions);
     tr.append(main, dateCell, amountCell, actionsCell);
     $('operation-rows').append(tr);
   }
@@ -165,7 +172,11 @@ function renderTable(period = periodRows()) {
   const first = state.operations.length === 0;
   $('empty-title').textContent = first ? 'Начнём с первой операции' : 'Ничего не нашлось';
   $('empty-text').textContent = first ? 'Добавьте доход или расход — здесь появится ваша история.' : 'Попробуйте другую категорию, тип операции или период.';
-  $('empty-add').hidden = !first;
+  $('empty-add').hidden = !first || !can('write');
+  if (first && !can('write')) {
+    $('empty-title').textContent = 'Операций пока нет';
+    $('empty-text').textContent = 'Когда редактор добавит записи, они появятся здесь.';
+  }
   $('pagination').hidden = !rows.length;
   $('page-description').textContent = `${start + 1}–${Math.min(start + PAGE_SIZE, rows.length)} из ${rows.length}`;
   $('previous').disabled = state.page <= 1;
@@ -267,5 +278,110 @@ $('next').addEventListener('click', () => { state.page++; renderTable(); });
 window.addEventListener('hashchange', setView);
 $('today').textContent = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
 $('year').textContent = new Date().getFullYear();
-setView();
-load();
+
+function enter(user) {
+  currentUser = user;
+  $('signin').hidden = true;
+  $('ledger').hidden = false;
+  $('account-name').textContent = user.username;
+  $('initial').textContent = user.username[0].toUpperCase();
+  $('account-role').textContent = roles[user.role];
+  $('manage-users').hidden = !can('users');
+  $('add-operation').hidden = !can('write');
+  $('logout').title = user.username + ' · ' + roles[user.role];
+  setView();
+  load();
+}
+function showError(id, error) {
+  $(id).textContent = error.message;
+  $(id).hidden = false;
+}
+$('login-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('button');
+  button.disabled = true;
+  $('login-error').hidden = true;
+  try {
+    const user = await api('/auth/login', {method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(form)))});
+    form.reset();
+    enter(user);
+  } catch (error) {
+    showError('login-error', error);
+  } finally { button.disabled = false; }
+});
+$('logout').addEventListener('click', async () => {
+  try {
+    await api('/auth/logout', {method: 'POST'});
+    location.replace('/');
+  } catch (error) { notify(error.message); }
+});
+
+async function listUsers() {
+  const {users} = await api('/users');
+  const list = $('users-list');
+  list.replaceChildren();
+  for (const user of users) {
+    const row = element('div', 'access-row');
+    const name = element('strong', '', user.username);
+    name.title = user.username;
+    row.append(name);
+    if (user.id === currentUser.id || user.username === 'admin') {
+      row.append(element('span', '', roles[user.role] + (user.id === currentUser.id ? ' · вы' : '')));
+    } else {
+      const role = element('select');
+      role.setAttribute('aria-label', 'Роль ' + user.username);
+      for (const [value, label] of Object.entries(roles)) role.add(new Option(label, value));
+      role.value = user.role;
+      role.addEventListener('change', async () => {
+        if (!confirm('Изменить роль ' + user.username + '? Потребуется повторный вход.')) {
+          role.value = user.role; return;
+        }
+        role.disabled = true;
+        await updateUsers('/users/' + user.id, 'PUT', {role: role.value}, 'Роль изменена');
+        role.value = user.role;
+        role.disabled = false;
+      });
+      const remove = element('button', 'icon-button remove');
+      remove.append(icon('trash'));
+      remove.setAttribute('aria-label', 'Удалить пользователя ' + user.username);
+      remove.addEventListener('click', () => {
+        if (confirm('Удалить пользователя ' + user.username + '? Общие операции сохранятся.')) {
+          updateUsers('/users/' + user.id, 'DELETE', null, 'Пользователь удалён');
+        }
+      });
+      row.append(role, remove);
+    }
+    list.append(row);
+  }
+}
+async function updateUsers(path, method, data, message) {
+  $('users-error').hidden = true;
+  $('users-message').textContent = '';
+  try {
+    await api(path, {method, body: data ? JSON.stringify(data) : undefined});
+    if (method === 'POST') $('create-user').reset();
+    $('users-message').textContent = message;
+    await listUsers();
+  } catch (error) { showError('users-error', error); }
+}
+$('manage-users').addEventListener('click', async () => {
+  $('users-error').hidden = true;
+  $('users-message').textContent = '';
+  $('users-list').replaceChildren();
+  $('users-dialog').showModal();
+  try { await listUsers(); } catch (error) { showError('users-error', error); }
+});
+$('close-users').addEventListener('click', () => $('users-dialog').close());
+$('users-dialog').addEventListener('close', () => $('create-user').reset());
+$('create-user').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('button');
+  button.disabled = true;
+  await updateUsers('/users', 'POST', Object.fromEntries(new FormData(form)), 'Пользователь создан');
+  button.disabled = false;
+});
+api('/auth/me').then(enter).catch(error => {
+  if (error.message !== 'Войдите в Копилку.') showError('login-error', error);
+});

@@ -3,7 +3,7 @@ import http from 'k6/http';
 import { check } from 'k6';
 import { Counter } from 'k6/metrics';
 
-const target = 'http://finance-hw6-control-plane:30080/operations';
+const target = 'https://finance-hw6-control-plane:30080/operations';
 const replicas = Number(__ENV.REPLICAS || 3);
 if (![2, 3].includes(replicas)) throw new Error('Expected 2 or 3 replicas');
 const seconds = 60;
@@ -37,7 +37,7 @@ export const options = {
 };
 
 export default function () {
-  const response = http.get(target, { timeout: '4s' });
+  const response = http.get(target, { timeout: '4s', cookies: { '__Host-kopilka': __ENV.TEST_SESSION } });
   const pod = response.headers['X-Pod'];
   let validBody = false;
   try {

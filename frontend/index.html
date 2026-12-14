@@ -22,7 +22,38 @@
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></symbol>
   <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 7V4H5a3 3 0 0 0 0 6h16v10H5a3 3 0 0 1-3-3V7M21 13h-5v4h5"/></symbol>
 </svg>
-<div class="app-shell">
+<section id="signin" aria-labelledby="signin-title">
+  <div class="login-panel">
+    <div class="login-art" aria-hidden="true">
+      <div class="brand"><span class="brand-mark">к</span>копилка<span class="brand-dot">.</span></div>
+      <svg class="coins" viewBox="0 0 360 295" fill="none">
+        <defs>
+          <g id="coin"><path d="M-83 0v16a83 25 0 0 0 166 0V0" fill="#92bb72"/><ellipse rx="83" ry="25" fill="#d2f3a1"/><ellipse rx="64" ry="17" stroke="#8eb86b" stroke-width="2"/></g>
+        </defs>
+        <g transform="translate(145 225)" stroke="#172c29" stroke-width="3">
+          <use href="#coin"/><use href="#coin" y="-19"/><use href="#coin" y="-38"/><use href="#coin" y="-57"/>
+          <use href="#coin" x="85" y="12"/><use href="#coin" x="85" y="-7"/>
+        </g>
+        <g transform="translate(166 88) rotate(22)" stroke="#172c29" stroke-width="3">
+          <ellipse cx="9" rx="45" ry="59" fill="#82aa66"/><ellipse rx="45" ry="59" fill="#d2f3a1"/>
+          <ellipse rx="36" ry="49" stroke="#8eb86b" stroke-width="2"/>
+          <path d="M-10 23v-46H1c22 0 22 29 0 29h-18m0 9H7" stroke-width="5"/>
+        </g>
+        <path d="M264 63q0 26 26 26-26 0-26 26 0-26-26-26 26 0 26-26M61 94q0 15 15 15-15 0-15 15 0-15-15-15 15 0 15-15" fill="#f3edc6" stroke="none"/>
+      </svg>
+    </div>
+    <form id="login-form">
+      <p class="eyebrow">ЛИЧНЫЕ ФИНАНСЫ</p>
+      <h1 id="signin-title">Вход в Копилку<span>.</span></h1>
+      <label class="field">Логин<input name="username" autocomplete="username" autocapitalize="none" required maxlength="32" placeholder="Ваш логин"></label>
+      <label class="field">Пароль<input name="password" type="password" autocomplete="current-password" maxlength="128" required placeholder="Ваш пароль"></label>
+      <p class="form-error" id="login-error" role="alert" hidden></p>
+      <button class="button primary" type="submit">Войти</button>
+      <p class="login-hint">Для первого входа запросите логин и пароль у администратора.</p>
+    </form>
+  </div>
+</section>
+<div class="app-shell" id="ledger" hidden>
   <aside class="sidebar">
     <a class="brand" href="#overview" aria-label="Копилка — обзор"><span class="brand-mark">к</span>копилка<span class="brand-dot">.</span></a>
     <p class="nav-label">ЛИЧНЫЕ ФИНАНСЫ</p>
@@ -31,10 +62,14 @@
       <a href="#operations" class="nav-item" data-view="operations"><svg><use href="#i-list"/></svg>Операции<span id="nav-count">—</span></a>
     </nav>
     <div class="sidebar-note"><span class="note-star">✳</span><h2>Большие планы.<br>Маленькие шаги.</h2><p>Начните с простого — узнайте, куда уходят ваши деньги.</p></div>
-    <div class="workspace"><span class="avatar">Л</span><div>Личное пространство<small>Учёт доходов и расходов</small></div></div>
+    <div class="workspace"><span class="avatar" id="initial"></span><div><b id="account-name"></b><small id="account-role"></small></div></div>
   </aside>
   <main>
-    <header class="topbar"><span class="breadcrumb">Моё пространство <span>/</span> <b id="breadcrumb-view">Обзор</b></span><span class="sync" id="sync-status" role="status"><span></span>Загрузка данных</span></header>
+    <header class="topbar"><span class="breadcrumb">Моё пространство <span>/</span> <b id="breadcrumb-view">Обзор</b></span><div class="session-bar">
+      <span class="sync" id="sync-status" role="status"><span></span>Загрузка данных</span>
+      <button id="manage-users" class="button secondary" hidden>Пользователи</button>
+      <button id="logout" class="button secondary">Выйти</button>
+    </div></header>
     <div class="page-content">
       <div class="page-heading"><div><p class="eyebrow" id="today"></p><h1 id="page-title">Деньги под контролем<span>.</span></h1><p id="page-subtitle">Всё, что нужно знать о ваших финансах, — здесь.</p></div><button class="button primary" id="add-operation"><svg><use href="#i-plus"/></svg>Добавить операцию</button></div>
       <div class="error-banner" id="load-error" role="alert" hidden><span>Не удалось загрузить операции. Проверьте соединение и повторите попытку.</span><button class="button secondary" id="retry">Повторить</button></div>
@@ -75,6 +110,23 @@
   </form>
 </dialog>
 <dialog id="delete-dialog" aria-labelledby="delete-title"><div class="delete-body"><span class="delete-symbol"><svg><use href="#i-trash"/></svg></span><h2 id="delete-title">Удалить операцию?</h2><p id="delete-description"></p><p class="form-error" id="delete-error" role="alert" hidden></p><div class="dialog-actions"><button class="button secondary" id="cancel-delete" autofocus>Оставить</button><button class="button danger" id="confirm-delete">Удалить</button></div></div></dialog>
+<dialog id="users-dialog" aria-labelledby="users-title">
+  <div class="dialog-heading">
+    <div><p class="eyebrow">ОБЩИЙ ЖУРНАЛ</p><h2 id="users-title">Пользователи</h2></div>
+    <button class="icon-button" id="close-users" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <p class="access-note">Читатель видит все операции. Редактор может добавлять и менять записи. Администратор также удаляет операции и управляет пользователями.</p>
+  <div id="users-list"></div>
+  <p class="form-error" id="users-error" role="alert" hidden></p>
+  <p id="users-message" role="status"></p>
+  <form id="create-user">
+    <h3>Новый пользователь</h3>
+    <label class="field">Логин<input name="username" autocomplete="off" minlength="3" maxlength="32" required placeholder="Например, marat"></label>
+    <label class="field">Пароль<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128" placeholder="От 12 символов"></label>
+    <label class="field">Роль<select name="role"><option value="viewer">Читатель</option><option value="editor">Редактор</option><option value="admin">Администратор</option></select></label>
+    <button class="button primary" type="submit">Создать пользователя</button>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <noscript><p class="noscript">Для работы Копилки включите JavaScript в браузере.</p></noscript>
 </body>

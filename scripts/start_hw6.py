@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Run the HW6 HTTP tier on a dedicated local kind node beside the Compose stack."""
+"""Run the HTTPS tier on a dedicated local kind node beside the Compose stack."""
 import base64
+import ipaddress
 import json
 from pathlib import Path
 import shutil
@@ -8,6 +9,9 @@ import subprocess
 import sys
 import time
 import urllib.request
+
+import tls
+from client import ensure_admin, context
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output" / "hw6"
@@ -56,6 +60,25 @@ def load_images():
             sys.exit("Docker image export failed")
 
 
+def gateway_tls():
+    # Only the public-facing server key enters the gateway. The CA key stays on the host.
+    secret = {"apiVersion": "v1", "kind": "Secret", "metadata": {"name": "ingress-tls"},
+              "type": "kubernetes.io/tls", "data": {
+                  key: base64.b64encode((tls.TLS / key).read_bytes()).decode()
+                  for key in ("tls.crt", "tls.key")}}
+    run(*KUBE, "apply", "--server-side", "-f", "-", input=json.dumps(secret).encode())
+
+
+def gateway_acl():
+    networks = json.loads(read("docker", "network", "inspect", "kind", "-f", "{{json .IPAM.Config}}"))
+    subnet = next(ipaddress.ip_network(n["Subnet"]) for n in networks if ":" not in n["Subnet"])
+    if not subnet.is_private:
+        sys.exit("Expected a private kind network.")
+    acl = {"apiVersion": "v1", "kind": "ConfigMap", "metadata": {"name": "ingress-acl"},
+           "data": {"client-cidr": str(subnet)}}
+    run(*KUBE, "apply", "--server-side", "-f", "-", input=json.dumps(acl).encode())
+
+
 def deploy():
     # Send the one shared password via stdin, without copying .env or writing a Secret to disk.
     password = read("docker", "compose", "exec", "-T", "operations", "printenv", "POSTGRES_PASSWORD")
@@ -66,6 +89,8 @@ def deploy():
     if not read(*KUBE, "get", "namespace", "finance", "--ignore-not-found", "-o", "name"):
         run(*KUBE, "create", "namespace", "finance")
     run(*KUBE, "apply", "--server-side", "-f", "-", input=json.dumps(secret).encode())
+    gateway_tls()
+    gateway_acl()
     workloads = ("statefulset/operations", "deployment/gateway")
     existing = read(*KUBE, "get", *workloads, "--ignore-not-found", "-o", "name").splitlines()
     run(*KUBE, "apply", "-k", "k8s/hw6")
@@ -84,7 +109,7 @@ def wait_for_backends(replicas=3):
         try:
             seen = []
             for _ in range(6):
-                with urllib.request.urlopen("http://127.0.0.1:8086/health/ready", timeout=4) as response:
+                with urllib.request.urlopen("https://127.0.0.1:8086/health/ready", timeout=4, context=context()) as response:
                     pod = response.headers.get("X-Pod")
                     if pod == response.headers.get("X-Backend") and json.load(response)["ready"]:
                         seen.append(pod)
@@ -101,6 +126,7 @@ def main():
     if not Path(KIND).is_file() or not shutil.which("kubectl"):
         sys.exit("Install kind and kubectl first. See docs/HW6.md.")
     OUT.mkdir(parents=True, exist_ok=True)
+    tls.initialize()
     if CLUSTER not in read(KIND, "get", "clusters").splitlines():
         run(KIND, "create", "cluster", "--name", CLUSTER, "--config", "k8s/hw6/kind.yaml",
             "--kubeconfig", CONFIG, "--wait", "120s")
@@ -111,11 +137,12 @@ def main():
         run(sys.executable, "scripts/start_hw5.py")
     else:
         run("docker", "compose", "up", "-d", "--wait", "--build", "--no-deps", "operations", "frontend")
+        ensure_admin()
     connect_networks()
     load_images()
     deploy()
     wait_for_backends()
-    print("HW6 ready: http://127.0.0.1:8086/ — HAProxy and 3 operations pods")
+    print("Kubernetes ready: https://127.0.0.1:8086/ — HAProxy and 3 operations pods")
 
 
 if __name__ == "__main__":

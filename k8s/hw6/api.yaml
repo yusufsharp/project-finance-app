@@ -45,6 +45,7 @@ spec:
               valueFrom:
                 fieldRef: {fieldPath: metadata.name}
             - {name: FIREWALL_ROLE, value: operations}
+            - {name: API_ALLOWED_PEERS, value: "127.0.0.1/32,10.244.0.0/16"}
             - {name: DB_POOL_SIZE, value: "6"}
             - {name: RABBITMQ_USER, value: finance}
             - {name: RABBITMQ_QUEUE_TYPE, value: quorum}

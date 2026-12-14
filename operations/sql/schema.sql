@@ -15,3 +15,19 @@ CREATE TABLE IF NOT EXISTS outbox (
 -- Events are independent creation snapshots. Deleting an operation must not
 -- delete a pending event or fail while the broker is temporarily unavailable.
 ALTER TABLE outbox DROP CONSTRAINT IF EXISTS outbox_id_fkey;
+
+-- HW7: one shared ledger. Roles and sessions apply across all API replicas.
+CREATE TABLE IF NOT EXISTS app_users (
+    id UUID PRIMARY KEY,
+    username TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL CHECK (role IN ('viewer', 'editor', 'admin')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS app_sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id UUID NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sessions_user_idx ON app_sessions(user_id);
+CREATE INDEX IF NOT EXISTS sessions_expiry_idx ON app_sessions(expires_at);
