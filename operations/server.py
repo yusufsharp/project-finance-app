@@ -12,6 +12,7 @@ import pika
 import psycopg
 import redis
 from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 cache = redis.Redis(host="cache", socket_timeout=2, socket_connect_timeout=2, decode_responses=True)
@@ -19,17 +20,29 @@ QUEUE = "operation.created"
 QUEUE_ARGUMENTS = {"x-queue-type": os.environ["RABBITMQ_QUEUE_TYPE"]} if os.environ.get("RABBITMQ_QUEUE_TYPE") else None
 
 
+DB_OPTIONS = dict(
+    host="db", dbname="finance", user="finance",
+    password=os.environ["POSTGRES_PASSWORD"], connect_timeout=3,
+    target_session_attrs="read-write", options="-c statement_timeout=5000",
+    row_factory=dict_row,
+)
+pool_size = int(os.environ.get("DB_POOL_SIZE", "0"))
+# Reuse a bounded set of connections per pod. Check for stale HAProxy sessions
+# before checkout, including after a Patroni leader change.
+pool = ConnectionPool(
+    kwargs=DB_OPTIONS, min_size=1, max_size=pool_size, timeout=3,
+    max_idle=15, check=ConnectionPool.check_connection, open=True,
+) if pool_size else None
+
+
 def database():
-    return psycopg.connect(
-        host="db", dbname="finance", user="finance",
-        password=os.environ["POSTGRES_PASSWORD"], connect_timeout=3,
-        target_session_attrs="read-write", options="-c statement_timeout=5000",
-        row_factory=dict_row,
-    )
+    return pool.connection() if pool else psycopg.connect(**DB_OPTIONS)
 
 
 def initialize():
     with database() as conn:
+        # All replicas may start against the same empty database at once.
+        conn.execute("SELECT pg_advisory_xact_lock(6, 1)")
         conn.execute((Path(__file__).parent / "sql" / "schema.sql").read_text())
 
 
@@ -51,7 +64,10 @@ def events():
                 while True:
                     # Delete only after broker confirmation. A retry can deliver duplicates.
                     with database() as conn:
-                        rows = conn.execute("SELECT id, payload FROM outbox").fetchall()
+                        # Claim a batch until commit. Other replicas skip in-flight events.
+                        rows = conn.execute(
+                            "SELECT id, payload FROM outbox ORDER BY id LIMIT 20 FOR UPDATE SKIP LOCKED"
+                        ).fetchall()
                         for row in rows:
                             channel.basic_publish(
                                 exchange="", routing_key=QUEUE, body=row["payload"],
@@ -87,6 +103,8 @@ class OperationsHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        if os.environ.get("POD_NAME"):
+            self.send_header("X-Pod", os.environ["POD_NAME"])
         if source:
             self.send_header("X-Data-Source", source)
         self.end_headers()

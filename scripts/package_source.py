@@ -9,8 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'defense' / 'finance-tracker-source.zip'
 ROOT_FILES = {'.dockerignore', '.gitignore', '.env.example', 'README.md', 'HOMEWORK.md',
               'docker-compose.yml', 'docker-compose.hw4.yml'}
-SOURCE_DIRS = {'frontend', 'operations', 'notifications', 'network', 'ha', 'scripts', 'docs'}
-EXTENSIONS = {'.py', '.js', '.mjs', '.css', '.html', '.sql', '.yml', '.yaml', '.sh', '.md', '.txt', '.json'}
+SOURCE_DIRS = {'frontend', 'operations', 'notifications', 'network', 'ha', 'scripts', 'docs', 'k8s'}
+EXTENSIONS = {'.py', '.js', '.mjs', '.css', '.html', '.sql', '.yml', '.yaml',
+              '.sh', '.md', '.txt', '.json', '.cfg', '.conf'}
 
 
 def main():

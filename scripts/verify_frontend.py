@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify the real frontend/API and cache coherence; remove only created test rows."""
+import argparse
 import json
 import urllib.error
 import urllib.request
@@ -84,4 +85,8 @@ def main():
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--hw6', action='store_true', help='Test the local Kubernetes frontend')
+    if parser.parse_args().hw6:
+        BASE = 'http://127.0.0.1:8086'
     main()

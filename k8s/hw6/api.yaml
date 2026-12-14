@@ -1,0 +1,68 @@
+# A headless Service gives HAProxy a separate DNS name for each pod.
+apiVersion: v1
+kind: Service
+metadata:
+  name: operations
+spec:
+  clusterIP: None
+  selector: {app: operations}
+  ports:
+    - {name: http, port: 8080}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: operations
+spec:
+  serviceName: operations
+  replicas: 3
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels: {app: operations}
+  template:
+    metadata:
+      labels: {app: operations}
+    spec:
+      automountServiceAccountToken: false
+      # Keep the fixed destination addresses allowed by network/entrypoint.sh.
+      hostAliases:
+        - {ip: 172.29.20.10, hostnames: [db]}
+        - {ip: 172.29.20.11, hostnames: [cache]}
+        - {ip: 172.29.30.10, hostnames: [broker]}
+      containers:
+        - name: operations
+          image: finance-operations:hw6
+          imagePullPolicy: Never
+          ports:
+            - {name: http, containerPort: 8080}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              add: [NET_ADMIN, SETUID, SETGID]
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef: {fieldPath: metadata.name}
+            - {name: FIREWALL_ROLE, value: operations}
+            - {name: DB_POOL_SIZE, value: "6"}
+            - {name: RABBITMQ_USER, value: finance}
+            - {name: RABBITMQ_QUEUE_TYPE, value: quorum}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: credentials, key: password}
+            - name: RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: credentials, key: password}
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 192Mi}
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            timeoutSeconds: 4
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /, port: http}
+            initialDelaySeconds: 75
+            periodSeconds: 10
+            timeoutSeconds: 3

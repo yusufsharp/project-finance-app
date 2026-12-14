@@ -1,0 +1,28 @@
+{
+  "finished_utc": "2026-12-14T17:26:33.473Z",
+  "target": "http://finance-hw6-control-plane:30080/operations",
+  "method": "GET",
+  "duration_s": 60,
+  "target_rps": 60,
+  "requests": 3592,
+  "rps": 59.86579079622337,
+  "http_errors": 0,
+  "dropped_iterations": 8,
+  "failed_checks": 0,
+  "latency_ms": {
+    "max": 1131.264334,
+    "avg": 34.01389284743873,
+    "med": 7.0786455,
+    "p(95)": 115.19854969999996,
+    "p(99)": 675.9591018699999
+  },
+  "verified_requests_by_pod": {
+    "operations-0": 1193,
+    "operations-1": 1203,
+    "operations-2": 1196
+  },
+  "failed_thresholds": [
+    "dropped_iterations: count==0",
+    "http_reqs: count>=3599"
+  ]
+}
