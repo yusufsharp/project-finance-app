@@ -4,5 +4,6 @@ docs
 defense
 backups
 output
+*.pdf
 __pycache__
 **/__pycache__

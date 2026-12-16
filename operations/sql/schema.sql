@@ -16,6 +16,13 @@ CREATE TABLE IF NOT EXISTS outbox (
 -- delete a pending event or fail while the broker is temporarily unavailable.
 ALTER TABLE outbox DROP CONSTRAINT IF EXISTS outbox_id_fkey;
 
+-- A failed Redis DEL must not resurrect stale data, even after a DELETE.
+-- No FK: the marker must survive removal of the operation itself.
+CREATE TABLE IF NOT EXISTS pending_cache_deletes (
+    id UUID PRIMARY KEY,
+    expires_at TIMESTAMPTZ NOT NULL
+);
+
 -- HW7: one shared ledger. Roles and sessions apply across all API replicas.
 CREATE TABLE IF NOT EXISTS app_users (
     id UUID PRIMARY KEY,

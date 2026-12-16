@@ -29,8 +29,11 @@ def setup_secrets():
     for key in ("POSTGRES_PASSWORD", "REPLICATION_PASSWORD", "RABBITMQ_ERLANG_COOKIE"):
         if not any(line.startswith(key + "=") for line in value.splitlines()):
             value += "\n" + key + "=" + secrets.token_hex(24) + "\n"
-    file.write_text(value)
+    if not any(line.startswith("FRONTEND_UID=") for line in value.splitlines()):
+        value += f"\nFRONTEND_UID={tls.TLS.stat().st_uid}\n"
+    file.touch(mode=0o600, exist_ok=True)
     file.chmod(0o600)
+    file.write_text(value)
 
 
 def primary_sql(query):
@@ -44,8 +47,8 @@ def main():
     setup_secrets()
     compose("config", "--quiet")
     # Finish image builds before pausing the original application.
-    compose("build", "operations", "notifications", "pg1", "frontend", capture=False)
-    cid = compose("ps", "-q", "db").stdout.decode().strip()
+    compose("build", "operations", "notifications", "pg1", "frontend", "db-backup", capture=False)
+    cid = compose("ps", "--all", "-q", "db").stdout.decode().strip()
     legacy = False
     if cid:
         image = docker("inspect", "--format", "{{.Config.Image}}", cid).stdout.decode().strip()
@@ -60,6 +63,8 @@ def main():
             original_count = migration["operation_count"]
             print(f"Resuming preserved migration: {dump}", flush=True)
     if legacy:
+        # A stopped legacy DB is still a migration source. Preserve its volumes.
+        compose("-f", "docker-compose.hw4.yml", "up", "-d", "--wait", "db", "broker", capture=False)
         compose("stop", "operations", "notifications", capture=False)
         # Keep the old queue intact rather than silently abandoning pending events.
         queues = compose("exec", "-T", "broker", "rabbitmqctl", "list_queues",

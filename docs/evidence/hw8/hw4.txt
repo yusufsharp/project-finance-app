@@ -1,0 +1,15 @@
+SEGMENTATION notifications is connected only to messaging
+ALLOW operations -> 172.29.20.10:5432
+DENY  notifications -> 172.29.20.10:5432
+ALLOW operations -> 172.29.20.11:6379
+DENY  notifications -> 172.29.20.11:6379
+ALLOW operations -> broker:5672
+ALLOW notifications -> broker:5672
+DENY  notifications -> 172.29.30.20:8080
+DENY  operations -> 172.29.20.10:5433
+COUNTER deny-db: 0 -> 1
+COUNTER deny-cache: 0 -> 1
+HTTP GET -> database
+HTTP GET -> cache
+EVENT operation.created 42e81abd-ea8e-400d-9310-5d4f73b842a1 consumed by notifications
+ДЗ 4: all checks passed

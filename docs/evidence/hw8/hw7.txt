@@ -1,0 +1,10 @@
+8080 TLSv1.2 trusted CA, IP SAN, serial 01583B0EBF0BCF11A94883B75504271D
+8080 TLSv1.3 trusted CA, IP SAN, serial 01583B0EBF0BCF11A94883B75504271D
+8080 HTTP rejected 400, HTTPS ready 200, guest and invalid login 401
+Compose ACL: unlisted container 403 on UI, health, API and login, forwarding headers ignored
+admin: create 201, duplicate and self-demotion 409, missing CSRF header 403
+viewer: read 200, create, user list and self-promotion 403
+editor: create 201, edit 200, delete and manage users 403
+revoked session after role change, logout and account removal: 401, including cached reads
+admin: delete operation 200, original ledger preserved
+PASS HW7

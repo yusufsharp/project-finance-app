@@ -2,10 +2,11 @@
 
 Команды выполняются по очереди в одном терминале из корня проекта. Это инструкция; составление файла само по себе не запускает проверки и не меняет данные. Проверяйте на локальном учебном стенде. При проверках HA и backup временно прекратите добавление/изменение операций в других окнах, чтобы сравнение результатов было однозначным.
 
+С [ДЗ 8](HW8.md) на каждом входе действует общая квота 10 запросов за 60 секунд на IP, включая файлы страницы. При ответе 429 дождитесь указанного в `Retry-After` времени и повторите только отклонённую команду. Перед замерами восстановления выделите минуту без трафика. Параллельные прогоны могут повлиять на результат.
+
 ## 1. Сборка, запуск и состав проекта
 
 ```sh
-cd /Users/marat/project-finance-tracker/project-finance-app
 python3 scripts/start_hw5.py
 docker compose config --quiet
 docker compose ps
@@ -127,6 +128,9 @@ docker compose exec -T db-backup psql -h db -U finance -d finance \
 
 ```sh
 docker compose logs --tail 100 operations
+if [ -f output/hw6/kubeconfig ]; then
+  kubectl --kubeconfig output/hw6/kubeconfig -n finance logs -l app=operations --tail=100
+fi
 docker compose logs --tail 100 notifications
 docker compose exec -T db-backup psql -h db -U finance -d finance \
   -c "SELECT * FROM outbox WHERE id='$MANUAL_ID';"
@@ -134,7 +138,7 @@ docker compose exec -T rabbit1 rabbitmqctl list_queues \
   name type leader members online messages_ready messages_unacknowledged
 ```
 
-**Ожидается:** в operations — `Published operation.created` и UUID; в notifications — `Consumed operation.created` с тем же UUID. Событие может появиться через несколько секунд. После подтверждения публикации строка outbox удалена. Очередь `operation.created` имеет тип `quorum`, 3 members и 3 online.
+**Ожидается:** в Compose operations или в одной из реплик kind — `Published operation.created` и UUID; в notifications — `Consumed operation.created` с тем же UUID. Событие может появиться через несколько секунд. После подтверждения публикации строка outbox удалена. Очередь `operation.created` имеет тип `quorum`, 3 members и 3 online.
 
 Публикуется снимок **создания**: в логах могут быть исходные amount/category/kind, даже если запись затем изменена или удалена. UPDATE/DELETE отдельных событий не публикуют. Доставка допускает повторы.
 
@@ -386,6 +390,13 @@ docker compose exec "$MQ_CALLER" rabbitmqctl list_queues \
 
 ## 11. Резервная копия и ручное восстановление
 
+Для штатного восстановления выполните первую команду и подставьте имя созданного файла во вторую. Запускайте Python от обычного пользователя с доступом к Docker. Скрипт проверяет контрольную сумму и состав архива внутри `db-restore`, где доступны файлы с правами `0600`. В результате появится отдельная БД `restored_<uuid>`. В выводе должны быть её имя, число операций и SHA-256.
+
+```sh
+docker compose exec -T db-backup sh /backup/backup-once.sh
+python3 scripts/restore_hw5.py backups/finance-ИМЯ-КОПИИ.dump
+```
+
 Плановый backup проверяется по логам и файлам:
 
 ```sh
@@ -408,14 +419,18 @@ printf 'Исходная БД: %s\n' "$EXPECTED"
 Создайте отдельную ручную копию:
 
 ```sh
-mkdir -p backups
-umask 077
 MANUAL_ARCHIVE="manual-$(date +%Y%m%dT%H%M%S).dump"
-docker compose exec -T db-backup pg_dump -h db -U finance -d finance \
-  -Fc --no-owner --no-acl > "backups/$MANUAL_ARCHIVE"
-docker compose exec -T db-backup pg_restore --list "/backups/$MANUAL_ARCHIVE"
-docker compose exec -T db-backup sh -c \
-  'cd /backups && sha256sum "$1" > "$1.sha256" && sha256sum -c "$1.sha256"' sh "$MANUAL_ARCHIVE"
+docker compose exec -T db-backup sh -ec '
+  cd /backups
+  umask 077
+  set -C
+  pg_dump --exclude-table-data=public.app_sessions -h db -U finance -d finance \
+    -Fc --no-owner --no-acl > "$1"
+  sh /backup/check-dump.sh "$1"
+  pg_restore --list "$1"
+  sha256sum "$1" > "$1.sha256"
+  sha256sum -c "$1.sha256"
+' sh "$MANUAL_ARCHIVE"
 ```
 
 **Ожидается:** pg_dump завершился без ошибки, pg_restore --list показывает таблицы/данные, checksum — `OK`. При ошибке pg_dump не переходите к restore. Ручная копия с префиксом manual не входит в автоматическую очистку 7 штатных finance-копий.
@@ -433,10 +448,12 @@ ACTUAL=$(docker compose exec -T db-restore psql -U finance -d "$RESTORE_DB" -tAc
 printf 'Оригинал: %s\nВосстановлено: %s\n' "$EXPECTED" "$ACTUAL"
 docker compose exec -T db-restore psql -U finance -d "$RESTORE_DB" \
   -c 'SELECT id, amount, category, kind, created_at FROM operations ORDER BY created_at DESC LIMIT 5;'
+docker compose exec -T db-restore psql -U finance -d "$RESTORE_DB" \
+  -c 'SELECT count(*) AS restored_sessions FROM public.app_sessions;'
 docker compose exec -T db-backup psql -h db -U finance -d finance -tAc "$CHECK_SQL"
 ```
 
-**Ожидается:** EXPECTED и ACTUAL полностью совпадают (количество + хеш всех полей); в восстановленной БД есть реальные операции; отпечаток исходной БД остался прежним. Все команды pg_restore должны завершиться без ошибки. При неудачном createdb не продолжайте восстановление в уже существующую БД — задайте новое уникальное имя.
+**Ожидается** полное совпадение EXPECTED и ACTUAL по количеству и хешу всех полей. В восстановленной БД появились операции, `restored_sessions` равен нулю. Отпечаток исходной БД остался прежним. Все команды pg_restore должны завершиться без ошибки. При неудачном createdb остановитесь и задайте новое уникальное имя БД.
 
 Цель restore — ≤60 с с уже готовыми образами. Предыдущее измерение до frontend было 4,172 с для 11 операций, включая запуск остановленного restore-инстанса; после добавления поля kind/новых операций актуальные данные проверяются заново этим сравнением. Результат старого эксперимента не является новым измерением.
 
@@ -495,6 +512,8 @@ python3 scripts/start_hw6.py
 python3 scripts/client.py login
 kubectl --kubeconfig output/hw6/kubeconfig -n finance get pods,svc -o wide
 cat k8s/hw6/haproxy.cfg
+# После шести запросов запуска дождитесь освобождения окна WAF
+sleep 61
 for i in 1 2 3 4 5 6; do
   curl --cacert output/hw7/pki/ca.crt --cookie output/hw7/curl.cookies -H 'X-Kopilka: 1' -fsS -o /dev/null -D - https://127.0.0.1:8086/operations | grep -Ei '^(HTTP/|X-Pod:|X-Backend:|X-Data-Source:)'
 done
@@ -502,7 +521,7 @@ kubectl --kubeconfig output/hw6/kubeconfig -n finance logs deployment/gateway -c
 sh scripts/load_hw6.sh
 ```
 
-Три пода `operations-0/1/2` должны быть готовы 1/1, шлюз 2/2. У каждого HTTP 200 совпадают `X-Backend` и `X-Pod`, а `X-Data-Source` указывает `database`. При последовательных запросах видны все три имени. За минуту k6 отправляет около 3600 запросов. В `output/hw6/load-3.json` проверьте распределение `verified_requests_by_pod` и пустой список `failed_thresholds`.
+Три пода `operations-0/1/2` должны быть готовы 1/1, шлюз 2/2. У каждого HTTP 200 совпадают `X-Backend` и `X-Pod`, а `X-Data-Source` указывает `database`. При последовательных запросах видны все три имени. За минуту k6 отправляет около 3600 запросов к HAProxy во временном поде. Публичный шлюз продолжает проверять квоту. В `output/hw6/load-3.json` проверьте распределение `verified_requests_by_pod` и пустой список `failed_thresholds`.
 
 Для проверки 3 → 2 → 3 выполните `python3 scripts/verify_hw6.py`. При принудительном прерывании восстановите три пода командой `kubectl --kubeconfig output/hw6/kubeconfig -n finance scale statefulset/operations --replicas=3`. [Результаты, ограничения и остановка кластера](HW6.md).
 
@@ -514,3 +533,7 @@ sh scripts/load_hw6.sh
 4. Удалите созданного вручную пользователя, выйдите в браузере и выполните `python3 scripts/client.py logout` для закрытия сессии curl.
 
 [Инструкция по проверке цепочки, ротации и отзыву](HW7.md#3-замена-и-отзыв-серверного-сертификата) · [Протокол измерений](evidence/hw7/verify.txt)
+
+## 16. ДЗ 8. Правила WAF
+
+Откройте [карту](../frontend/architecture.html) локально, выберите «Вход и WAF» и сценарий «Одиннадцатый запрос». Затем [выполните проверку на работающем входе](HW8.md#ручная-проверка). Результат показывают HTTP-статусы, `X-WAF-Rule`, `Retry-After`, `Allow` и возврат к 200 после освобождения квоты.

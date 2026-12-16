@@ -17,7 +17,7 @@ x-etcd: &etcd
     retries: 20
 
 x-pg: &pg
-  image: finance-patroni:local
+  image: ${COMPOSE_PROJECT_NAME}-patroni:local
   pull_policy: never
   restart: unless-stopped
   environment: &pg-env
@@ -53,8 +53,11 @@ services:
   frontend:
     build: ./frontend
     restart: unless-stopped
+    user: "${FRONTEND_UID:-0}"
+    tmpfs:
+      - /var/cache/nginx:mode=1777
     cap_drop: [ALL]
-    cap_add: [CHOWN, SETUID, SETGID, NET_BIND_SERVICE]
+    cap_add: [CHOWN, SETUID, SETGID]
     security_opt: [no-new-privileges:true]
     ports: [127.0.0.1:8080:8080]
     volumes:
@@ -280,6 +283,7 @@ services:
       BACKUP_INTERVAL_SECONDS: '86400'
     depends_on:
       db: {condition: service_healthy}
+      operations: {condition: service_healthy}
     volumes:
       - ./ha/backup:/backup:ro
       - ./backups:/backups
@@ -287,6 +291,8 @@ services:
       data: {ipv4_address: 172.29.20.14}
     healthcheck:
       test: [CMD-SHELL, 'test -f /tmp/last-backup-ok && test ! -f /tmp/last-backup-failed && test -n "$$(find /tmp -name last-backup-ok -mmin -1500)"']
+      start_period: 30s
+      start_interval: 3s
       interval: 30s
       timeout: 3s
       retries: 5
@@ -301,10 +307,11 @@ services:
     volumes:
       - restore-data:/var/lib/postgresql/data
       - ./backups:/backups:ro
+      - ./ha/backup:/backup:ro
     networks:
       data: {ipv4_address: 172.29.20.15}
     healthcheck:
-      test: [CMD, pg_isready, -U, finance, -d, finance_restore]
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, finance, -d, finance_restore]
       interval: 3s
       timeout: 3s
       retries: 15

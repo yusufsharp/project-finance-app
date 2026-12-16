@@ -6,20 +6,18 @@ Run against a local demonstration stack without concurrent writers.
 """
 from contextlib import contextmanager
 from datetime import datetime
-import hashlib
 import json
 from pathlib import Path
 import subprocess
 import time
-import uuid
-from zoneinfo import ZoneInfo
 
 from client import Client
+from restore_hw5 import restore
 
 ROOT = Path(__file__).resolve().parents[1]
 PG_NODES = ("pg1", "pg2", "pg3")
 RABBIT_NODES = ("rabbit1", "rabbit2", "rabbit3")
-REPORT = {"started_at": datetime.now(ZoneInfo("Asia/Bangkok")).isoformat(), "checks": {}}
+REPORT = {"started_at": datetime.now().astimezone().isoformat(), "checks": {}}
 
 
 def run(*args, timeout=35):
@@ -85,9 +83,9 @@ def queue(caller="rabbit1"):
                      "name", "type", "leader", "members", "online", "messages_ready", "--formatter", "json")
     rows = json.loads(output[output.index("["):])
     result = next((row for row in rows if row["name"] == "operation.created"), None)
-    if result is None:
-        # Queue metadata can temporarily disappear during a quorum election.
-        # Let wait_for retry instead of aborting the test with StopIteration.
+    if (not result or not result.get("leader") or not result.get("online")
+            or not isinstance(result.get("messages_ready"), int)):
+        # A quorum election can leave a partial row with no elected leader.
         raise ValueError("operation.created metadata not available yet")
     return result
 
@@ -150,8 +148,11 @@ def verify_database():
 
 
 def verify_broker():
-    wait_for("three quorum members online", lambda: len(queue()["online"]) == 3)
-    before_queue = queue()
+    def full_queue():
+        q = queue()
+        return q if len(q["online"]) == 3 else None
+
+    before_queue = wait_for("three quorum members online", full_queue)
     assert before_queue["type"] == "quorum" and len(before_queue["members"]) == 3, before_queue
     before = before_queue["leader"].split("@")[-1]
     assert before in RABBIT_NODES
@@ -163,8 +164,13 @@ def verify_broker():
         wait_for("queued event before crash", lambda: queue()["messages_ready"] >= 1)
         print(f"BROKER leader={before}; confirmed event {identifier} waits without a consumer", flush=True)
         with crashed(before) as started:
-            after_queue = wait_for("quorum elected another leader", lambda: (q if (q := queue(caller))["leader"] != before_queue["leader"] and len(q["online"]) == 2 else None))
-            assert after_queue["messages_ready"] >= 1
+            def elected_queue():
+                q = queue(caller)
+                if (q["leader"] != before_queue["leader"] and len(q["online"]) == 2
+                        and q["messages_ready"] >= 1):
+                    return q
+
+            after_queue = wait_for("new quorum leader with the confirmed event", elected_queue)
             new_identifier = create()
             wait_for("publisher confirmation with failed broker", lambda: event_published(new_identifier))
             compose("start", "notifications")
@@ -180,28 +186,23 @@ def verify_broker():
             print(f"BROKER FAILOVER {before} -> {after}: {elapsed}s; confirmed and new events consumed", flush=True)
     finally:
         compose("start", "notifications")
-    wait_for("three RabbitMQ replicas online again", lambda: len(queue()["online"]) == 3, timeout=120)
+    wait_for("three RabbitMQ replicas online again", full_queue, timeout=120)
 
 
 def verify_backup():
     # Compare all operation fields, not merely a successful pg_restore exit status.
     fingerprint_query = "SELECT count(*) || ':' || coalesce(md5(string_agg(row_to_json(o)::text, '|' ORDER BY id)), '') FROM operations o"
     expected = sql(fingerprint_query)
+    users = sql("SELECT count(*) FROM public.app_users")
     path = compose("exec", "-T", "db-backup", "sh", "/backup/backup-once.sh")
     name = Path(path).name
-    assert name.startswith("finance-") and name.endswith(".dump"), name
-    file = ROOT / "backups" / name
-    checksum = file.with_suffix(".dump.sha256").read_text().split()[0]
-    assert hashlib.sha256(file.read_bytes()).hexdigest() == checksum
     assert sql(fingerprint_query) == expected, "Concurrent writes: repeat test with no other clients"
     started = time.monotonic()
-    compose("--profile", "restore", "up", "-d", "--wait", "db-restore", timeout=100)
-    restored_database = "verify_" + uuid.uuid4().hex
-    compose("exec", "-T", "db-restore", "createdb", "-U", "finance", restored_database)
-    compose("exec", "-T", "db-restore", "pg_restore", "--exit-on-error", "--single-transaction",
-            "--no-owner", "--no-acl", "-U", "finance", "-d", restored_database, "/backups/" + name)
+    restored_database, checksum = restore(name, prefix="verify")
     actual = sql(fingerprint_query, database=restored_database, service="db-restore")
     assert actual == expected, (expected, actual)
+    assert sql("SELECT count(*) FROM public.app_users", restored_database, "db-restore") == users
+    assert sql("SELECT count(*) FROM public.app_sessions", restored_database, "db-restore") == "0"
     # Business-level check in the recovered copy.
     identifier = REPORT["checks"]["database"]["preserved_operation"]
     assert sql(f"SELECT amount FROM operations WHERE id='{identifier}'", database=restored_database, service="db-restore") == "5.25"
@@ -219,7 +220,7 @@ def main():
     verify_broker()
     verify_backup()
     REPORT["status"] = "passed"
-    REPORT["finished_at"] = datetime.now(ZoneInfo("Asia/Bangkok")).isoformat()
+    REPORT["finished_at"] = datetime.now().astimezone().isoformat()
     print("ДЗ 5: all checks passed", flush=True)
 
 

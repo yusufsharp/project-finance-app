@@ -8,10 +8,9 @@ import shutil
 import subprocess
 import sys
 import time
-import urllib.request
 
 import tls
-from client import ensure_admin, context
+from client import Client
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output" / "hw6"
@@ -104,12 +103,13 @@ def deploy():
 
 def wait_for_backends(replicas=3):
     expected = {f"operations-{i}" for i in range(replicas)}
-    deadline = time.monotonic() + 60
+    gateway = Client(8086)
+    deadline = time.monotonic() + 150
     while time.monotonic() < deadline:
         try:
             seen = []
             for _ in range(6):
-                with urllib.request.urlopen("https://127.0.0.1:8086/health/ready", timeout=4, context=context()) as response:
+                with gateway.open("/health/ready") as response:
                     pod = response.headers.get("X-Pod")
                     if pod == response.headers.get("X-Backend") and json.load(response)["ready"]:
                         seen.append(pod)
@@ -126,18 +126,14 @@ def main():
     if not Path(KIND).is_file() or not shutil.which("kubectl"):
         sys.exit("Install kind and kubectl first. See docs/HW6.md.")
     OUT.mkdir(parents=True, exist_ok=True)
-    tls.initialize()
+    # Validate the complete HA stack, including a possible HW4 migration.
+    # Four running service names are not enough to identify this deployment.
+    run(sys.executable, "scripts/start_hw5.py")
     if CLUSTER not in read(KIND, "get", "clusters").splitlines():
         run(KIND, "create", "cluster", "--name", CLUSTER, "--config", "k8s/hw6/kind.yaml",
             "--kubeconfig", CONFIG, "--wait", "120s")
     else:
         run(KIND, "export", "kubeconfig", "--name", CLUSTER, "--kubeconfig", CONFIG)
-    if not (ROOT / ".env").exists() or not {"db", "cache", "broker", "notifications"}.issubset(
-            read("docker", "compose", "ps", "--status", "running", "--services").splitlines()):
-        run(sys.executable, "scripts/start_hw5.py")
-    else:
-        run("docker", "compose", "up", "-d", "--wait", "--build", "--no-deps", "operations", "frontend")
-        ensure_admin()
     connect_networks()
     load_images()
     deploy()

@@ -33,7 +33,6 @@ spec:
           imagePullPolicy: Never
           env:
             - {name: API_ORIGIN, value: "http://127.0.0.1:8081"}
-            - {name: PROBE_IP, value: "10.244.0.1"}
             - name: CLIENT_CIDR
               valueFrom:
                 configMapKeyRef: {name: ingress-acl, key: client-cidr}
@@ -50,7 +49,8 @@ spec:
             requests: {cpu: 50m, memory: 24Mi}
             limits: {cpu: 500m, memory: 96Mi}
           readinessProbe:
-            httpGet: {scheme: HTTPS, path: /health/frontend, port: https}
+            exec:
+              command: [wget, -q, --no-check-certificate, -O, /dev/null, "https://127.0.0.1:8080/health/frontend"]
             periodSeconds: 3
             timeoutSeconds: 3
         - name: haproxy

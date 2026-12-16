@@ -1,0 +1,6 @@
+BEFORE  GET /operations: HTTP 200
+BLOCKED operations -> 172.29.20.10:5432: HTTP 503
+       1       60 REJECT     tcp  --  *      *       0.0.0.0/0            172.29.20.10         tcp dpt:5432 /* defense-db-block */ reject-with tcp-reset
+CLEANUP temporary rule removed
+AFTER   GET /operations: HTTP 200
+PASS: legitimate connection blocked, error observed, service recovered

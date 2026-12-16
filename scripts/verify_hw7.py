@@ -99,7 +99,8 @@ def check_roles(port):
         account = request(admin, 201, "/users", "POST", access)
         endpoint = "/users/" + account["id"]
         request(admin, 409, "/users", "POST", access)
-        assert "password" not in json.dumps(admin.json("/users"))
+        users = admin.json("/users")["users"]
+        assert users and all(set(user) == {"id", "username", "role", "permissions"} for user in users)
         reader = Client(port).login(name, password)
         token = next(iter(reader.jar))
         assert token.secure and token.has_nonstandard_attr("HttpOnly") and token.get_nonstandard_attr("SameSite") == "Strict"

@@ -32,8 +32,7 @@ def main():
     _, hello = request('/api')
     assert hello['message'] == 'Hello, world!'
     _, initial = request('/operations')
-    original_ids = {row['id'] for row in initial['operations']}
-    created = []
+    pending_delete = None
     marker = 'UI test ' + uuid.uuid4().hex[:8]
     try:
         for invalid in [
@@ -48,9 +47,8 @@ def main():
         ]:
             request('/operations', 'POST', invalid, expected=400)
         _, expense = request('/operations', 'POST', {'amount': '12.34', 'category': marker}, expected=201)
-        created.append(expense['id'])
+        pending_delete = path = '/operations/' + expense['id']
         assert expense['kind'] == 'expense' and expense['amount'] == '12.34'
-        path = '/operations/' + expense['id']
         for source in ('database', 'cache'):
             headers, row = request(path)
             assert headers['X-Data-Source'] == source and row['kind'] == 'expense'
@@ -68,16 +66,17 @@ def main():
         _, all_rows = request('/operations')
         assert next(r for r in all_rows['operations'] if r['id'] == expense['id']) == updated
         request(path, 'DELETE')
+        pending_delete = None
         request(path, expected=404)
         request(path, 'DELETE', expected=404)
         request('/operations/not-a-uuid', expected=404)
         request('/operations/' + str(uuid.uuid4()), 'PUT', {'amount': '1', 'category': marker}, expected=404)
         _, final = request('/operations')
-        assert {r['id'] for r in final['operations']} == original_ids
+        assert final == initial, 'Original operation data changed'
         print('PASS: frontend, assets, readiness, CRUD, validation, cache update/delete, original data preserved')
     finally:
-        for identifier in created:
-            request('/operations/' + identifier, 'DELETE', expected=404 if not any(r['id'] == identifier for r in request('/operations')[1]['operations']) else 200)
+        if pending_delete:
+            request(pending_delete, 'DELETE')
 
 
 if __name__ == '__main__':

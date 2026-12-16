@@ -33,6 +33,9 @@ bootstrap:
     - auth-local: trust
   post_bootstrap: /usr/local/bin/bootstrap-db.sh
 postgresql:
+  # Avoid waiting for a spread checkpoint during cold start of the two replicas.
+  basebackup:
+    checkpoint: fast
   listen: 0.0.0.0:5432
   data_dir: /var/lib/postgresql/patroni/data
   pgpass: /tmp/pgpass

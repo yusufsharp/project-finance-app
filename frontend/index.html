@@ -95,7 +95,7 @@
           <div class="tip-card"><span class="tip-icon">↗</span><div><h3>Сначала — ясность</h3><p>Записывайте даже небольшие покупки. Так проще замечать привычки и планировать следующий месяц.</p></div></div>
         </aside>
       </div>
-      <footer>Меньше неопределённости. Больше свободы.<span>копилка © <span id="year"></span></span></footer>
+      <footer><a href="/architecture.html" target="_blank" rel="noopener">Карта архитектуры ↗</a><span>копилка © <span id="year"></span></span></footer>
     </div>
   </main>
 </div>
@@ -103,7 +103,7 @@
   <form id="operation-form">
     <div class="dialog-heading"><div><p class="eyebrow">ВАШИ ФИНАНСЫ</p><h2 id="dialog-title">Новая операция</h2></div><button type="button" class="icon-button" id="close-dialog" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button></div>
     <fieldset class="kind-picker"><legend class="sr-only">Тип операции</legend><label><input type="radio" name="kind" value="expense" checked><span>↙ Расход</span></label><label><input type="radio" name="kind" value="income"><span>↗ Доход</span></label></fieldset>
-    <label class="field">Сумма, ₽<input name="amount" id="amount-input" type="number" inputmode="decimal" min="0.01" max="999999999999.99" step="0.01" placeholder="0,00" required autofocus></label>
+    <label class="field">Сумма, ₽<input name="amount" id="amount-input" type="text" inputmode="decimal" placeholder="0,00" required autofocus></label>
     <label class="field">Категория<input name="category" id="category-input" list="category-suggestions" placeholder="Например, продукты" maxlength="100" required><datalist id="category-suggestions"><option value="Продукты"><option value="Транспорт"><option value="Кафе и рестораны"><option value="Дом"><option value="Здоровье"><option value="Развлечения"><option value="Зарплата"><option value="Другое"></datalist></label>
     <p class="form-hint">Дата операции сохранится автоматически.</p><p class="form-error" id="form-error" role="alert" hidden></p>
     <div class="dialog-actions"><button type="button" class="button secondary" id="cancel-dialog">Отмена</button><button type="submit" class="button primary" id="save-operation">Добавить операцию</button></div>

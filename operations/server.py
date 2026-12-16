@@ -15,9 +15,14 @@ import psycopg
 import redis
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
+from redis.backoff import NoBackoff
+from redis.retry import Retry
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
-cache = redis.Redis(host="cache", socket_timeout=2, socket_connect_timeout=2, decode_responses=True)
+CACHE_TTL = 300
+# Redis is optional. Repeated timeouts can otherwise exceed nginx's read timeout.
+cache = redis.Redis(host="cache", socket_timeout=2, socket_connect_timeout=2,
+                    decode_responses=True, retry=Retry(NoBackoff(), 0))
 QUEUE = "operation.created"
 QUEUE_ARGUMENTS = {"x-queue-type": os.environ["RABBITMQ_QUEUE_TYPE"]} if os.environ.get("RABBITMQ_QUEUE_TYPE") else None
 
@@ -46,7 +51,6 @@ def initialize():
         # All replicas may start against the same empty database at once.
         conn.execute("SELECT pg_advisory_xact_lock(6, 1)")
         conn.execute((Path(__file__).parent / "sql" / "schema.sql").read_text())
-
 
 
 def events():
@@ -98,6 +102,60 @@ def serialize(row):
     }
 
 
+def invalidate(conn, identifier):
+    try:
+        cache.delete("operation:" + identifier)
+    except redis.RedisError:
+        # Commit the marker alongside the mutation. Every API replica will
+        # ignore this key until it is repaired or the old TTL runs out.
+        logging.warning("Cache invalidation deferred for %s", identifier)
+        conn.execute("DELETE FROM pending_cache_deletes WHERE expires_at <= now()")
+        conn.execute(
+            "INSERT INTO pending_cache_deletes (id, expires_at) "
+            "VALUES (%s, clock_timestamp() + %s * interval '1 second') "
+            "ON CONFLICT (id) DO UPDATE SET expires_at = excluded.expires_at",
+            (identifier, CACHE_TTL),
+        )
+
+
+def load_operation(conn, identifier):
+    key = "operation:" + identifier
+    # Check before GET: another reader can repair a dirty key in parallel.
+    pending = conn.execute(
+        "SELECT 1 FROM pending_cache_deletes WHERE id = %s AND expires_at > now()",
+        (identifier,),
+    ).fetchone()
+    available = True
+    if not pending:
+        try:
+            cached = cache.get(key)
+            if cached:
+                result = json.loads(cached)
+                if (isinstance(result, dict) and result.get("id") == identifier
+                        and {"amount", "category", "created_at"} <= result.keys()):
+                    result.setdefault("kind", "expense")
+                    return result, "cache"
+        except redis.RedisError:
+            available = False
+        except (ValueError, RecursionError):
+            logging.warning("Ignoring invalid cache entry for %s", identifier)
+    # A per-operation transaction lock serializes fills, repairs and mutations.
+    conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (identifier,))
+    row = conn.execute("SELECT * FROM operations WHERE id = %s", (identifier,)).fetchone()
+    result = serialize(row) if row else None
+    if available:
+        try:
+            if result:
+                cache.setex(key, CACHE_TTL, json.dumps(result))
+            elif pending:
+                cache.delete(key)
+            if pending:
+                conn.execute("DELETE FROM pending_cache_deletes WHERE id = %s", (identifier,))
+        except redis.RedisError:
+            logging.warning("Cache write failed")
+    return result, "database"
+
+
 class OperationsHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         Access(self, database).dispatch(self.read_operation)
@@ -143,29 +201,27 @@ class OperationsHandler(BaseHTTPRequestHandler):
                 raise ValueError()
             if self.headers.get_content_type() != "application/json":
                 raise ValueError()
-            data = json.loads(self.rfile.read(length))
+            # A binary float could round a fraction of a kopeck to a valid amount.
+            data = json.loads(self.rfile.read(length), parse_float=Decimal)
             if not isinstance(data, dict):
                 raise ValueError()
             amount = Decimal(str(data["amount"]))
+            rounded = amount.quantize(Decimal("0.01"))
             category = data["category"]
             kind = data.get("kind", "expense")
             if (
                 not amount.is_finite() or amount <= 0 or amount >= Decimal("1000000000000")
-                or amount != amount.quantize(Decimal("0.01"))
+                or amount != rounded
                 or not isinstance(category, str) or not 1 <= len(category.strip()) <= 100
+                or "\x00" in category
                 or kind not in ("income", "expense")
             ):
                 raise ValueError()
-            return amount, category.strip(), kind
-        except (ValueError, KeyError, TypeError, InvalidOperation, UnicodeDecodeError):
+            category.encode("utf-8")  # Reject unpaired Unicode surrogates before SQL.
+            return rounded, category.strip(), kind
+        except (ValueError, KeyError, TypeError, InvalidOperation, RecursionError):
             self.respond(400, {"error": "Укажите положительную сумму (до 2 знаков после запятой), категорию (1–100 символов) и тип income/expense"})
             return None
-
-    def invalidate(self, identifier):
-        try:
-            cache.delete("operation:" + identifier)
-        except redis.RedisError:
-            logging.warning("Cache invalidation failed")
 
     def read_operation(self):
         if self.path == "/health/ready":
@@ -191,30 +247,12 @@ class OperationsHandler(BaseHTTPRequestHandler):
         if identifier is None:
             return
         try:
-            key = "operation:" + identifier
-            # A per-operation transaction lock serializes cache fill and mutations.
-            # Authentication always checks the shared DB before accessing cached data.
-            try:
-                cached = cache.get(key)
-            except redis.RedisError:
-                cached = None
-            if cached:
-                result = json.loads(cached)
-                result.setdefault("kind", "expense")
-                self.respond(200, result, "cache")
-                return
             with database() as conn:
-                conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (identifier,))
-                row = conn.execute("SELECT * FROM operations WHERE id = %s", (identifier,)).fetchone()
-                if row is None:
-                    self.respond(404, {"error": "Операция не найдена"})
-                    return
-                result = serialize(row)
-                try:
-                    cache.setex(key, 300, json.dumps(result))
-                except redis.RedisError:
-                    logging.warning("Cache write failed")
-            self.respond(200, result, "database")
+                result, source = load_operation(conn, identifier)
+            if result is None:
+                self.respond(404, {"error": "Операция не найдена"})
+            else:
+                self.respond(200, result, source)
         except psycopg.Error:
             logging.exception("Database read failed")
             self.respond(503, {"error": "База данных временно недоступна. Повторите запрос."})
@@ -265,12 +303,11 @@ class OperationsHandler(BaseHTTPRequestHandler):
                     self.respond(404, {"error": "Операция не найдена"})
                     return
                 # Invalidate before commit while cache fills hold the same lock.
-                self.invalidate(identifier)
+                invalidate(conn, identifier)
             self.respond(200, {"deleted": identifier} if delete else serialize(row))
         except psycopg.Error:
             logging.exception("Database mutation failed")
             self.respond(503, {"error": "База данных временно недоступна. Повторите запрос."})
-
 
 
 if __name__ == "__main__":

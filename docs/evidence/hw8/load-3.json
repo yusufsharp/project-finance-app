@@ -1,0 +1,27 @@
+{
+  "finished_utc": "2026-12-16T18:11:14.674Z",
+  "target": "http://127.0.0.1:8081/operations",
+  "method": "GET",
+  "duration_s": 60,
+  "scope": "private HAProxy, operations pods and PostgreSQL",
+  "replicas": 3,
+  "target_rps": 60,
+  "requests": 3601,
+  "rps": 60.006150942750246,
+  "http_errors": 0,
+  "dropped_iterations": 0,
+  "failed_checks": 0,
+  "latency_ms": {
+    "avg": 4.379632674534856,
+    "med": 4.032667,
+    "p(95)": 6.734232,
+    "p(99)": 9.067711,
+    "max": 16.843321
+  },
+  "verified_requests_by_pod": {
+    "operations-0": 1200,
+    "operations-1": 1200,
+    "operations-2": 1201
+  },
+  "failed_thresholds": []
+}

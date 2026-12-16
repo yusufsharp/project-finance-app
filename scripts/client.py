@@ -5,6 +5,9 @@ import os
 import secrets
 import ssl
 import subprocess
+import sys
+import time
+import urllib.error
 import urllib.request
 
 from tls import CA, OUT, ROOT
@@ -51,8 +54,9 @@ def context():
 
 
 class Client:
-    def __init__(self, port=8080):
+    def __init__(self, port=8080, *, wait_for_quota=True):
         self.base = f"https://127.0.0.1:{port}"
+        self.wait_for_quota = wait_for_quota
         self.jar = CookieJar()
         self.opener = urllib.request.build_opener(
             urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=context()),
@@ -63,7 +67,22 @@ class Client:
         req = urllib.request.Request(self.base + path, method=method, data=data,
                                      headers={"Content-Type": "application/json", "X-Kopilka": "1",
                                               **(headers or {})})
-        return self.opener.open(req, timeout=20)
+        # A WAF refusal happens before proxy_pass. Never retry a write on
+        # a network error, an API failure or an unrecognised 429 response.
+        deadline = time.monotonic() + 75
+        while True:
+            try:
+                return self.opener.open(req, timeout=20)
+            except urllib.error.HTTPError as error:
+                retry = error.headers.get("Retry-After", "")
+                if (not self.wait_for_quota or error.code != 429
+                        or error.headers.get("X-WAF-Rule") != "ip-window"
+                        or not retry.isdecimal() or not 1 <= int(retry) <= 60
+                        or time.monotonic() + int(retry) > deadline):
+                    raise
+                error.close()
+                print(f"WAF: waiting {retry}s for the next slot", flush=True, file=sys.stderr)
+                time.sleep(int(retry))
 
     def json(self, *args, **kwargs):
         with self.open(*args, **kwargs) as response:

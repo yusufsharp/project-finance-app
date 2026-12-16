@@ -13,11 +13,13 @@ temporary=''
 trap 'test -z "$temporary" || rm -f "$temporary"' EXIT
 temporary=$(mktemp /backups/.pending.XXXXXX)
 pg_dump --exclude-table-data=public.app_sessions --host db --username finance --dbname finance --format custom --no-owner --no-acl --file "$temporary"
-pg_restore --list "$temporary" >/dev/null
-name="finance-$(date -u +%Y%m%dT%H%M%SZ)-$$.dump"
+sh /backup/check-dump.sh "$temporary"
+name="finance-$(date -u +%Y%m%dT%H%M%SZ)-${temporary##*.}.dump"
+# Publish the dump only after its checksum is ready.
+digest=$(sha256sum "$temporary")
+printf '%s  %s\n' "${digest%% *}" "$name" > "/backups/$name.sha256"
 mv "$temporary" "/backups/$name"
 temporary=''
-(cd /backups && sha256sum "$name" > "$name.sha256")
 echo "/backups/$name"
 # Generated names contain no spaces; retain the newest seven successful copies.
 ls -1t /backups/finance-*.dump | tail -n +8 | while IFS= read -r old; do

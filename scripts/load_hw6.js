@@ -1,11 +1,12 @@
-// k6 runs on the private Docker network "kind". Only the local, read-only API is tested.
+// k6 and a private copy of the gateway's HAProxy share the temporary pod's loopback.
 import http from 'k6/http';
 import { check } from 'k6';
 import { Counter } from 'k6/metrics';
 
-const target = 'https://finance-hw6-control-plane:30080/operations';
+const target = 'http://127.0.0.1:8081/operations';
 const replicas = Number(__ENV.REPLICAS || 3);
 if (![2, 3].includes(replicas)) throw new Error('Expected 2 or 3 replicas');
+if (!__ENV.TEST_SESSION) throw new Error('Missing temporary viewer session');
 const seconds = 60;
 const rate = 60;
 const counts = {};
@@ -68,6 +69,7 @@ export function handleSummary(data) {
   }
   const result = {
     finished_utc: new Date().toISOString(), target, method: 'GET', duration_s: seconds,
+    scope: 'private HAProxy, operations pods and PostgreSQL', replicas,
     target_rps: rate, requests: metrics.http_reqs.values.count, rps: metrics.http_reqs.values.rate,
     http_errors: metrics.http_req_failed.values.passes,
     dropped_iterations: metrics.dropped_iterations?.values.count || 0,
