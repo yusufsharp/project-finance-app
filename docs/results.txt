@@ -1,0 +1,156 @@
+Копилка · проверка на ноутбуке, 17.12.2026 · Podman 6.2.1
+Последовательный прогон с паузами для освобождения окна WAF
+
+200 /
+200 /styles.css
+200 /app.js
+200 /auth/login
+200 /operations
+201 /operations
+201 /operations
+201 /operations
+21 339,60 ₽
+360
+200 /users
+Counter({'pod22': 250, 'pod21': 250}) 2247 req/s
+Восстановлено из output/lab/finance-20261217-220554.dump. Число операций и отпечаток совпадают:
+3|e9bb7b37ad4c3d13738f54ca79d66ea6
+PostgreSQL: pg10, строк 3
+pg10
+Теперь pg11, прошло 20 с
+pg10
+name	leader	online
+operation.created	rabbit@rabbit1	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+rabbit1
+name	leader	online
+operation.created	rabbit@rabbit2	[rabbit@rabbit2, rabbit@rabbit3]
+Смена лидера очереди за 2 с
+POST /auth/login 200 pod22
+POST /operations 201 pod21
+GET /operations 200 pod22 MISS
+GET /operations 200 pod21 HIT
+PUT /operations/34 200 pod22
+GET /operations 200 pod21 MISS
+DELETE /operations/34 200 pod22
+GET /operations 200 pod21 MISS
+POST /auth/logout 200 pod22
+GET /operations 401 pod21
+Получено событие operation.created 34
+rabbit1
+GET /operations 401 pod22
+POST /auth/login 200 pod21
+POST /users 201 pod22
+POST /auth/login 200 pod21
+GET /operations 200 pod22 MISS
+GET /users 403 pod21
+PUT /users/38 200 pod22
+GET /auth/me 200 pod21
+DELETE /users/38 200 pod22
+GET /operations 401 pod21
+DELETE /api 405   method
+POST /operations 415   json
+GET /api 200 pod22
+GET /api 200 pod21
+GET /api 200 pod22
+GET /api 200 pod21
+GET /api 200 pod22
+GET /api 200 pod21
+GET /api 200 pod22
+GET /api 200 pod21
+GET /api 429   ip-window
+api21
+-P INPUT ACCEPT
+-P FORWARD DROP
+-P OUTPUT ACCEPT
+-A INPUT -i lo -j ACCEPT
+-A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A INPUT -s 10.72.3.40/32 -p tcp -m tcp --dport 9101 -j ACCEPT
+-A INPUT -s 10.72.1.10/32 -p tcp -m tcp --dport 5000 -j ACCEPT
+-A INPUT -j REJECT --reject-with icmp-port-unreachable
+-A OUTPUT -o lo -j ACCEPT
+-A OUTPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A OUTPUT -d 10.72.3.8/29 -p tcp -m tcp --dport 5672 -j ACCEPT
+-A OUTPUT -d 10.72.2.10/31 -p tcp -m tcp --dport 5432 -j ACCEPT
+-A OUTPUT -d 10.72.2.12/32 -p tcp -m tcp --dport 6379 -j ACCEPT
+-A OUTPUT -j REJECT --reject-with icmp-port-unreachable
+-P INPUT DROP
+-P FORWARD ACCEPT
+-P OUTPUT DROP
+api22
+-P INPUT ACCEPT
+-P FORWARD DROP
+-P OUTPUT ACCEPT
+-A INPUT -i lo -j ACCEPT
+-A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A INPUT -s 10.72.3.40/32 -p tcp -m tcp --dport 9101 -j ACCEPT
+-A INPUT -s 10.72.1.10/32 -p tcp -m tcp --dport 5000 -j ACCEPT
+-A INPUT -j REJECT --reject-with icmp-port-unreachable
+-A OUTPUT -o lo -j ACCEPT
+-A OUTPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A OUTPUT -d 10.72.3.8/29 -p tcp -m tcp --dport 5672 -j ACCEPT
+-A OUTPUT -d 10.72.2.10/31 -p tcp -m tcp --dport 5432 -j ACCEPT
+-A OUTPUT -d 10.72.2.12/32 -p tcp -m tcp --dport 6379 -j ACCEPT
+-A OUTPUT -j REJECT --reject-with icmp-port-unreachable
+-P INPUT DROP
+-P FORWARD ACCEPT
+-P OUTPUT DROP
+worker
+-P INPUT ACCEPT
+-P FORWARD DROP
+-P OUTPUT ACCEPT
+-A INPUT -i lo -j ACCEPT
+-A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A INPUT -s 10.72.3.40/32 -p tcp -m tcp --dport 9101 -j ACCEPT
+-A INPUT -j REJECT --reject-with icmp-port-unreachable
+-A OUTPUT -o lo -j ACCEPT
+-A OUTPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A OUTPUT -d 10.72.3.8/29 -p tcp -m tcp --dport 5672 -j ACCEPT
+-A OUTPUT -j REJECT --reject-with icmp-port-unreachable
+-P INPUT DROP
+-P FORWARD ACCEPT
+-P OUTPUT DROP
+API → PostgreSQL разрешено, worker → PostgreSQL запрещено
+Другой IP → 403
+POST /auth/login 200 pod22
+POST /auth/login 503 pod21
+POST /auth/login 200 pod22
+graylog 10.72.4.90:9833 up
+haproxy 10.72.1.10:8404 up
+nginx 10.72.1.41:9113 up
+rabbitmq 10.72.3.10:15692 up
+api 10.72.3.22:9101 up
+linux 10.72.4.41:9100 up
+postgres 10.72.2.42:9187 up
+postgres 10.72.2.43:9187 up
+grafana 10.72.4.30:3000 up
+patroni 10.72.2.11:8008 up
+etcd 10.72.2.5:2379 up
+prometheus localhost:9090 up
+redis 10.72.2.41:9121 up
+rabbitmq 10.72.3.11:15692 up
+rabbitmq 10.72.3.12:15692 up
+api 10.72.3.21:9101 up
+patroni 10.72.2.10:8008 up
+worker 10.72.3.20:9101 up
+pg_up [1.0, 1.0]
+nginx_up [1.0]
+redis_up [1.0]
+node_memory_MemTotal_bytes [15880773632.0]
+kopilka_requests_total [265.0, 262.0, 3.0, 2.0, 1.0, 2.0, 1.0, 1.0]
+kopilka_seconds_count [269.0, 268.0]
+kopilka_hits_total [0.0, 1.0]
+rabbitmq_build_info [1.0, 1.0, 1.0]
+haproxy_server_status{state="UP"} [1.0, 1.0]
+Копилка · защита 6
+Splunk 26 из 26 отсутствуют: []
+Graylog 26 из 26 отсутствуют: []
+ELK 26 из 26 отсутствуют: []
+
+Контроль 17.12.2026 после смены сертификата на работающем входе
+Предыдущий cert.pem — curl, код выхода 60, SSL certificate problem: self-signed certificate
+Новый cert.pem — GET /api, {"message":"Hello, world!"}
+
+Отдельно проверены страницы в Chromium
+Копилка 1250 и 360 px, вход и добавление трёх операций
+Панели Grafana, Prometheus, Kibana, Splunk и Graylog открываются по HTTPS
+GUIDE.html — поиск SKIP LOCKED, скрытие кода, навигация, 20 вопросов

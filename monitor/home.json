@@ -1,0 +1,18 @@
+{
+  "title":"Копилка · защита", "uid":"kopilka", "schemaVersion":39,
+  "time":{"from":"now-15m","to":"now"}, "refresh":"10s",
+  "panels":[
+    {"id":1,"title":"Доступность по сервисам · 1 = работает","type":"bargauge","gridPos":{"x":0,"y":0,"w":12,"h":9},
+     "targets":[{"expr":"min by(service) (up)","legendFormat":"{{service}}","instant":true,"refId":"A"}]},
+    {"id":2,"title":"Запросы в секунду по коду ответа","type":"timeseries","gridPos":{"x":12,"y":0,"w":12,"h":9},
+     "targets":[{"expr":"sum by(code) (rate(kopilka_requests_total[1m]))","legendFormat":"HTTP {{code}}","refId":"A"}]},
+    {"id":3,"title":"Время ответа p95, мс","type":"timeseries","gridPos":{"x":0,"y":9,"w":12,"h":8},
+     "targets":[{"expr":"1000 * histogram_quantile(0.95,sum by(le) (rate(kopilka_seconds_bucket[1m])))","legendFormat":"API","refId":"A"}]},
+    {"id":4,"title":"События с запуска процессов","type":"timeseries","gridPos":{"x":12,"y":9,"w":12,"h":8},
+     "targets":[{"expr":"sum by(action) (kopilka_events_total)","legendFormat":"{{action}}","refId":"A"},{"expr":"sum(kopilka_hits_total)","legendFormat":"Из кэша","refId":"B"}]},
+    {"id":5,"title":"ОЗУ Linux, занято в %","type":"timeseries","gridPos":{"x":0,"y":17,"w":12,"h":8},
+     "targets":[{"expr":"100 * (1-node_memory_MemAvailable_bytes/node_memory_MemTotal_bytes)","legendFormat":"ОЗУ","refId":"A"}]},
+    {"id":6,"title":"Связь с хранилищами · 1 = есть","type":"timeseries","gridPos":{"x":12,"y":17,"w":12,"h":8},
+     "targets":[{"expr":"pg_up or redis_up or nginx_up","legendFormat":"{{service}} {{instance}}","refId":"A"}]}
+  ]
+}

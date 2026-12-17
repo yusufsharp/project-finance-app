@@ -8,7 +8,7 @@ function methods(path) {
     if (path === '/operations' || path === '/users') return ['GET', 'POST'];
     if (/^\/operations\/[^/]+$/.test(path)) return ['GET', 'PUT', 'DELETE'];
     if (/^\/users\/[^/]+$/.test(path)) return ['PUT', 'DELETE'];
-    if (path === '/auth/me' || path === '/api' || path === '/health/ready') return ['GET'];
+    if (path === '/auth/me' || path === '/api') return ['GET'];
     return ['GET', 'HEAD'];
 }
 
@@ -27,9 +27,7 @@ function retryAfter(ip, slots, now) {
 }
 
 function check(r) {
-    if (r.variables.allowed_peer !== '1') return '';
-    // Only the container's own readiness check. External GETs to this path count.
-    if (r.remoteAddress === '127.0.0.1' && r.method === 'GET' && r.uri === '/health/frontend') return '';
+    if (r.variables.local !== '1') return '';
     try {
         const wait = retryAfter(r.remoteAddress, ngx.shared.ip_slots, Date.now());
         if (wait) {

@@ -1,0 +1,38 @@
+global:
+  scrape_interval: 10s
+scrape_configs:
+  - job_name: kopilka
+    static_configs:
+      - targets: [10.72.3.21:9101, 10.72.3.22:9101]
+        labels: {service: api}
+      - targets: [10.72.3.20:9101]
+        labels: {service: worker}
+      - targets: [10.72.1.10:8404]
+        labels: {service: haproxy}
+      - targets: [10.72.1.41:9113]
+        labels: {service: nginx}
+      - targets: [10.72.2.41:9121]
+        labels: {service: redis}
+      - targets: [10.72.2.42:9187, 10.72.2.43:9187]
+        labels: {service: postgres}
+      - targets: [10.72.2.10:8008, 10.72.2.11:8008]
+        labels: {service: patroni}
+      - targets: [10.72.2.5:2379]
+        labels: {service: etcd}
+      - targets: [10.72.3.10:15692, 10.72.3.11:15692, 10.72.3.12:15692]
+        labels: {service: rabbitmq}
+      - targets: [10.72.4.41:9100]
+        labels: {service: linux}
+      - targets: [10.72.4.30:3000]
+        labels: {service: grafana}
+      - targets: [localhost:9090]
+        labels: {service: prometheus}
+  - job_name: graylog
+    dns_sd_configs:
+      - names: [graylog]
+        type: A
+        port: 9833
+        refresh_interval: 15s
+    relabel_configs:
+      - target_label: service
+        replacement: graylog

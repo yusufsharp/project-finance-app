@@ -1,0 +1,118 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+dir=$PWD/output/lab
+mkdir -p "$dir"/{logs,tls}
+if [[ ! -f $dir/passwords ]]; then
+    (umask 077
+     for key in ADMIN_PASSWORD DB_PASSWORD REPL_PASSWORD MQ_PASSWORD COOKIE MON_PASSWORD; do
+         echo "$key=Kp9$(openssl rand -hex 16)"
+     done > "$dir/passwords")
+fi
+source "$dir/passwords"
+
+run() {
+    local name=$1
+    if ./p container exists "$name"; then ./p start "$name"; return; fi
+    shift
+    ./p run -d --name "$name" --log-driver=k8s-file \
+        --log-opt "path=$dir/logs/$name.log" --log-opt max-size=5mb "$@" >/dev/null
+    echo "+ $name"
+}
+
+primary() {
+    for host in pg10 pg11; do
+        if ./p exec "$host" wget -qO /dev/null http://127.0.0.1:8008/primary 2>/dev/null; then
+            echo "$host"
+            return
+        fi
+    done
+    return 1
+}
+
+wait_for() {
+    for i in {1..150}; do
+        if "$@" >/dev/null 2>&1; then return; fi
+        sleep 1
+    done
+    echo "Нет готовности: $1. См. ./p ps -a и ./p logs ИМЯ" >&2
+    return 1
+}
+
+certificate() {
+    openssl req -x509 -newkey rsa:2048 -nodes -days 90 -subj /CN=localhost \
+        -addext 'subjectAltName=IP:127.0.0.1,DNS:localhost' \
+        -keyout "$dir/tls/key.pem" -out "$dir/tls/cert.pem" 2>/dev/null
+}
+
+infra() {
+    for net in web:1 data:2 mq:3 obs:4; do
+        ./p network exists "${net%:*}" || ./p network create --subnet "10.72.${net#*:}.0/24" "${net%:*}"
+    done
+    run etcd --network data:ip=10.72.2.5 -v dcs:/etcd-data quay.io/coreos/etcd:v3.5.21 \
+        /usr/local/bin/etcd --data-dir=/etcd-data --listen-client-urls=http://0.0.0.0:2379 \
+        --advertise-client-urls=http://10.72.2.5:2379 --auto-compaction-retention=1
+    for n in 10 11; do
+        run pg$n --network data:ip=10.72.2.$n -v pg$n:/var/lib/postgresql/patroni \
+            -e PATRONI_NAME=pg$n -e PATRONI_POSTGRESQL_CONNECT_ADDRESS=10.72.2.$n:5432 \
+            -e PATRONI_RESTAPI_CONNECT_ADDRESS=10.72.2.$n:8008 \
+            -e PATRONI_SUPERUSER_PASSWORD="$DB_PASSWORD" -e PATRONI_REPLICATION_PASSWORD="$REPL_PASSWORD" \
+            -e PATRONI_REWIND_PASSWORD="$DB_PASSWORD" localhost/kpg
+    done
+    run cache --network data:ip=10.72.2.12 docker.io/library/redis:7-alpine redis-server --save ''
+
+    for n in 1 2 3; do
+        run rabbit$n --hostname rabbit$n --network mq:ip=10.72.3.$((9+n)) --user rabbitmq -v rabbit$n:/var/lib/rabbitmq:U \
+            -v "$PWD/ha/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro" \
+            -v "$PWD/ha/rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro" -e RABBITMQ_DEFAULT_USER=finance \
+            -e RABBITMQ_DEFAULT_PASS="$MQ_PASSWORD" -e RABBITMQ_ERLANG_COOKIE="$COOKIE" \
+            -e RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS='+S 2:2' docker.io/library/rabbitmq:4-alpine
+    done
+    for n in 1 2 3; do
+        wait_for ./p exec rabbit$n rabbitmq-diagnostics -q check_running
+    done
+    wait_for primary
+    ./p exec -i "$(primary)" psql -U finance -d finance -v ON_ERROR_STOP=1 <app/schema.sql
+}
+
+application() {
+    for n in 21 22; do
+        ./p pod exists pod$n || ./p pod create --name pod$n --hostname pod$n --network web:ip=10.72.1.$n \
+            --network data:ip=10.72.2.$n --network mq:ip=10.72.3.$n >/dev/null
+        run api$n --pod pod$n --init --cap-add NET_ADMIN -e POD=pod$n \
+            -e DB_PASSWORD="$DB_PASSWORD" -e MQ_PASSWORD="$MQ_PASSWORD" \
+            -e ADMIN_PASSWORD="$ADMIN_PASSWORD" localhost/kapp
+    done
+    run worker --network mq:ip=10.72.3.20 --init --cap-add NET_ADMIN -e MQ_PASSWORD="$MQ_PASSWORD" localhost/kapp events
+    run ha --network web:ip=10.72.1.10 -v "$PWD/ha/http.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro" docker.io/library/haproxy:3.2-alpine
+    [[ -s $dir/tls/cert.pem ]] || certificate
+    run front --network web:ip=10.72.1.11 --network obs:ip=10.72.4.11 -p 127.0.0.1:8080:443 \
+        -p 127.0.0.1:3000:3000 -p 127.0.0.1:9090:9090 -p 127.0.0.1:5601:5601 \
+        -p 127.0.0.1:8000:8000 -p 127.0.0.1:9000:9000 \
+        -v "$PWD/frontend:/site:ro" -v "$dir/tls:/tls:ro" docker.io/library/nginx:1.28-alpine nginx -c /site/nginx.conf -g 'daemon off;'
+}
+
+light() {
+    if [[ $(./p ps --filter name=^splunk$ -q) ]]; then
+        ./p exec splunk /opt/splunk/bin/splunk stop && ./p stop -t 0 splunk || ./p stop -t 60 splunk
+    fi
+    ./p stop --ignore -t 60 logstash graylog kibana
+    ./p stop --ignore -t 60 mongo opensearch elastic
+}
+
+case ${1:-help} in
+    build) ./p build -t localhost/kpg ha/postgres; ./p build -t localhost/kapp app ;;
+    up|start) infra; application ;;
+    deploy) ./lab build; ./p pod rm -f pod21 pod22; ./p rm -f worker; application ;;
+    metrics) source monitor/metrics.sh ;;
+    elk|graylog|splunk) source monitor/security.sh ;;
+    all) ./lab up; ./lab metrics; ./lab graylog; ./lab splunk; ./lab elk ;;
+    alerts) tail -n 2 -F "$dir/alerts/events.log" ;;
+    load) ./p run --rm -i --network web docker.io/library/python:3.13-alpine python - < check/load.py ;;
+    primary) primary ;;
+    tls) certificate; if [[ $(./p ps --filter name=^front$ -q) ]]; then ./p exec front nginx -c /site/nginx.conf -s reload; fi ;;
+    light) light ;;
+    stop) light; ./p stop --ignore -t 25 api21 api22 worker pg10 pg11; ./p stop -a -t 25 ;;
+    clean) ./lab stop; ./p pod rm -af; ./p rm -af ;;
+    *) echo './lab build | up | all | deploy | metrics | elk | graylog | splunk | alerts | load | primary | tls | light | stop | clean' ;;
+esac
