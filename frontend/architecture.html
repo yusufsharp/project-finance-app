@@ -3,55 +3,1866 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Копилка · схема</title>
-<link rel="stylesheet" href="/styles.css">
+<title>Копилка · Карта архитектуры</title>
 <link rel="icon" href="data:,">
 <style>
-main{max-width:980px}
-h1{margin-bottom:14px}
-section{display:flex;gap:12px;margin:12px 0}
-details{flex:1;background:white;border-radius:16px;padding:18px;border:1px solid #dfe5dc;transition:.2s}
-details:hover,details[open]{background:#e5f7c7;transform:translateY(-2px)}
-summary{font-weight:650;cursor:pointer}
-details p{display:none;margin-bottom:0}
-details[open] p,details:hover p{display:block;color:#233f34}
-details:not([open]):hover p{display:block}
-small{display:block;text-align:center;padding:3px}
-small:before{content:'↓  ';color:#347e53}
-@media(max-width:600px){section{flex-direction:column}details{padding:14px}}
+*{box-sizing:border-box}
+:root{
+ color-scheme:dark;--bg:#0b1019;--bar:#101722;--paper:#151e2c;--box:#172333;--fg:#f1f5fc;
+ --soft:#a0afc4;--dim:#8495ac;--rule:#28364a;--dots:#233144;--green:#9fefc7;--focus:#baffdb;
+ --client:#a7e58a;--edge:#53dfc7;--api:#74bbff;--pod:#ad9bff;--data:#69d0f4;
+ --ctrl:#b1a3ff;--mq:#ffb473;--store:#f9d879;--test:#ee9fc8;--deny:#ff7786;
+ --shade:0 12px 40px #0005,0 2px 6px #0002;--mono:ui-monospace,"DejaVu Sans Mono",monospace;
+ --ff:Inter,"Segoe UI",Roboto,Arial,sans-serif;
+ font:14px/1.45 var(--ff);background:var(--bg);color:var(--fg)
+}
+:root.light{
+ color-scheme:light;--bg:#f4f7fa;--bar:#fcfdff;--paper:#fff;--box:white;--fg:#132032;
+ --soft:#465870;--dim:#546782;--rule:#ced9e4;--dots:#dce4ef;--green:#89e4ba;--focus:#126042;
+ --client:#457a18;--edge:#00786a;--api:#1564bd;--pod:#6044c6;--data:#037499;
+ --ctrl:#7852b1;--mq:#b25000;--store:#91680b;--test:#a32b76;--deny:#c1243d;
+ --shade:0 12px 32px #223a561a,0 2px 4px #223a560c
+}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .16s,color .16s,border-color .16s;border-radius:9px;padding:0}
+button:hover{background:var(--rule);color:var(--fg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+svg{display:block}
+.i{height:18px;width:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+header,footer,.top,.actions,.brand,.key,.tools,.lead,.row,.steps,.hint{display:flex;align-items:center;gap:10px}
+header{display:block;border-bottom:1px solid var(--rule);background:var(--bar);position:relative;z-index:5}
+.top{padding:14px 24px 12px;gap:18px}
+.brand{font-size:23px;letter-spacing:-1px;font-weight:800;gap:9px;white-space:nowrap;line-height:1}
+.brand:hover{background:transparent}
+.brand svg{height:34px;width:34px}
+.brand em{font-style:normal;color:var(--focus)}
+h1{font-size:15px;letter-spacing:-.25px;font-weight:500;line-height:22px;border-left:1px solid var(--rule);padding-left:18px;margin:0}
+.actions{margin-left:auto;gap:7px}
+.icon,.primary,.searchbox,.tools{height:36px;border:1px solid var(--rule);background:var(--paper);color:var(--soft)}
+.icon{width:36px}
+.primary{color:#102d25;background:var(--green);border-color:transparent;padding:0 14px;font-weight:650;font-size:13px}
+.primary:hover,.primary[aria-expanded=true]{background:#baf9d8;color:#142d21}
+.searchbox{display:flex;align-items:center;gap:7px;border-radius:9px;padding:0 10px;width:clamp(170px,20vw,310px)}
+.searchbox input{min-width:0;width:100%;border:0;background:transparent;font-size:13px;color:var(--fg);outline:0}
+.searchbox:focus-within{border-color:var(--focus)}
+.searchbox input::placeholder{color:var(--dim)}
+kbd{font:11px var(--mono);padding:2px 5px;border:1px solid var(--rule);border-radius:4px;color:var(--dim)}
+nav{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:0 18px 10px;scrollbar-color:var(--rule) transparent}
+nav button{white-space:nowrap;flex-shrink:0;color:var(--soft);font-size:13px;padding:8px 13px;font-weight:500}
+nav button[aria-pressed=true]{color:var(--focus);background:color-mix(in srgb,var(--focus) 10%,var(--bar))}
+nav .i{height:16px;width:16px}
+.menu{position:absolute;z-index:8;top:56px;right:24px;width:330px;max-height:min(65dvh,520px);overflow:auto;background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:7px;box-shadow:var(--shade)}
+.menu button,.linked{width:100%;justify-content:flex-start;gap:10px;padding:9px 10px;text-align:left;line-height:1.35}
+.menu button small,.linked small{display:block;color:var(--soft);font-size:12px}
+.menu button .i,.linked .i{color:var(--tint,var(--soft));width:17px}
+.menu p{margin:9px;font-size:13px;color:var(--soft)}
+.menu .index{font:12px var(--mono);margin-left:auto;color:var(--soft)}
+main{flex:1;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 42% 42%,color-mix(in srgb,var(--api) 4%,transparent),transparent 64%),radial-gradient(var(--dots) .85px,transparent 1px) 0 0/21px 21px}
+#viewport{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+#viewport.drag{cursor:grabbing}
+#plane{position:absolute;transform-origin:0 0}
+#links,#zones,#nodes{position:absolute;inset:0}
+#links,#zones{pointer-events:none}
+.zone{position:absolute;border:1px solid color-mix(in srgb,var(--tint) 21%,transparent);background:color-mix(in srgb,var(--tint) 3%,var(--bg) 78%);border-radius:19px}
+.zone span{position:absolute;top:9px;left:15px;font-weight:650;font-size:11px;letter-spacing:1.45px;text-transform:uppercase;display:flex;align-items:center;gap:8px;color:color-mix(in srgb,var(--tint) 85%,var(--fg));line-height:16px}
+.zone span:before{content:"";width:6px;height:6px;border-radius:2px;background:var(--tint)}
+#links{overflow:visible}
+.cable{transition:opacity .18s;opacity:.73}
+.cable path{stroke:var(--tint);stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.cable path.control{stroke-dasharray:4 5}
+.cable path.deny{stroke:var(--deny);stroke-dasharray:6 5}
+.cable circle{fill:var(--tint);filter:drop-shadow(0 0 3px var(--tint))}
+.cable.hot{opacity:1}
+.cable.hot path{stroke-width:2.55}
+.cable.faint{opacity:.09}
+.node{position:absolute;display:flex;justify-content:flex-start;align-items:center;gap:10px;text-align:left;
+ border:1.4px solid color-mix(in srgb,var(--tint) 34%,var(--rule));border-radius:13px;
+ background:linear-gradient(112deg,color-mix(in srgb,var(--tint) 8%,var(--box)),var(--box));
+ padding:0 10px;box-shadow:0 3px 6px #0001;transition:opacity .22s,box-shadow .16s,border-color .16s,background .16s}
+.glyph{background:color-mix(in srgb,var(--tint) 13%,transparent);color:var(--tint);width:32px;height:32px;display:grid;place-items:center;flex:none;border-radius:9px}
+.glyph .i{width:20px;height:20px;stroke-width:1.85}
+.node b,.node small{display:block;white-space:nowrap;width:max-content}
+.node b{font-size:14.5px;line-height:20px;letter-spacing:-.22px;font-weight:600}
+.node small{font-size:11px;line-height:16px;font-family:var(--mono);color:var(--soft);letter-spacing:-.22px}
+.node.hero{background:linear-gradient(125deg,#bbf3d9,#7ce8c4);color:#082e2a;border-color:#c3ffe1;box-shadow:0 0 30px #47e9bc25}
+.hero .glyph{background:#102e2a1c;color:#092f27}
+.node.hero small{color:#14463f}
+.node.near{border-color:var(--tint)}
+.node.selected,.node:hover,.node:focus-visible{border-color:var(--tint);box-shadow:0 0 0 3.5px color-mix(in srgb,var(--tint) 22%,transparent),0 0 25px color-mix(in srgb,var(--tint) 15%,transparent);z-index:1}
+.node.dim{opacity:.32}
+.zone span{z-index:1;background:var(--bg);border-radius:4px;padding-right:4px}
+.zone span:before{margin-left:3px}
+.node:after{content:'';position:absolute;inset:-1px;border-radius:inherit}
+.node.selected:after{border:1.5px solid var(--tint)}
+.node .num{position:absolute;top:-11px;right:10px;border-radius:5px;background:var(--tint);color:var(--bg);font:bold 12px var(--mono);padding:2px 5px}
+#inspector{position:absolute;z-index:3;top:15px;right:15px;width:330px;max-height:calc(100% - 30px);overscroll-behavior:contain;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--rule) transparent;
+ background:color-mix(in srgb,var(--paper) 97%,transparent);border:1px solid color-mix(in srgb,var(--tint) 40%,var(--rule));box-shadow:var(--shade);backdrop-filter:blur(14px);border-radius:17px;padding:17px;
+ animation:show .16s ease-out}
+@keyframes show{from{transform:translateY(4px);opacity:0}}
+#inspector.left{right:auto;left:15px}
+.lead{gap:10px;align-items:center}
+.lead div{min-width:0}
+.lead .glyph{height:39px;width:39px}
+.lead .close{margin-left:auto}
+.lead button{color:var(--soft);padding:5px;align-self:flex-start;flex-shrink:0}
+.lead h2{margin:0;font-size:17px;line-height:1.3;letter-spacing:-.22px;overflow-wrap:anywhere}
+.lead small{font:11px var(--mono);color:var(--tint)}
+#inspector p{margin:14px 0;font-size:13.5px;line-height:1.55}
+#inspector code{display:block;font:11px/1.5 var(--mono);color:var(--soft);overflow-wrap:anywhere;padding:8px 10px;background:var(--bg);border-radius:7px}
+#inspector h3,.menu h3{margin:15px 0 6px;color:var(--soft);font-weight:600;font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
+.menu h3{margin:8px 10px}
+.linked{font-size:13px;border-radius:8px;padding:7px 4px}
+.linked b{font-weight:600}
+.linked .i{width:16px}
+.linked .direction{color:var(--tint);font-size:18px}
+.linked span:nth-child(3){flex:1}
+.linked .cross{color:var(--dim)}
+.row{gap:5px;flex-wrap:wrap}
+.row button{padding:6px 9px;border-radius:8px;font-size:12px;color:var(--soft);border:1px solid var(--rule)}
+.row button.active{color:var(--focus);border-color:var(--focus)}
+#inspector .row{margin-top:12px}
+#pin[aria-pressed=true]{color:var(--focus);background:var(--rule)}
+#mini{position:absolute;bottom:15px;right:16px;width:163px;height:88px;border-radius:10px;background:var(--paper);border:1px solid var(--rule);padding:5px;cursor:crosshair;touch-action:none}
+footer{padding:11px 22px;justify-content:space-between;font-size:12px;color:var(--soft);border-top:1px solid var(--rule);background:var(--bar)}
+.key{gap:16px}
+.key span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.key i{width:20px;border-top:2px solid var(--edge)}
+.key i.dotted{border-top-style:dashed;border-color:var(--ctrl)}
+.key i.forbid{border-top-style:dashed;border-color:var(--deny)}
+#count{font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}
+.tools{border-radius:10px;gap:1px;background:var(--bar);height:32px}
+.tools button{min-width:32px;height:30px;font:13px var(--mono);padding:0 7px}
+.tools .i{width:15px;height:15px}
+#zoom{min-width:57px}
+#fit{border-left:1px solid var(--rule);border-radius:0 9px 9px 0}
+.hint{gap:6px;color:var(--dim)}
+#route{border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:12px;padding:10px 24px;background:var(--paper);position:relative}
+#route h2{margin:0;font-size:14px}
+#route p{margin:0;font-size:13px;color:var(--soft)}
+#route .close{margin-left:auto}
+#route select{border:0;border-radius:5px;background:var(--bar);color:var(--soft);padding:6px;font-size:12px}
+.steps{gap:4px}
+.steps button{height:30px;width:30px}
+#stepCount{font:12px var(--mono);width:46px;color:var(--soft);text-align:center}
+#progress{height:2px;width:0;position:absolute;left:0;bottom:-1px;background:var(--green);transition:width .3s ease}
+#scene{border:1px solid var(--rule);background:var(--bar);font-size:13px}
+#scene button{padding:9px 12px;justify-content:flex-start;color:var(--soft);gap:8px}
+#scene b{font-weight:600}
+body.still .cable circle{display:none}
+body.still *,body.still *:before,body.still *:after{animation:none!important;transition:none!important}
+@media(min-width:1500px){nav button{padding:8px 16px;font-size:14px}}
+@media(max-width:1130px){.hint{display:none}nav button{padding:7px 10px}.top{padding:10px 16px}nav{padding:0 10px 8px}#inspector{width:300px}h1{font-size:14px}}
+@media(max-width:830px){h1,.key,.primary .i:last-child{display:none}.brand{font-size:20px}.actions{gap:5px}.primary{padding:0 10px}.searchbox{width:165px}.top{gap:8px}#route{padding:9px 14px;flex-wrap:wrap;gap:6px}#explanation{order:5;width:100%}#route h2,#route p{font-size:12px}#route .icon{height:30px;width:30px}footer{padding:9px 13px}}
+@media(max-width:650px){
+ .top{padding:10px 12px 7px}.brand span,.searchbox kbd,#expand{display:none}.brand svg{width:30px;height:30px}
+ .primary{font-size:12px;padding:0 10px}.primary .i{width:15px}.actions{min-width:0;flex:1;justify-content:flex-end}
+ .searchbox{padding:0 6px;min-width:0;flex:1;max-width:250px;gap:4px}.searchbox input{font-size:16px}.searchbox input::placeholder{font-size:12px}
+ .actions .icon{flex:none;width:32px}.actions button,.searchbox{height:34px}
+ .menu{width:calc(100vw - 24px);top:50px;left:12px!important;right:12px}
+ #inspector,#inspector.left{width:auto;left:8px;right:8px;top:auto;bottom:8px;max-height:46%;padding:12px 14px;border-radius:14px}
+ #inspector p{font-size:13px;margin:8px 0}#mini{width:112px;height:65px;bottom:8px;right:8px}
+ #count{font-size:11px}footer{gap:4px}nav{padding:0 7px 7px;scrollbar-width:none}nav button{font-size:12px;padding:7px 9px}
+}
+
+:root{--logs:#e6a3ff;--metrics:#68e0db;--pod:#b3a5ff}
+:root.light{--logs:#9641ae;--metrics:#036b70;--pod:#6541b1}
+#total{font-size:12px;color:var(--dim);white-space:nowrap}
+.top{padding-bottom:10px}
+#tabs{justify-content:space-between}
+#tabs button{padding:8px clamp(6px, .75vw, 15px);gap:7px}
+#tabs b{font:600 11px var(--mono);letter-spacing:-.4px;color:var(--dim)}
+#tabs [aria-pressed=true] b{color:var(--focus)}
+#subtabs{border-top:1px solid var(--rule);padding:6px 20px;gap:6px}
+#subtabs button{font-size:12px;padding:5px 10px}
+#lesson{display:none;min-width:0;background:var(--paper);font:600 13px var(--ff);border:1px solid var(--rule);border-radius:8px;padding:6px 9px;color:var(--focus)}
+#proof{padding:0 12px;width:auto;font-size:13px;font-weight:600;white-space:nowrap}
+#proof .i{color:var(--focus)}
+.node{cursor:grab}
+.drag *{cursor:grabbing!important}
+.node.moving{z-index:5;pointer-events:none;box-shadow:0 12px 30px #0005,0 0 0 3px var(--tint)}
+#plane.custom .zone{display:none}
+#reset{color:var(--focus);border-right:1px solid var(--rule);border-radius:9px 0 0 9px}
+#reset:disabled{opacity:.42}
+#help{width:min(450px,94vw);color:var(--fg);background:var(--paper);border:1px solid var(--rule);border-radius:18px;padding:0;box-shadow:var(--shade);animation:show .18s ease-out}
+#help form{padding:24px}
+#help::backdrop{background:#050a1499;backdrop-filter:blur(4px)}
+#help h2{margin:0 0 12px;font-size:22px}
+#help p{font-size:15px;line-height:1.55}
+#help button{float:right}
+#help ul{padding-left:19px;color:var(--soft);line-height:1.65}
+#help small{display:block;color:var(--soft)}
+#help #warning{color:var(--mq);font-size:13px}
+#commands{font:13px/1.6 var(--mono);color:var(--focus);background:var(--bg);border-radius:10px;padding:13px;user-select:all;white-space:pre-wrap;overflow-wrap:anywhere}
+#nodes .node{animation:reveal .26s ease-out}
+#plane.custom .node,.drag #nodes .node{animation:none}
+@keyframes reveal{from{opacity:.35;translate:0 5px}}
+@media(max-width:1250px){#total{display:none}#tabs{padding-inline:10px}#tabs button{font-size:12px;gap:4px;padding-inline:5px}}
+@media(max-width:1050px){
+ #tabs{display:none}#lesson{display:block}.top{gap:10px}h1{display:none}#subtabs{padding:5px 10px}
+}
+@media(max-width:830px){
+ #proof span{display:none}#proof{width:34px;padding:0}.brand span{display:none}
+}
+@media(max-width:650px){
+ .top{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:7px}
+ .actions{display:contents}#lesson{grid-column:2;grid-row:1;width:100%;height:34px}
+ #routes{grid-column:3;grid-row:1}.searchbox{grid-column:1/4;grid-row:2;max-width:none;width:calc(100% - 117px)}
+ #proof,#motion,#theme{position:absolute;top:51px;height:34px;width:33px}#proof{right:90px}#motion{right:51px}#theme{right:12px}
+ #hits{top:86px}#subtabs button{padding:6px 7px}#subtabs{padding:4px 8px;gap:2px}
+ #count{white-space:normal;line-height:1.25}footer{padding:8px 10px}
+}
+@media(max-height:500px){.top{padding:5px 10px}footer{padding-block:4px}#subtabs{padding-block:3px}#proof,#motion,#theme{top:46px}}
+
 </style>
 </head>
-<body><main>
-<header><b class="brand">копилка<span>.</span></b><a href="/">Назад в приложение</a></header>
-<h1>Путь одной покупки</h1>
-<p>Нажмите на узел, чтобы раскрыть связи. Можно открыть несколько сразу.</p>
-<small>Браузер · HTTPS на порту 8080</small>
-<section>
-  <details><summary>NGINX · интерфейс</summary><p>Браузер → NGINX. Отдаёт страницу, CSS и JavaScript. Статика не занимает под API.</p></details>
-  <details><summary>ACL и WAF</summary><p>NGINX проверяет IP, 10 запросов за 60 секунд, метод и тип тела. При отказе запрос до API не дойдёт.</p></details>
+<body>
+<header>
+ <div class="top">
+  <button class="brand" id="home" aria-label="Обзор системы">
+   <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#9fefc7"/><path d="M10 7v18m0-8L22 7M10 17l12 8" stroke="#113428" stroke-linecap="round" stroke-width="3.3"/><circle cx="23" cy="15" r="2" fill="#113428"/></svg>
+   <span>копилка<em>.</em></span>
+  </button>
+  <h1>Архитектура · ДЗ 1–10</h1>
+  <span id="total"></span>
+  <select id="lesson" aria-label="Выбрать домашнее задание"></select>
+  <div class="actions">
+   <label class="searchbox"><i data-i="search"></i><input id="search" type="search" placeholder="Найти узел" aria-label="Поиск по узлам, адресам и файлам" autocomplete="off" aria-controls="hits"><kbd>/</kbd></label>
+   <button id="routes" class="primary" aria-expanded="false" aria-controls="chooser"><i data-i="route"></i>Сценарии<i data-i="down"></i></button>
+   <button class="icon" id="proof" aria-label="Подсказка к защите"><i data-i="info"></i><span>К защите</span></button>
+   <button class="icon" id="motion"></button>
+   <button class="icon" id="theme"></button>
+   <button class="icon" id="expand" title="На весь экран" aria-label="На весь экран"><i data-i="expand"></i></button>
+  </div>
+ </div>
+ <nav id="tabs" aria-label="Слои архитектуры"></nav>
+ <nav id="subtabs" hidden aria-label="Подробные схемы"></nav>
+ <div id="hits" class="menu" hidden></div>
+ <div id="chooser" class="menu" hidden></div>
+</header>
+<section id="route" hidden aria-label="Воспроизведение сценария">
+ <div class="steps">
+  <button id="prev" title="Предыдущий шаг" aria-label="Предыдущий шаг"><i data-i="prev"></i></button>
+  <button id="play" class="primary"></button>
+  <button id="next" title="Следующий шаг" aria-label="Следующий шаг"><i data-i="next"></i></button>
+  <span id="stepCount"></span>
+ </div>
+ <select id="speed" aria-label="Скорость сценария"><option value="6000">½×</option><option value="3000" selected>1×</option><option value="1500">2×</option></select>
+ <div id="explanation" aria-live="polite"><h2 id="story"></h2><p id="stepText"></p></div>
+ <button class="icon close" id="end" title="Закрыть сценарий" aria-label="Закрыть сценарий"><i data-i="close"></i></button>
+ <div id="progress"></div>
 </section>
-<small>POST /operations</small>
-<section><details><summary>HAProxy · один балансировщик</summary><p>Получает запрос от NGINX. По очереди направляет его на доступные поды. Пишет имя выбранного сервера в X-Backend.</p></details></section>
-<small>Один запрос получает один из двух подов</small>
-<section>
-  <details><summary>pod21 · API</summary><p>Читает сеанс из Redis, роль из PostgreSQL. Проверяет сумму. Сохраняет покупку и номер события вместе.</p></details>
-  <details><summary>pod22 · тот же API</summary><p>Видит те же сеансы и покупки. Обслуживает все запросы при остановке соседа. Каждый под сообщает своё имя в X-Pod.</p></details>
-</section>
-<small>Общие данные</small>
-<section>
-  <details><summary>Redis</summary><p>API ↔ Redis. Хранит сеанс до четырёх часов и список операций до 15 секунд. После записи API удаляет кэш списка.</p></details>
-  <details><summary>PostgreSQL × 2</summary><p>API → ведущая БД → реплика. Три таблицы хранят пользователей, операции и номера ещё не отправленных событий.</p></details>
-  <details><summary>Patroni + etcd</summary><p>Patroni на обоих узлах согласует роль лидера через один etcd. При аварии ведущего его место занимает реплика.</p></details>
-</section>
-<small>Outbox · доставка в фоне</small>
-<section>
-  <details><summary>RabbitMQ × 3</summary><p>Поток API → очередь operation.created. После подтверждения брокера API убирает событие из Outbox. Для работы нужны два узла из трёх.</p></details>
-  <details><summary>Worker</summary><p>Очередь → обработчик → журнал. Подтверждает получение. Напрямую обращаться к БД ему запрещает firewall.</p></details>
-</section>
-<small>Наблюдение за всеми этапами</small>
-<section>
-  <details><summary>Prometheus + Grafana</summary><p>Экспортёры и сервисы → Prometheus → графики Grafana. Видны доступность, время ответа и события.</p></details>
-  <details><summary>ELK · Graylog · Splunk</summary><p>Журналы Podman → Logstash → Elasticsearch и Kibana, Graylog и Splunk. Для 5xx формируется ALERT, для 429 — WARNING.</p></details>
-</section>
-</main></body>
+<section id="scene" hidden><button id="back"><i data-i="back"></i>Назад</button><b id="sceneName"></b></section>
+<main>
+ <div id="viewport" aria-label="Схема. Тяните узел или полотно мышью или пальцем. Колесо меняет масштаб.">
+  <div id="plane"><div id="zones"></div><svg id="links" aria-hidden="true"></svg><div id="nodes"></div></div>
+ </div>
+ <svg id="mini" aria-label="Область просмотра" hidden></svg>
+ <aside id="inspector" hidden aria-label="Описание и связи"></aside>
+</main>
+<footer>
+ <div id="count"></div>
+ <div class="key"><span><i></i>Поток</span><span><i class="dotted"></i>Управление</span><span id="blocked"><i class="forbid"></i>Запрет</span></div>
+ <div class="hint"><i data-i="pointer"></i>Наведите для связей · тяните узел или фон</div>
+ <div class="tools">
+  <button id="reset" title="Вернуть исходную раскладку" aria-label="Вернуть исходную раскладку" disabled><i data-i="refresh"></i></button>
+  <button id="less" aria-label="Уменьшить" title="Уменьшить (−)"><i data-i="less"></i></button>
+  <button id="zoom" title="Исходный масштаб" aria-label="Исходный масштаб">100%</button>
+  <button id="more" aria-label="Увеличить" title="Увеличить (+)"><i data-i="more"></i></button>
+  <button id="fit" title="Вписать всё (0)" aria-label="Вписать всю схему"><i data-i="fit"></i></button>
+ </div>
+</footer>
+
+<dialog id="help" aria-labelledby="topic">
+ <form method="dialog">
+  <button class="icon" aria-label="Закрыть подсказку"><i data-i="close"></i></button>
+  <h2 id="topic"></h2>
+  <p id="goal"></p>
+  <ul id="manual">
+   <li>Наведите на карточку, чтобы увидеть описание и связи. Нажмите, чтобы закрепить. Нажмите «Все связи», чтобы собрать соседей из разных ДЗ.</li>
+   <li>Тяните узел для перемещения или обмена местами. Кнопка ↻ возвращает раскладку. Изменения хранятся до перезагрузки.</li>
+   <li>Прокрутите колесо или сведите два пальца для масштаба. Клавиша 0 вписывает схему, / открывает поиск, Esc закрывает карточку.</li>
+   <li>В сценарии используйте стрелки ← и → для перехода по шагам.</li>
+  </ul>
+  <small>Для демонстрации на ноутбуке</small>
+  <pre id="commands"></pre>
+  <p id="warning">Между проверками сайта выдержите 65 секунд без запросов к 8080. Окно WAF общее для всех вкладок.</p>
+ </form>
+</dialog>
+<script>
+'use strict';
+// Строка узла содержит ключ, значок, название, подпись, разбор и при необходимости свой файл.
+const nodes={}, views={}, stories={}, groups={
+ client:'Интерфейс', edge:'Вход и правила', api:'Приложение', pod:'Развёртывание',
+ data:'Данные', ctrl:'Управление', mq:'События', store:'Копии', test:'Проверки',
+ deny:'Отказ', metrics:'Метрики', logs:'Журналы'
+};
+function add(kind,source,lines){
+ for(const line of lines.trim().split('\n')){
+  const [name,title,caption,info,file=source]=line.split('|');
+  const [key,icon]=name.split(' ');
+  if(nodes[key]||!info)throw Error(key);
+  nodes[key]={key,kind,icon,title,caption,info,file};
+ }
+}
+
+// ДЗ 1. Один журнал на двоих
+add('client','frontend/app.js',`
+user users|Два человека|общий бюджет|Оба видят один журнал. Например, первый записал доход 1 000 ₽, второй купил кофе за 125,40 ₽. Семейный остаток вырос на 874,60 ₽.|README.md
+browser screen|Браузер|127.0.0.1:8080|Единственный адрес приложения на ноутбуке. Подключается по HTTPS. HTML, стили, JavaScript и вызовы API расходуют общую квоту WAF.|frontend/index.html
+page screen|Копилка|index.html|Формы входа и операций, сводка, история и диалог пользователей живут в одной странице. Данные приходят из общего журнала.|frontend/index.html
+css file|Оформление|styles.css|Браузер размещает блоки для компьютера и телефона. Подпись и знак суммы помогают отличить расход от дохода.|frontend/styles.css
+js code|Клиент|app.js|Общий вызов fetch отправляет JSON и X-Kopilka, ждёт до 16 с и объясняет ошибки. После 401 сбрасывает экран вошедшего пользователя.
+signin key|Вход|логин и пароль|Форма отправляет данные в /auth/login. При успехе клиент запрашивает историю. В sessionStorage остаётся отметка о входе, сам ключ находится в cookie.
+entry pen|Операция|форма|Диалог собирает сумму, категорию и тип. В числе 125,40 запятая меняется на точку. Повторное нажатие «Сохранить» отключено до ответа.
+income plus|Доход|+1 000,00 ₽|Пример поступления. Число положительное, тип income велит прибавить его к итогу.
+expense less|Расход|−125,40 ₽|Пример покупки. В запрос идёт положительная сумма 125.40 и тип expense. Знак минус нужен при расчёте и показе.
+rows list|История|rows[]|При входе браузер получает список. Успешная вставка добавляет строку в начало. Изменение заменяет её по id, а удаление убирает.
+period filter|Период|даты|Можно оставить текущий месяц, 30 дней с сегодняшним или все даты. От периода зависят и сводка, и строки списка.
+money code|Копейки|BigInt|Из строки 125.40 убирается точка. Суммы складываются как целые числа копеек. При показе последние две цифры отделяются запятой.
+balance chart|Баланс|+874,60 ₽|В этом примере 100 000 копеек минус 12 540 дают 87 460. При ненулевом начальном остатке это изменение баланса.
+chart chart|Категории|доля трат|Для каждого названия суммируются расходы за период. Длина полоски равна тратам категории, делённым на все расходы.
+filter filter|Поиск|тип и текст|Фильтр по виду операции и части названия меняет список прямо в браузере. Сводка за период остаётся прежней.
+pager list|Страницы|8 строк|Сначала фильтруем, затем берём срез из восьми строк. После удаления последней строки номер страницы уменьшается, если это нужно.
+manage users|Люди|диалог|У администратора есть кнопка управления. Он может создать пользователя, сменить роль или удалить запись после подтверждения.
+`);
+
+// ДЗ 2. Что запускает lab
+add('pod','lab',`
+podman box|Podman|./p|Обёртка запускает Podman от обычного пользователя и хранит образы с томами внутри output/lab/storage. Поэтому список виден через ./p ps.|p
+build code|Сборка|./lab build|Получает два своих образа. Остальные программы запускаются из готовых образов. Повторная сборка использует кэш.
+kapp box|Образ API|localhost/kapp|Python 3.13 Alpine, Flask, psycopg, redis, pika и prometheus-client. Один образ обслуживает HTTP и отдельный процесс событий.|app/Dockerfile
+kpg box|Образ БД|localhost/kpg|PostgreSQL 16 Alpine с Patroni и драйвером для etcd. В образ входят настройки и скрипт создания базы finance.|ha/postgres/Dockerfile
+up play|Запуск|./lab up|Сначала поднимает сети и хранилища. После готовности основной БД применяет SQL и запускает приложение. Созданные ранее контейнеры можно запустить повторно.
+infra cluster|Основа|infra()|Создаёт четыре сети, etcd, пару PostgreSQL, Redis и три RabbitMQ. Ждёт ответа брокеров и ведущей БД.
+app box|Приложение|application()|Создаёт два пода и отдельный worker. Затем запускает балансировщик и NGINX. Каталог frontend доступен NGINX только для чтения.
+deploy refresh|Замена|./lab deploy|Пересобирает образы, заменяет оба пода API и worker. Во время замены есть пауза. Работающие контейнеры БД сохраняются.
+all layers|Все ДЗ|./lab all|После приложения добавляет метрики, Graylog, Splunk и последним ELK со сборщиком. Для первого запуска Splunk требуется принятие условий.
+secrets key|Пароли|output/lab|При первом запуске создаётся локальный файл passwords. Он исключён из Git. На защите не выводите его содержимое на общий экран.
+storage archive|Тома|storage|У каждой PostgreSQL и каждого RabbitMQ свой том. Данные сохраняются при остановке контейнеров. Все тома находятся на одном ноутбуке.|p
+light moon|Без ДЗ 10|./lab light|Останавливает семь процессов группы журналов. Приложение и технические метрики остаются доступны.
+stop exit|Остановка|./lab stop|Останавливает группы Копилки с сохранением данных. Для возврата полного стенда служит ./lab all.
+`);
+for(const n of [21,22]){
+ add('api','lab',`pod${n} box|API · pod${n}|10.72.1.${n}:5000|Контейнер api${n} в поде pod${n} принимает Flask-запросы от HAProxy. У пода ещё два адреса, 10.72.2.${n} для БД и 10.72.3.${n} для очереди и метрик. Внутри работает свой поток отправки событий.`);
+}
+add('edge','frontend/nginx.conf',`
+ng shield|NGINX|front · 443|Завершает TLS, проверяет адрес и WAF, отдаёт файлы или передаёт запрос к HAProxy. Адреса 10.72.1.11 и 10.72.4.11. Панели вынесены на отдельные порты.
+static file|Статика|/site|NGINX читает главную страницу, стили, app.js и автономную карту architecture.html. Разрешены только перечисленные пути.
+proxy route|Маршруты|proxy_pass|Пути /api, /operations, /users и /auth уходят на http://10.72.1.10:8080. Неизвестный путь получает 404.
+panels screen|Панели|HTTPS · obs|NGINX проксирует localhost на Grafana 3000, Prometheus 9090, Kibana 5601, Splunk 8000 и Graylog 9000. Здесь своя проверка адреса.
+ha fork|HAProxy|10.72.1.10:8080|Принимает внутренний HTTP в сети web. Чередует здоровые поды на порту 5000. В ответ добавляет имя сервера в X-Backend.|ha/http.cfg
+`);
+add('api','app/api.py',`
+api code|Flask API|Python · 5000|Один и тот же код исполняется в двух подах. До обработчика проверяются запрос и права, после него собираются показатели и выставляется X-Pod.
+hello globe|Приветствие|GET /api|Возвращает JSON с полем message и текстом Hello, world! Вход и чтение БД для этого маршрута не требуются.
+`);
+
+// ДЗ 3. Путь чтения, записи и отправки
+add('api','app/api.py',`
+get list|Чтение|GET /operations|После проверки сеанса API ищет историю в Redis. Даже при попадании в кэш текущая роль всё равно запрашивается у БД.
+post plus|Создание|POST /operations|Редактор или администратор добавляет строку. В ответ приходят созданный объект, id и статус 201.
+put pen|Изменение|PUT /…/id|Обновляет сумму, вид и категорию существующей операции по id. Если строка не найдена, возвращает 404. Новое событие не создаётся.
+del trash|Удаление|DELETE /…/id|Только администратор удаляет операцию по id. Успешный ответ содержит удалённую строку. Удаление не создаёт события.
+valid check|Проверка полей|400 при ошибке|Сумма положительна, до десяти цифр перед точкой и двух после неё. Длина категории после удаления пробелов от 1 до 100. Вид — income или expense.
+txn layers|Транзакция|with db()|Новая операция и её номер в outbox сохраняются вместе. Исключение до завершения блока откатывает обе вставки.
+commit check|Фиксация|COMMIT|Успешный выход из блока базы фиксирует изменения. Затем можно удалить кэш и вернуть результат браузеру, даже если очередь недоступна.
+invalidate trash|Сброс кэша|DEL history|После POST, PUT и DELETE удаляется ключ history. Если Redis недоступен или чтение шло одновременно, старая копия может прожить до 15 секунд.
+driver fork|Драйвер БД|psycopg|Подключается к 10.72.2.10 и 10.72.2.11 с target_session_attrs=read-write. Выбирает доступный узел для записи. Ожидание подключения к адресу ограничено двумя секундами.
+hit check|Попадание|X-Cache · HIT|Redis вернул сохранённый JSON. Счётчик kopilka_hits_total увеличивается, повторный SELECT списка не нужен.
+miss db|Промах|X-Cache · MISS|При отсутствии ключа выполняется SELECT по убыванию id, результат сериализуется и кладётся в Redis на 15 секунд.
+`);
+add('data','app/schema.sql',`
+db db|PostgreSQL|finance · 5432|Единая база для обоих подов. Ведущий сервер принимает запись, резервный получает изменения. При переключении имена контейнеров сохраняются.|ha/postgres/bootstrap-db.sh
+schema table|Схема SQL|3 таблицы|Скрипт создаёт недостающие таблицы в finance на текущем ведущем. В этой версии нет внешних ключей. Журнал общий.
+users users|users|4 поля|Одна строка на человека. В ней есть id, уникальное имя, хеш пароля и роль. Права определяет код API.
+uid key|id пользователя|serial · PK|Уникальный числовой ключ выдаётся последовательностью. Сеанс в Redis хранит это число.
+username users|username|text · UNIQUE|Два человека не могут занять одно имя. Форма создания принимает от 3 до 32 символов по шаблону API.
+password lock|password_hash|text|В БД сохраняется результат generate_password_hash. При входе check_password_hash проверяет предложенный пароль.
+role shield|role|text · CHECK|SQL допускает только viewer, editor или admin. Приложение обращается к словарю полномочий по этому значению.
+ops table|operations|5 полей|Строка общего журнала содержит id, положительную сумму, категорию, тип и время. В таблице нет привязки к автору.
+oid key|id операции|serial · PK|INSERT возвращает этот номер для ответа браузеру и для outbox. При редактировании номер остаётся прежним.
+amount plus|amount|numeric(12,2)|До десяти цифр для рублей и две для копеек. CHECK требует значение больше нуля. Тип движения задаёт знак.
+category list|category|text|Строка вроде «Кофе». Ограничение длины проверяется в Python, а базовый запрет NULL задан в SQL.
+kind fork|kind|text · CHECK|Входящие деньги обозначены income, исходящие — expense. Другие значения отвергаются.
+created pulse|created_at|timestamptz|По умолчанию PostgreSQL ставит текущее время транзакции. Браузер показывает локальную дату и фильтрует историю.
+outbox archive|Outbox|outbox · 1 поле|Таблица неотправленных номеров живёт в той же БД, что и операции. Она реплицируется вместе с ними. После подтверждения брокера строка исчезает.
+eventid key|id события|int · PK|Копия id созданной операции, без внешнего ключа и без финансовых подробностей. Даже если покупку удалили, факт её создания можно отправить.
+`);
+add('data','app/api.py',`
+cache layers|Redis|10.72.2.12:6379|Один общий Redis 7 на два пода. Хранит историю и сеансы. При потере содержимого нужно снова войти, покупки остаются в PostgreSQL.
+history list|Кэш истории|history · 15 с|Общий ключ хранит список операций в JSON. Время истекает независимо от выбора периода на странице.
+session key|Сеанс|session:sid · 4 ч|Ключ собирается из session: и случайной строки cookie. Значение — id пользователя. Время жизни 14 400 секунд задаётся при входе.
+`);
+add('mq','app/api.py',`
+pub send|Отправитель|2 потока|В каждом поде один фоновый поток. Он забирает свободные номера из outbox. Если один под остановился, оставшийся может продолжать работу.
+locked lock|Блокировка|SKIP LOCKED|SELECT берёт до 20 строк FOR UPDATE. Строки, занятые соседним подом, пропускаются. Блокировки живут до конца транзакции.
+send send|Публикация|basic_publish|В очередь через стандартный обменник уходит номер операции в байтах. delivery_mode=2 запрашивает сохранение, mandatory требует маршрута.
+confirm check|Подтверждение|publisher confirm|Канал включает confirm_delivery. Успешная публикация подтверждает приём брокером. Обработка потребителем подтверждается отдельно.|app/events.py
+clear trash|Очистка|DELETE outbox|После подтверждения удаляется отправленный id. Изменения всей порции вступают в силу при фиксации транзакции.
+retry refresh|Повтор|через 2 с|При ошибке цикл переподключается. Если брокер уже принял номер, а удаление не зафиксировалось, номер может прийти ещё раз.|app/events.py
+`);
+add('mq','app/events.py',`
+broker cluster|RabbitMQ|AMQP · 5672|Три узла образуют один кластер. Pika знает все три адреса. Соединения открывают и отправители, и получатель.
+queue layers|Очередь|operation.created|Именованная долговечная очередь типа quorum. Хранит только номера новых операций. Правка и удаление сюда не попадают.
+worker box|Worker|10.72.3.20|Отдельный контейнер events.py сам подключается к RabbitMQ и ждёт сообщения. В сеть data он не включён.
+consume eye|Чтение номера|channel.consume|Обработчик получает тело сообщения и его служебную метку. Номер преобразует в целое число.
+receipt file|Запись в лог|stdout|Worker печатает «Получено событие operation.created» и номер покупки. По нему можно сверить работу с отправителем.
+ack check|Ответ worker|basic_ack|После записи в журнал обработчик подтверждает доставку по delivery_tag. Если соединение прервётся раньше, возможна повторная доставка.
+`);
+
+// ДЗ 4. Сети и разрешения
+add('pod','lab',`
+webnet globe|web|10.72.1.0/24|Браузер приходит через проброс порта. Внутри сегмента находятся NGINX, HAProxy, сетевые интерфейсы подов, экспортёр NGINX и Prometheus.
+datanet db|data|10.72.2.0/24|Оба пода обращаются к PostgreSQL и Redis. В этой же сети работают etcd и экспортёры хранилищ. У worker сюда нет интерфейса.
+mqnet send|mq|10.72.3.0/24|Здесь три брокера, два пода и worker. Через эту сеть Prometheus опрашивает Python-процессы и RabbitMQ.
+obsnet pulse|obs|10.72.4.0/24|Сеть технического мониторинга и журналов. NGINX подключён к ней, чтобы проксировать панели. Файлы логов попадают сюда через общий каталог.
+`);
+add('edge','app/firewall.sh',`
+fw shield|Файрвол|iptables|При запуске контейнера скрипт закрывает направления по умолчанию и задаёт исключения. Он работает в сетевом пространстве пода API или worker. На хосте этот скрипт не запускают.
+loop refresh|Свой процесс|lo|Разрешён внутренний обмен через интерфейс loopback IPv4. Такие пакеты остаются внутри сетевого пространства.
+reply fork|Ответы|ESTABLISHED|Разрешены пакеты уже установленных и связанных соединений. Например, ответ БД проходит обратно к API без отдельного правила на временный порт.
+common layers|Общие правила|API + worker|Входящий опрос от 10.72.3.40 на TCP 9101. Исходящие подключения только к трём конкретным адресам RabbitMQ на TCP 5672. У API дополнительно разрешены вход от HAProxy и выход к БД и Redis.
+onlyapi code|Только API|дополнительно|Вход от HAProxy на 5000. Выход к pg10 и pg11 на 5432, к Redis на 6379. Для worker эти разрешения не добавляются.
+nobody users|Запуск Python|su-exec nobody|После установки правил скрипт запускает Python от непривилегированного пользователя. NET_ADMIN нужен при настройке сети контейнера.
+`);
+add('deny','app/firewall.sh',`
+drop stop|Закрыто|DROP|Если пакет не подошёл под разрешения, политика INPUT, OUTPUT и FORWARD его отбрасывает. Для IPv6 разрешений нет.
+banned stop|Чужой порт|15692|Worker может открыть AMQP на 5672. Попытка прочитать метрики того же брокера на 15692 остаётся без ответа даже внутри сети mq.|check/firewall.sh
+block stop|Запрет БД|REJECT · 5432|Для опыта проверка ставит временный запрет в начало OUTPUT у обоих API. Он немедленно возвращает отказ. После опыта правило снимается.|check/firewall.sh
+err503 stop|Нет хранилища|HTTP 503|При ошибке psycopg или Redis клиент получает 503. В опыте с файрволом вход невозможен, потому что нельзя прочитать пользователя.|app/api.py
+`);
+add('test','check/firewall.sh',`
+fwcheck check|Проверка FW|firewall.sh|Печатает правила внутри трёх контейнеров, проверяет разрешённые и закрытые подключения, чужой IP и изменение результата входа. Приложение временно потеряет связь с БД.
+restored refresh|Связь вернулась|200 → 503 → 200|Одинаковый вход проверяется до блокировки, во время запрета и после удаления правила. Успех в конце доказывает восстановление.
+`);
+
+// ДЗ 5. Роли определяются заново при каждом переключении
+for(const n of [10,11]){
+ add('data','lab',`pg${n} db|pg${n}|10.72.2.${n}:5432|Узел PostgreSQL 16 со своим томом pg${n}. Может стать ведущим или резервным. Текущую роль показывает ./lab primary. Patroni на этом же узле слушает 8008.`);
+ add('ctrl','ha/postgres/patroni.yml',`pat${n} cluster|Patroni · ${n}|10.72.2.${n}:8008|Управляет PostgreSQL в pg${n}, следит за лидерством в etcd. Только действующий ведущий отвечает успехом на GET /primary. Отдаёт метрики на /metrics.`);
+}
+for(const n of [1,2,3]){
+ add('mq','ha/rabbitmq/rabbitmq.conf',`rabbit${n} box|rabbit${n}|10.72.3.${9+n}:5672|Участник кластера rabbit@rabbit${n}. Владеет своим томом и одной копией очереди. Клиенты используют 5672. Метрики доступны Prometheus на 15692.`);
+}
+add('ctrl','ha/postgres/patroni.yml',`
+etcd cluster|etcd|10.72.2.5:2379|Patroni на обоих узлах хранит состояние группы finance-ha и право лидерства в одном etcd. При потере этого координатора автоматическое переключение под угрозой.
+lease key|Лидерство|TTL · 20 с|Ведущий обновляет право лидерства. Если он перестал отвечать, право истекает. Цикл проверки Patroni настроен на 3 секунды.
+primary db|Ведущий|read-write|Обслуживает запись в finance. Команда ./lab primary по очереди проверяет /primary на двух узлах и выводит имя текущего ведущего.|lab
+standby layers|Реплика|sync|В нормальном состоянии синхронно принимает журнал изменений. Без второго узла режим позволяет продолжить запись, но риск потери подтверждённых данных возрастает.
+promote refresh|Переключение|новый primary|После потери ведущего подходящая реплика получает право на запись. До выбора нового ведущего запросы могут завершаться ошибками.
+rewind refresh|Возврат узла|pg_rewind|При возвращении прежнего ведущего Patroni может выровнять разошедшиеся данные и присоединить его как реплику. Для нового опыта нужно дождаться синхронизации.
+`);
+add('mq','ha/rabbitmq/rabbitmq.conf',`
+majority cluster|Большинство|2 из 3|При отказе одного участника остаётся большинство копий. С потерей двух доступность записи в очередь пропадает. Меньшинство при разделении сети приостанавливается.
+qleader key|Лидер очереди|rabbit@…|У operation.created есть один текущий лидер. Проверка читает его фактическое имя через rabbitmqctl list_queues name leader online.|check/ha.sh
+elect refresh|Выборы|quorum|Оставшиеся узлы выбирают нового лидера. Проверка сравнивает имена и затем подтверждает прохождение новой операции до потребителя.|check/ha.sh
+`);
+add('store','check/backup.sh',`
+dump archive|Снимок БД|pg_dump -Fc|С действующего ведущего снимается логическая копия finance в специальном формате. В файл попадают все три таблицы.
+archive file|Файл копии|finance-…dump|Файл с датой и временем остаётся в output/lab. Он на том же диске. При потере ноутбука такая копия может пропасть вместе с оригиналом.
+copy db|Временная БД|copy_…|Скрипт создаёт на ведущем отдельную базу с номером процесса в имени. Рабочие таблицы остаются на месте.
+restore refresh|Восстановление|pg_restore -e|Архив читается в пустую временную базу. При первой ошибке команда прерывается.
+digest check|Сравнение|count + md5|Сравниваем число строк operations и отпечаток строк, отсортированных по id. Это сверка результатов восстановления именно журнала.
+cleanup trash|Очистка|dropdb|Обработчик EXIT удаляет временную базу по её имени. Файл дампа и основная finance остаются.
+`);
+add('test','README.md',`
+hacheck check|Проверка HA|./check/ha.sh|Сначала убеждается в синхронной реплике, завершает ведущий PostgreSQL и сверяет число строк. Затем проверяет смену лидера очереди и доставку нового id.|check/ha.sh
+trial pulse|Опыт отказа|20 с · 2 с|В записанном прогоне pg10 сменился на pg11 за 20 секунд, rabbit1 на rabbit2 за 2. Имена и время следующего опыта могут отличаться.|docs/results.txt
+slo chart|Цели SLO|60 с · 30 с|Цель смены ведущей БД до минуты, брокера до 30 секунд. Для исправного балансировщика ожидается 500 успешных ответов из 500.
+mttr pulse|MTTR / MTBF|1 мин · 2 ч|Целевое среднее время восстановления до минуты. Средний интервал между отказами хотим от двух часов, чтобы успеть провести показ. Одного опыта для средних мало.
+rpo layers|Потеря данных|цель RPO = 0|При исправной синхронной реплике цель для одиночного сбоя — сохранить все подтверждённые операции. При потере обоих узлов остаётся последний дамп.
+limits info|Границы HA|1 ноутбук|Нет резервных экземпляров NGINX, HAProxy, etcd и Redis. У всего стенда один физический хост. Учебная демонстрация охватывает отказ отдельных узлов.
+`);
+
+// ДЗ 6. Внутренняя нагрузка
+add('ctrl','ha/http.cfg',`
+rr fork|Чередование|roundrobin|Следующий запрос получает следующий доступный сервер. Привязка посетителя к поду не нужна благодаря общей БД и Redis.
+health pulse|Проверка TCP|tcp-check|HAProxy проверяет возможность соединения с каждым портом 5000. Это не проверяет работоспособность зависимостей вроде PostgreSQL.
+limit filter|Соединения|maxconn · 12|У каждого сервера лимит 12 одновременных соединений. Общий предел HAProxy равен 128. Тайм-аут подключения 2 секунды.
+backend file|Заголовок HA|X-Backend|Имя выбранного сервера pod21 или pod22 добавляет HAProxy после ответа API.
+xpod file|Заголовок API|X-Pod|Имя берётся из переменной POD при формировании ответа. Проверка сравнивает его с X-Backend.|app/api.py
+`);
+add('test','check/load.py',`
+load play|Нагрузка|./lab load|Временный контейнер Python в web обращается к HAProxy напрямую. Эта проверка не тратит лимит публичного WAF и не измеряет TLS.
+pool cluster|Параллельность|8 потоков|ThreadPoolExecutor распределяет работу между восемью потоками. Каждый ждёт ответа на GET /api до пяти секунд.
+calls list|Серия запросов|500 × GET /api|Запросы к 10.72.1.10:8080 проверяют приветствие, HTTP и распределение по двум бэкендам. Изменений журнала нет.
+match check|Сверка имён|X-Pod = X-Backend|Если под и балансировщик дают разные имена или отсутствует Hello, проверка останавливается.
+speed chart|Результат|250 + 250|В сохранённом прогоне оба пода дали по 250 ответов, скорость составила 2 247 запросов в секунду. Это результат одного запуска.|docs/results.txt
+`);
+
+// ДЗ 7. Защита входа и права
+add('edge','frontend/nginx.conf',`
+tls lock|Защищённый вход|TLS 1.2 / 1.3|На 127.0.0.1:8080 опубликован порт 443 NGINX. Внешние панели также используют HTTPS. После завершения TLS часть внутренних соединений работает по HTTP.
+cert file|Сертификат|cert.pem · 90 дн.|Самоподписанный сертификат выпущен для localhost и 127.0.0.1. Закрытый ключ key.pem остаётся в каталоге output/lab/tls.|lab
+rotate refresh|Замена|./lab tls|Сохранить старый сертификат, создать новую пару и попросить NGINX перечитать настройки. Сверить отпечаток. При компрометации ключа сначала остановить front.|README.md
+revoke trash|Отзыв доверия|локально|Удалить старую копию и исключения у каждого клиента, закрыть старые подключения. Проверить, что старая копия не проходит проверку, а новая подходит.|README.md
+acl filter|ACL по IP|geo $local|NGINX принимает 127.0.0.1, 10.72.1.11 и 10.72.4.11, как их видит после перенаправления портов. Остальным возвращает 403.
+source shield|Источник API|10.72.1.10|Помимо правил пода, Flask сверяет remote_addr с адресом HAProxy. Заголовок от пользователя не выбирает источник.|app/api.py
+header file|Заголовок|X-Kopilka · 1|Для POST, PUT и DELETE требуется X-Kopilka со значением 1. Для POST и PUT, кроме выхода, API ожидает JSON-объект со строковыми значениями.|app/api.py
+`);
+add('api','app/api.py',`
+login key|Проверка входа|POST /auth/login|API ищет пользователя по имени и проверяет хеш. Если данные верны, выдаёт случайный сеанс. Неверный логин или пароль дают 401.
+cookie lock|Cookie sid|Secure · HttpOnly|Случайный токен из 32 байт передаётся по HTTPS. Значение недоступно клиентскому JavaScript. SameSite=Strict ограничивает отправку при переходах с других сайтов.
+me users|Кто я|GET /auth/me|Возвращает id, имя и актуальную роль пользователя. Клиент обновляет эти данные при восстановлении страницы.
+logout exit|Выход|POST /auth/logout|Удаляет ключ в Redis и просит браузер удалить cookie. Клиент очищает строки, диалоги и отметку о входе.
+rbac shield|Проверка прав|RBAC|Для защищённых маршрутов по сеансу определяется id. На каждом запросе API заново читает пользователя из SQL и проверяет действие по его роли.
+viewer eye|Читатель|viewer|Право read позволяет посмотреть журнал. Запись, удаление и администрирование закрыты.
+editor pen|Редактор|editor|Может читать журнал, добавлять операции и исправлять их. Не управляет пользователями и не удаляет покупки.
+admin key|Администратор|admin|Права read, write, delete и users. Может изменять чужие роли. Свой аккаунт и исходного администратора с id 1 менять через этот маршрут нельзя.
+accounts users|Аккаунты|/users|GET выдаёт список без хешей, POST создаёт аккаунт, PUT меняет роль по id, DELETE удаляет. Для всех этих операций нужно право users.
+`);
+add('deny','app/api.py',`
+unauth stop|Нет сеанса|401|Сеанс истёк, пользователь отсутствует или данные входа неверны. Клиенту потребуется войти заново.
+forbid stop|Нет доступа|403|Такой ответ может дать NGINX при запрете IP или API при недопустимом источнике, заголовке или действии. Различить их помогают X-Pod и журнал.
+`);
+add('test','check/web.py',`
+accesscheck check|Проверка ролей|web.py access|Создаёт временного читателя, проверяет отказы, меняет роль и удаляет пользователя. Следующий запрос от удалённого аккаунта теряет доступ.
+crud check|Проверка CRUD|web.py crud|Создаёт операцию, дважды читает список, меняет и удаляет запись. Проверяет MISS, HIT и новый MISS после изменений.
+`);
+
+// ДЗ 8. Сначала квота, затем контракт HTTP
+add('edge','frontend/waf.js',`
+waf shield|WAF|njs · 3 правила|Функция check внутри NGINX проверяет окно запросов, метод и тип тела. Работает на основном сайте до раздачи файлов и до HAProxy.
+slots layers|Слоты IP|10 запросов|Для каждого адреса десять ключей в общем словаре ip_slots на 1 МБ. Атомарный add не даёт одновременно занять одно и то же место.
+window pulse|Окно|60 секунд|Каждое занятое место освобождается отдельно через 60 секунд. Статика, 405 и 415 тоже занимают места. Отказ 429 окно не продлевает.
+method filter|Метод|по маршруту|Для /api разрешён GET, для входа и выхода POST, для /operations GET и POST. Дальше проверяется метод конкретного адреса, затем тип тела.
+json file|Тип тела|application/json|Для POST и PUT обязателен Content-Type application/json, можно с charset=utf-8. У выхода нет тела, поэтому он исключён.
+retryafter refresh|Когда повторить|Retry-After|Минимальное время до освобождения самого раннего места округляется вверх до целых секунд. Клиент показывает его при отказе 429.
+rule file|Имя правила|X-WAF-Rule|NGINX возвращает ip-window, method, json или unavailable. Если словарь недоступен, шлюз закрывает запрос с 503.|frontend/nginx.conf
+`);
+add('deny','frontend/nginx.conf',`
+rate stop|Лимит исчерпан|429|Одиннадцатый запрос с того же адреса при занятых десяти местах отклоняется ещё до приложения. Этот код вызывает WARNING.
+badmethod stop|Неверный метод|405|Например, DELETE для /api не разрешён. В Allow указан список допустимых методов.
+badtype stop|Неверный тип|415|Например, POST /operations с text/plain не проходит правило JSON. Содержимое даже не поступает в API.
+`);
+add('test','check/web.py',`
+wafcheck check|Проверка WAF|web.py waf|После паузы 65 секунд отправляются два запроса с ожидаемыми 405 и 415, затем восемь успешных GET /api и контрольный запрос с 429.
+`);
+
+// ДЗ 9. Источники и панели
+add('metrics','monitor/metrics.sh',`
+prom pulse|Prometheus|10.72.4.40:9090|Каждые 10 секунд читает метрики и хранит ряды сутки. Адрес .40 есть во всех четырёх сетях. Список на /targets показывает состояние опроса.|monitor/prometheus.yml
+grafana chart|Grafana|10.72.4.30:3000|Панель /d/kopilka/ запрашивает данные у Prometheus. Временной диапазон по умолчанию 15 минут, обновление каждые 10 секунд.|monitor/grafana/dashboards/home.yml
+linux screen|Linux|10.72.4.41:9100|Контейнер linux с node_exporter читает смонтированные /proc и /sys. Отсюда берутся показатели памяти и ресурсов ноутбука.
+ngexp pulse|NGINX exporter|10.72.1.41:9113|Контейнер nginx-metrics переводит stub_status NGINX в метрики. Доступ к /status на 8081 есть только с адреса этого экспортёра.
+rexp pulse|Redis exporter|10.72.2.41:9121|Контейнер redis-metrics обращается к cache:6379 и показывает доступность через redis_up.
+pgex10 pulse|pg10 exporter|10.72.2.42:9187|Контейнер pg10-metrics опрашивает finance на pg10:5432. Серия pg_up отражает доступность этой БД для экспортёра.
+pgex11 pulse|pg11 exporter|10.72.2.43:9187|Контейнер pg11-metrics опрашивает finance на pg11:5432. При смене ролей оба адреса мониторинга остаются прежними.
+targets list|Источники|17 + Graylog|В основной группе 17 адресов, включая сам Prometheus. После запуска Graylog адрес его экспортёра находится через DNS с обновлением через 15 секунд.|monitor/prometheus.yml
+meters code|Python-метрики|TCP 9101|В обоих API и worker библиотека prometheus-client открывает отдельный HTTP-порт. Прочитать его по сети может Prometheus с 10.72.3.40.|app/events.py
+req pulse|Ответы API|по статусам|kopilka_requests_total группирует ответы по коду. Отказы на входном WAF не доходят до Flask и сюда не попадают.|app/api.py
+latency pulse|Длительность|секунды|Гистограмма kopilka_seconds получает разность показаний монотонных часов до и после обработки запроса API.|app/api.py
+hits layers|Чтение кэша|HIT|kopilka_hits_total увеличивается при чтении готового списка из Redis. Отдельно запрос роли всё равно идёт в PostgreSQL.|app/api.py
+events send|События|sent / received|kopilka_events_total различает подтверждённые публикации и получение сообщений worker. Повторная доставка может увеличить значение.|app/events.py
+sourceprom db|Источник|uid · prom|Grafana при запуске получает готовую настройку источника Prometheus. Браузеру достаточно открыть дашборд.|monitor/grafana/datasources/prom.yml
+`);
+add('metrics','monitor/home.json',`
+uptime pulse|Доступность|up|Минимум up по сервису равен нулю, если хотя бы один из его адресов перестал отдавать метрики.
+rps chart|Запросы в сек.|rate · 1 мин|Скорость роста счётчика запросов за последнюю минуту складывается по коду ответа. Видно разделение успешных и ошибочных запросов.
+p95 chart|Задержка p95|мс|По корзинам гистограммы оценивается время, в которое укладывается около 95 % запросов. Для экрана секунды переводятся в миллисекунды.
+traffic send|Обмен|за время работы|На одном графике показаны отправленные и полученные события, а также попадания в кэш. После перезапуска процесса его счётчики начинаются заново.
+ram chart|Память Linux|занято · %|Из единицы вычитается доля доступной оперативной памяти. После умножения на сто получаем процент занятой памяти.
+deps layers|Зависимости|pg / Redis / web|pg_up, redis_up и nginx_up показывают, удалось ли экспортёрам связаться с обслуживаемыми программами.
+`);
+add('test','check/metrics.py',`
+metcheck check|Проверка ДЗ 9|metrics.py|Скрипт сверяет доступность целей, примеры метрик, число панелей и здоровье источника Grafana. Для просмотра откройте /targets.
+`);
+
+// ДЗ 10. Один поток логов, три получателя
+add('logs','monitor/logstash.conf',`
+files archive|Журналы|26 файлов|Podman пишет stdout и stderr каждого процесса в output/lab/logs/имя.log с ограничением 5 МБ. Два технических infra-контейнера подов в эти 26 не входят.|lab
+frontlog file|Входной лог|front.log|NGINX записывает IP, метод, URI, порт, статус и время запроса. Для сигналов учитывается порт 443. Внешний 8080 преобразован в 443.|frontend/nginx.conf
+logstash fork|Logstash|10.72.4.51|Читает /logs/*.log и отправляет события сразу в три системы. Каталог подключён для чтения. Новые строки распознаются и после перезапуска приложения.
+parse filter|Разбор пути|component|Из /logs/api21.log фильтр dissect извлекает api21. Одинаковое поле component позволяет проверить полноту экспорта в разных системах.
+level filter|Уровень|front · 443|Только для основного сайта проверяется строка журнала NGINX. Любая 5xx даёт ALERT, код 429 даёт WARNING. Прочие записи тоже индексируются.
+alert bell|Сбой|ALERT · 5xx|Если в опыте ДЗ 4 вход вернул 503, отказ виден в журнале NGINX. Logstash добавляет поле level со значением ALERT.
+warn bell|Предупреждение|WARNING · 429|Отказ по лимиту ДЗ 8 помечается WARNING. Запрос остановлен в NGINX, поэтому смотреть нужно входной журнал.
+alerts bell|Уведомления|./lab alerts|Logstash пишет помеченные строки в output/lab/alerts/events.log. Команда показывает две последние и ждёт новые. Это локальные уведомления.|lab
+udp send|JSON по UDP|5555 × 2|Отдельная копия события уходит Graylog и Splunk. UDP не подтверждает доставку. Проверка накопленных индексов не гарантирует доставку каждой строки.
+elastic db|Elasticsearch|10.72.4.50:9200|Контейнер elastic индексирует документы по HTTP в kopilka-logs. Для истории используется том search.
+kibana chart|Kibana|10.72.4.56:5601|В Discover выберите kopilka-* и задайте запрос «level: ALERT or level: WARNING». Проверьте диапазон времени.|monitor/security.sh
+graylog list|Graylog|10.72.4.90:9000|Вход Raw UDP принимает сообщения на 5555. Для поиска подойдёт «message:ALERT OR message:WARNING». Метрики доступны на 9833.|monitor/security.sh
+mongo db|MongoDB|10.72.4.91:27017|Контейнер mongo хранит настройки и служебные данные Graylog. Содержимое сообщений индексируется отдельно.|monitor/security.sh
+opensearch db|OpenSearch|10.72.4.92:9200|Поисковое хранилище Graylog. Проверка читает индексы graylog_* и ищет компонент и уровень в поле message.|monitor/security.sh
+splunk layers|Splunk|10.72.4.80:8000|Веб-поиск на 8000, приём JSON по UDP 5555. Для проверки в Search введите index=main (ALERT OR WARNING).|monitor/splunk.sh
+main db|Индекс main|spath|Splunk сохраняет JSON в main. В поиске команда spath достаёт component и level, затем stats считает события по источникам.|check/security.py
+`);
+add('test','check/security.py',`
+seccheck check|Проверка ДЗ 10|security.py|Сравнивает имена файлов с компонентами во всех трёх системах и ищет оба сигнала. Ожидается 26 из 26 и пустой список пропусков. Свежесть проверяйте по времени.
+`);
+function view(key, label, icon, grid, zones, edges) {
+ const rows=grid.trim().split('\n').map(line=>line.trim().split(/\s+/));
+ const at={};
+ rows.forEach((row,y)=>row.forEach((id,x)=>{
+   if(id==='-') return;
+   if(!nodes[id] || at[id]) throw Error(key+' node '+id);
+   at[id]=[x,y];
+ }));
+ const links=edges.trim().split('\n').map(line=>{
+   const [a,b,...rest]=line.trim().split(' ');
+   if(!at[a]||!at[b]) throw Error(key+' link '+a+' '+b);
+   const desc=rest.join(' '), mode=desc[0]==='~'?'control':desc[0]==='!'?'deny':'flow';
+   return {a,b,mode,text:mode==='flow'?desc:desc.slice(1)};
+ });
+ views[key]={key,label,icon,at,links,zones:zones.split('|').map(z=>{
+  const [kind,coords,...title]=z.trim().split(' ');
+  return {kind,rect:coords.split('').map(Number),title:title.join(' ')};
+ })};
+}
+
+// Сетка задаёт начальную раскладку. Для стрелок ~ означает управление, ! означает запрет.
+view('system','Обзор','layers',`
+browser ng      ha       pod21    db      pg10
+page    waf     rbac     pod22    cache   pg11
+grafana prom    meters   pub      outbox  etcd
+kibana  elastic files    broker   queue   worker
+splunk  logstash graylog rabbit1  rabbit2 rabbit3
+`,'client 0001 Клиент|edge 1021 Вход и доступ|api 3031 Два пода|data 4052 Данные и координация|metrics 0222 Метрики|api 3232 Отправка|logs 0324 Мониторинг ИБ|mq 3354 События',`
+browser ng HTTPS · 8080 → 443
+ng page Возвращает страницу
+browser page Открывает журнал
+waf ng ~Фильтр входящих запросов
+ng ha Проксирует HTTP · 8080
+ha pod21 Первый сервер · 5000
+ha pod22 Второй сервер · 5000
+rbac pod21 ~Права на каждое действие
+rbac pod22 ~Те же проверки
+pod21 db Чтение и запись
+pod22 db Общая база
+pod21 cache Сеансы и история
+pod22 cache Те же ключи
+db pg10 Одна из двух копий
+db pg11 Вторая копия
+pg10 etcd ~Patroni · 2379
+pg11 etcd ~Patroni · 2379
+db outbox Третья таблица
+pod21 pub ~Свой фоновый поток
+pod22 pub ~Свой фоновый поток
+outbox pub Выборка номеров
+pub broker AMQP · 5672
+broker queue Номер покупки
+queue worker Доставка по открытому соединению
+rabbit1 broker ~Участник 1
+rabbit2 broker ~Участник 2
+rabbit3 broker ~Участник 3
+grafana prom Запросы графиков
+prom meters ~Опрос каждые 10 с
+meters pod21 ~Доступны в api21
+meters pod22 ~Доступны в api22
+ng files Входной журнал front.log
+files logstash Чтение файлов
+logstash elastic Индекс kopilka-logs
+elastic kibana Поиск записей
+logstash graylog JSON · UDP 5555
+logstash splunk JSON · UDP 5555
+`);
+view('hw1','Интерфейс','screen',`
+user    browser page   css      manage
+signin  js      entry  income   expense
+get     rows    period money    balance
+-       pager   filter chart    -
+`,'client 0040 Общий бюджет|client 0111 Вход|client 2141 Запись|api 0213 Журнал|client 2243 Сводка за период',`
+user browser Открывает Копилку
+browser page Загружает HTML
+css page ~Оформляет страницу
+page manage Диалог администратора
+page entry Форма операции
+user signin Указывает имя и пароль
+signin js Передаёт форму
+income entry Тип income
+expense entry Тип expense
+entry js Сумма, тип и категория
+js get Запрашивает журнал
+get rows Первоначальный список
+js rows Изменяет локальные строки
+rows period Фильтруем даты
+period money Суммируем в копейках
+money balance Доходы минус расходы
+money chart Доли категорий
+period filter Выбираем нужные строки
+filter pager По восемь записей
+`);
+view('hw2','Запуск','box',`
+podman build  kapp   deploy  light
+storage kpg   infra  up      all
+secrets db    schema app     stop
+ng      ha    pod21  pod22   worker
+`,'pod 0012 Podman и образы|pod 2022 Подготовка|pod 3042 Команды lab|edge 0313 Вход|api 2343 Процессы Python',`
+podman build Подключает хранилище
+podman storage ~Изолированные тома
+build kpg Сборка PostgreSQL
+build kapp Сборка Python
+deploy build ~Пересборка
+all up Сначала основа
+up infra Сети, БД и брокеры
+kpg infra Образ pg10 и pg11
+storage db Данные двух узлов
+secrets db ~Параметры подключения
+infra schema После готовности БД
+schema db Создание таблиц
+infra app Затем обработчики
+deploy app Новые поды и worker
+kapp app Единый образ
+app pod21 Запускает api21
+app pod22 Запускает api22
+app worker Запускает events.py
+app ha ~Устанавливает балансировщик
+app ng ~Запускает сайт
+light all ~Остановить только группу ИБ
+stop all ~Остановить весь стенд
+`);
+view('hw3','Данные','db',`
+js     get     history    hit     cache
+api    post    valid      miss    invalidate
+crud   put     txn        ops     commit
+-      del     outbox     db      driver
+`,'client 0001 Запрос|test 0203 Опыт|api 1013 Маршруты|api 2122 Проверка|data 2040 Чтение и кэш|data 3141 Сброс|data 2343 Хранение|data 3242 Запись',`
+js api HTTP через входной шлюз
+crud api ~Проверка операций
+api get GET /operations
+api post POST /operations
+api put PUT /operations/id
+api del DELETE /operations/id
+get history GET history
+history hit Ключ есть
+history miss Ключа нет
+miss ops SELECT по id DESC
+miss cache SETEX на 15 с
+cache history Содержит копию
+post valid Сумма, тип и категория
+put valid Повторная проверка
+valid txn Создание
+valid ops Обновление по id
+del ops Удаление по id
+txn ops INSERT с возвратом id
+txn outbox INSERT того же id
+ops commit SQL завершён
+commit invalidate Новый ответ после записи
+invalidate cache DEL history
+db ops Общий журнал
+db outbox Номера на отправку
+driver db Подключение read-write
+`);
+view('hw3-sql','Поля таблиц','table',`
+schema  db       txn      pub
+users   ops      created  outbox
+uid     oid      amount   eventid
+username category kind    -
+password role    -        -
+`,'data 0010 База finance|api 2030 Действия|data 0104 Пользователи|data 1123 Операции|mq 3132 Отправка|data 1414 Ещё в users',`
+schema db Создание таблиц
+db users Учётные записи
+db ops Общая история
+db outbox Очередь номеров в БД
+txn ops Создаёт операцию
+txn outbox В той же транзакции
+outbox pub Идентификаторы событий
+users uid Первичный ключ
+users username Уникальное имя
+users password Хеш пароля
+users role Три значения
+ops oid Первичный ключ
+ops amount Строго больше нуля
+ops category Обязательный текст
+ops kind Доход либо расход
+ops created По умолчанию now()
+outbox eventid Первичный ключ
+oid eventid ~Копируется кодом, без FOREIGN KEY
+`);
+view('hw3-events','Outbox','send',`
+post   txn    ops     commit  retry
+pod21  outbox locked  send    confirm
+pod22  pub    clear   broker  queue
+-      ack    receipt consume worker
+`,'api 0030 Запись в PostgreSQL|api 0102 Поды|mq 1132 Публикация|mq 4042 Доставка|mq 1343 Обработка',`
+post txn Создание
+txn ops Запись покупки
+txn outbox Запись номера
+ops commit Вместе с outbox
+commit outbox Номер виден отправителям
+pod21 pub ~Поток api21
+pod22 pub ~Поток api22
+pub locked ~Запрашивает до 20 строк
+outbox locked Свободные номера
+locked send Заблокированная порция
+send broker AMQP с mandatory
+broker queue Сохраняет сообщение
+queue confirm Подтверждает приём
+confirm clear Разрешает удалить id
+clear outbox DELETE и фиксация
+retry pub ~Переподключение при ошибке
+queue worker Сообщение с номером
+worker consume Читает тело
+consume receipt Печатает id
+receipt ack Подтверждает обработку
+ack queue ~Завершает доставку
+`);
+view('hw4','Файрвол','shield',`
+prom    common     worker  rabbit1  banned
+meters  fw         broker  rabbit2  drop
+loop    reply      nobody  rabbit3  -
+ha      onlyapi    api     pg10     pg11
+fwcheck restored   block   err503   cache
+`,'metrics 0001 Опрос|edge 1021 Оба процесса|mq 3032 Брокеры|deny 4041 Запреты|edge 0222 Общий обмен|api 0323 Только API|data 3344 Данные|test 0424 Опыт с запретом',`
+prom meters TCP 9101 с 10.72.3.40
+common meters ~Разрешает вход
+fw common ~API и worker
+fw onlyapi ~Дополнительно у API
+fw loop ~IPv4 внутри пода
+fw reply ~Установленные соединения
+fw nobody Запуск после настройки
+fw drop !Остальное отбрасывается
+common worker ~Этих разрешений достаточно
+common api ~Общие разрешения
+worker broker Разрешён выход на 5672
+api broker Разрешён выход на 5672
+broker rabbit1 10.72.3.10
+broker rabbit2 10.72.3.11
+broker rabbit3 10.72.3.12
+worker banned !Метрики rabbit1 запрещены
+worker pg10 !Нет сети data и разрешения
+ha onlyapi TCP 5000 с 10.72.1.10
+onlyapi api Пропускает запрос к Flask
+api pg10 TCP 5432
+api pg11 TCP 5432
+api cache TCP 6379
+fwcheck block ~Временное правило
+block api !Закрывает 5432 у двух подов
+block err503 !Входу нужна БД
+err503 restored Удаление правила
+`);
+view('hw4-net','Четыре сети','globe',`
+ng      ha     webnet  ngexp   -
+panels  pod21  pod22   datanet etcd
+obsnet  prom   mqnet   db      cache
+grafana files  worker  broker  -
+`,'edge 0030 Вход|api 1121 Два пода|data 3142 Данные|metrics 0101 Панели|metrics 0213 Наблюдение|mq 2223 Очередь|mq 3333 Брокеры',`
+webnet ng Интерфейс .11
+webnet ha Интерфейс .10
+webnet pod21 Интерфейс .21
+webnet pod22 Интерфейс .22
+webnet ngexp Интерфейс .41
+datanet pod21 Интерфейс .21
+datanet pod22 Интерфейс .22
+datanet db Адреса .10 и .11
+datanet cache Адрес .12
+datanet etcd Адрес .5
+mqnet pod21 Интерфейс .21
+mqnet pod22 Интерфейс .22
+mqnet worker Адрес .20
+mqnet broker Адреса .10, .11 и .12
+obsnet panels Вход NGINX .11
+obsnet grafana Дашборд .30
+obsnet files ~Мониторинг ИБ
+prom obsnet ~Интерфейс .40
+prom webnet ~Интерфейс .40
+prom mqnet ~Интерфейс .40
+prom datanet ~Интерфейс .40
+worker datanet !Интерфейс отсутствует
+`);
+view('hw5','Отказы','refresh',`
+pg10     pat10  etcd     pat11   pg11
+driver   primary lease   standby rewind
+hacheck  trial   promote slo     limits
+qleader  elect   majority broker queue
+rabbit1  rabbit2 rabbit3  retry  worker
+`,'data 0041 Два экземпляра PostgreSQL и Patroni|test 0222 Переключение|test 3242 Цели и ограничения|mq 0344 Кластер RabbitMQ',`
+pat10 pg10 ~Управляет процессом
+pat11 pg11 ~Управляет процессом
+pat10 etcd ~Состояние и выборы
+pat11 etcd ~Состояние и выборы
+etcd lease ~Ограниченное по времени право
+lease primary ~Продлевает один из узлов
+driver primary Подключение на запись
+primary standby Репликация изменений
+standby promote ~Выбор при потере ведущего
+lease promote ~После истечения права
+promote rewind ~Бывший ведущий возвращается
+rewind standby Возвращение второй копии
+hacheck trial Два измерения
+hacheck primary ~Проверяет число операций
+hacheck qleader ~Определяет имя лидера
+trial slo ~Сравнение с целями
+slo limits ~Область действия
+queue qleader ~Текущий лидер очереди
+broker queue Доставка id
+qleader elect ~При потере лидера
+majority elect ~Выбор оставшимися участниками
+rabbit1 majority ~Голос 1
+rabbit2 majority ~Голос 2
+rabbit3 majority ~Голос 3
+majority broker ~Нужны два узла
+retry broker Новое соединение
+queue worker Проверяем новый id
+`);
+view('hw5-backup','Резервная копия','archive',`
+primary dump    archive  restore  copy
+db      ops     digest   cleanup  -
+rpo     standby slo      mttr     limits
+`,'store 0040 Копия finance|data 0111 Оригинал|test 2131 Сверка|ctrl 0242 Что гарантируется',`
+primary dump Поставщик данных
+dump archive Логический снимок
+archive restore Вход для pg_restore
+restore copy Заполнение пустой базы
+copy digest Проверка копии
+db ops Рабочие строки
+ops digest Проверка оригинала
+digest cleanup После сравнения
+archive rpo ~Точка возврата при потере узлов
+standby rpo ~Синхронная реплика
+slo rpo ~Цель сохранности
+slo mttr ~Цели по времени
+mttr limits ~Нужна серия опытов
+`);
+view('hw6','Нагрузка','fork',`
+browser  ng     ha      health    limit
+load     pool   rr      pod21     pod22
+speed    calls  hello   api       xpod
+slo      match  backend -         -
+`,'edge 0020 Внешний вход|ctrl 3040 Настройки|test 0113 Нагрузка из web|api 2142 Два обработчика|ctrl 2323 Ответ',`
+browser ng HTTPS 8080
+ng ha HTTP 8080
+load pool Запускает восемь потоков
+pool calls Всего 500 запросов
+calls ha Внутренний GET /api
+ha rr Выбор сервера
+health pod21 ~Проверка TCP 5000
+health pod22 ~Проверка TCP 5000
+limit ha ~Ограничения соединений
+rr pod21 Первый доступный
+rr pod22 Следующий доступный
+pod21 api Flask
+pod22 api Flask
+api hello Проверяемое приветствие
+api xpod Имя пода
+ha backend Имя выбранного сервера
+xpod match Ответ приложения
+backend match Ответ балансировщика
+hello match В теле есть Hello
+match speed Считаем успешные ответы
+speed slo ~Сверка с целью
+`);
+
+view('hw7','Доступ','key',`
+browser ng      acl       ha       source
+signin  login   header    api      forbid
+cookie  session users     rbac     unauth
+logout  me      viewer    editor   admin
+accesscheck manage accounts role   password
+`,'edge 0040 Доверенные адреса|api 0113 Вход и выход|api 2132 Авторизация|deny 4142 Отказ|api 2343 Права|test 0444 Управление пользователями',`
+browser ng HTTPS
+acl ng ~Список доверенных адресов
+acl forbid !Чужой адрес
+ng ha Проксирование
+ha source Адрес 10.72.1.10
+source api ~Проверка IP в Flask
+header api ~Обязателен при изменениях
+signin login POST /auth/login
+login password Сверка хеша
+login session Записывает id на 4 часа
+login cookie Выдаёт sid
+cookie session Идентификатор ключа
+session users Поиск актуального пользователя
+users rbac Текущая роль
+api rbac ~Проверка действия
+rbac forbid !Недостаточно прав
+rbac unauth !Нет пользователя
+rbac viewer Чтение
+rbac editor Чтение и запись
+rbac admin Все права
+users me Имя и роль
+logout session Удаляет ключ
+logout cookie Удаляет cookie
+admin accounts ~Разрешение users
+manage accounts Запросы к /users
+accounts role Выдача или смена роли
+accounts users Управляет строками
+accesscheck accounts ~Создание, изменение и удаление
+`);
+view('hw7-tls','TLS и ACL','lock',`
+cert    tls    browser  rotate  revoke
+fwcheck acl    ng       panels  grafana
+forbid  source proxy    static  page
+-       api    ha       js      css
+`,'edge 0020 HTTPS на ноутбуке|ctrl 3040 Новая пара|edge 0112 Проверки|edge 2142 Вход и файлы|api 1323 Сервисы|client 3343 Интерфейс',`
+browser tls HTTPS к localhost
+cert tls ~Доверие клиента
+rotate cert ~Новая пара на 90 дней
+rotate revoke ~Удалить старые исключения
+tls ng TLS завершается здесь
+acl ng ~Допустимый адрес
+fwcheck acl ~Запрос из сети web
+acl forbid !Адрес не в списке
+ng panels Отдельные TLS-порты
+browser panels Локальные панели через NGINX
+panels grafana Пример панели · 3000
+ng proxy Динамические запросы
+proxy ha HTTP в web
+ha source IP балансировщика
+source api Проверка перед обработкой
+source forbid !Запрос не от HAProxy
+ng static Чтение из /site
+static page HTML
+static js JavaScript
+static css Стили
+`);
+view('hw8','WAF','shield',`
+browser ng       acl      forbid
+wafcheck waf     slots    window
+ha      json     method   rate
+hello   badtype  badmethod retryafter
+-       rule     frontlog warn
+`,'edge 0030 Основной вход|test 0103 Проверка|edge 1122 Проверки njs|deny 3133 Лимит|deny 1323 Отказы|logs 1434 Ответ и журнал',`
+browser ng Запрос к 8080
+ng acl Проверяем адрес
+acl forbid !403 до обработки
+acl waf Разрешённый адрес
+wafcheck waf ~Проверка трёх правил
+waf slots 1. Занимаем ключ
+window slots ~Место живёт 60 с
+slots rate !Нет свободного места
+slots method 2. Сверяем метод
+method badmethod !Неверный метод
+method json 3. Сверяем Content-Type
+json badtype !Тип тела запрещён
+json ha Передаём запрос API
+ha hello GET /api успешен
+rate retryafter Ближайшее освобождение
+badtype rule json
+badmethod rule method
+rate rule ip-window
+rule frontlog Код ответа в front.log
+frontlog warn Только для 429
+`);
+view('hw9','Метрики','pulse',`
+ng      ngexp     ha       pod21   pod22    worker
+cache   rexp      targets  meters  graylog  linux
+pg10    pgex10    prom     grafana metcheck etcd
+pg11    pgex11    pat10    pat11   rabbit1  rabbit2
+-       -         -        -       -        rabbit3
+`,'metrics 0013 Сервисы и экспортёры|api 2050 Web и Python|metrics 2132 Сбор и показ|test 4152 Проверка и службы|ctrl 2333 Patroni|mq 4354 Брокеры',`
+ngexp ng ~Читает :8081/status
+rexp cache ~Опрос Redis
+pgex10 pg10 ~Читает pg10
+pgex11 pg11 ~Читает pg11
+prom ngexp ~10.72.1.41:9113
+prom rexp ~10.72.2.41:9121
+prom pgex10 ~10.72.2.42:9187
+prom pgex11 ~10.72.2.43:9187
+prom ha ~10.72.1.10:8404
+prom pat10 ~10.72.2.10:8008
+prom pat11 ~10.72.2.11:8008
+prom etcd ~10.72.2.5:2379
+prom meters ~Три адреса в сети mq
+meters pod21 ~10.72.3.21:9101
+meters pod22 ~10.72.3.22:9101
+meters worker ~10.72.3.20:9101
+prom linux ~10.72.4.41:9100
+prom graylog ~DNS · graylog:9833
+prom grafana ~10.72.4.30:3000
+prom rabbit1 ~10.72.3.10:15692
+prom rabbit2 ~10.72.3.11:15692
+prom rabbit3 ~10.72.3.12:15692
+prom targets ~Включая localhost:9090
+metcheck targets ~Доступность источников
+metcheck grafana ~Панели и источник
+`);
+view('hw9-charts','Графики','chart',`
+api    req      latency  worker   events
+hit    hits     meters   prom     targets
+linux  ram      grafana  sourceprom metcheck
+uptime rps      p95      traffic  deps
+`,'api 0040 Показатели кода|metrics 0112 Кэш и ОС|metrics 2142 Prometheus и Grafana|metrics 0343 Шесть панелей',`
+api req Код ответа
+api latency Время обработки
+api events Событие sent
+worker events Событие received
+hit hits Увеличение счётчика
+req meters kopilka_requests_total
+latency meters kopilka_seconds
+hits meters kopilka_hits_total
+events meters kopilka_events_total
+prom meters ~Сбор с порта 9101
+prom targets ~Состояние опроса
+grafana sourceprom ~Настроенный источник
+sourceprom prom Запросы PromQL
+metcheck sourceprom ~Проверка связи с источником
+linux ram Доступная и вся память
+grafana ram Панель 5
+grafana uptime Панель 1
+grafana rps Панель 2
+grafana p95 Панель 3
+grafana traffic Панель 4
+grafana deps Панель 6
+`);
+view('hw10','Логи ИБ','bell',`
+err503  alert    alerts   warn     rate
+ng      frontlog level    parse    files
+kibana  elastic  logstash udp      splunk
+panels  seccheck graylog  mongo    main
+-       -        opensearch -      -
+`,'logs 0040 Сигналы ДЗ 4 и 8|logs 0141 Журналы|logs 0222 ELK|logs 3243 Доставка и Splunk|test 0313 Проверка|logs 2324 Graylog',`
+ng frontlog Строка входного запроса
+frontlog files Файл одного компонента
+files logstash Каталог /logs
+logstash parse Выделяем имя
+parse level Ищем код и порт
+level alert 5xx с front:443
+level warn 429 с front:443
+err503 alert Сбой ДЗ 4
+rate warn Нештатная ситуация ДЗ 8
+alert alerts Строка ALERT
+warn alerts Строка WARNING
+logstash elastic HTTP · kopilka-logs
+elastic kibana Поиск kopilka-*
+logstash udp Два JSON-сообщения
+udp splunk UDP · 5555
+splunk main Индексация JSON
+udp graylog Raw UDP · 5555
+graylog mongo Настройки
+graylog opensearch Индексы graylog_*
+panels kibana HTTPS · 5601
+panels graylog HTTPS · 9000
+panels splunk HTTPS · 8000
+seccheck elastic ~Список компонентов и сигналов
+seccheck opensearch ~Список компонентов и сигналов
+seccheck main ~Список компонентов и сигналов
+`);
+const processes=`ng ha pod21 pod22 worker cache
+pg10 pg11 etcd rabbit1 rabbit2 rabbit3
+ngexp rexp pgex10 pgex11 linux prom
+grafana files logstash elastic kibana splunk
+- - - graylog mongo opensearch`;
+view('hw10-sources','26 источников','list',processes,
+ 'api 0051 Основные контейнеры · 12|metrics 0252 Метрики · 6|metrics 0303 Панель|logs 1313 Каталог|logs 2354 Журналы · 7',
+ processes.split(/\s+/).filter(id=>id!=='-'&&id!=='files').map(id=>id+' files stdout и stderr · k8s-file').join('\n'));
+
+// Краткая подсказка к защите в каждой вкладке
+const lessons=[
+ ['Обзор','Выберите ДЗ, затем узел. Перетащите карточку или фон. Стрелки показывают направление обмена, а не текущую активность стенда.','./p ps'],
+ ['Журнал','Покажите доход 1 000 ₽ и кофе за 125,40 ₽. Разница составит 874,60 ₽. Смена фильтра не расходует запросы.','https://127.0.0.1:8080/'],
+ ['Запуск','Сначала сборка и запуск. На /api проверьте Hello, world! и одинаковые X-Pod и X-Backend.','./lab build\n./lab up\n./p pod ps'],
+ ['Данные','Пройдите от POST до worker. При повторном чтении ожидается HIT. После правки кэш сбрасывается.','python3 check/web.py crud\n./p logs --tail 5 worker'],
+ ['Файрвол','Покажите белый список и запрет порта 15692 для worker. Проверка на время закроет доступ API к БД. Ожидается 200 → 503 → 200.','./check/firewall.sh'],
+ ['Отказы','Сделайте копию перед опытом. Проверка HA остановит обоих лидеров по очереди. Дождитесь синхронной реплики и трёх брокеров, не меняйте журнал во время проверки.','./check/backup.sh\n./check/ha.sh'],
+ ['Нагрузка','Сравните заголовки балансировщика и приложения. В запросах к HAProxy участвуют два пода. Внешний WAF не участвует в замере.','./p pod ps\n./lab load'],
+ ['Доступ','Продемонстрируйте 401 без входа и 403 для читателя. Измените роль и проверьте доступ. Смена TLS описана в README.','python3 check/web.py access'],
+ ['WAF','Два отказа 405 и 415 и восемь успешных запросов заполнят окно. Одиннадцатый вернёт 429 с Retry-After.','python3 check/web.py waf'],
+ ['Метрики','Покажите 17 целей плюс Graylog. В Grafana откройте шесть панелей. Отказы самого WAF видны в логах NGINX.','python3 check/metrics.py'],
+ ['Логи ИБ','Запустите просмотр сигналов в отдельном терминале. Проведите опыты ДЗ 4 и 8. Через 15–60 секунд проверьте 26 источников и оба сигнала в трёх индексах.','./lab alerts\npython3 check/security.py']
+];
+for(const v of Object.values(views))v.hw=Number(v.key.match(/\d+/)?.[0]||0);
+
+function story(key,title,icon,sequence){
+ const steps=sequence.trim().split('\n').map(line=>{
+   const [id,...words]=line.split(' ');
+   if(!nodes[id]) throw Error(key+' step '+id);
+   return {id,text:words.join(' ')};
+ });
+ stories[key]={key,title,icon,steps};
+}
+
+story('coffee','1 · Кофе и баланс','chart',`
+user Два человека вместе ведут журнал покупок.
+income Первый записал поступление 1 000 ₽.
+expense Второй записал 125,40 ₽ за кофе.
+period Выберем период, в который попали обе записи.
+money Складываем целые копейки. Из 100 000 вычитаем 12 540.
+balance Баланс вырос на 874,60 ₽.
+chart Если других покупок не было, на кофе пришлось 100 % расходов.
+`);
+story('start','2 · Сборка и запуск','box',`
+podman Обёртка ./p открывает хранилище проекта на диске с репозиторием.
+build Команда ./lab build собирает два образа.
+kpg Один нужен обоим узлам PostgreSQL с Patroni.
+kapp Второй подходит для двух API и одного worker.
+up Команда ./lab up запускает основную часть стенда.
+infra Ждём брокеры и ведущую базу данных.
+schema Применяем три CREATE TABLE IF NOT EXISTS.
+app Стартуют поды, обработчик, балансировщик и NGINX.
+hello Открываем /api через HTTPS и получаем Hello, world!
+`);
+story('write','3 · Сохранение покупки','plus',`
+entry Вводим 125,40 ₽ и выбираем «Кофе».
+js Отправляем JSON с суммой 125.40.
+ng Шлюз завершает TLS и проверяет адрес.
+waf В пределах лимита разрешены POST и тип application/json.
+ha Балансировщик выбирает доступный под.
+rbac API проверяет сеанс и право write.
+valid Сверяем тип, сумму и категорию.
+txn Открываем транзакцию на ведущей БД.
+ops Вставляем покупку. PostgreSQL возвращает id.
+outbox Сохраняем тот же номер в таблицу на отправку.
+commit Фиксируем две строки вместе.
+invalidate Сбрасываем историю в Redis и отвечаем браузеру кодом 201.
+`);
+story('read','3 · Зачем нужен Redis','layers',`
+get Открываем общую историю после изменения.
+session По cookie находим в Redis номер пользователя.
+users Читаем его текущую роль из БД.
+history Ищем ключ history. Предположим, его ещё нет.
+ops Получаем операции по убыванию id.
+miss Сохраняем результат на 15 секунд и отвечаем MISS.
+hit Если повторить чтение до изменения или истечения срока, будет HIT.
+`);
+story('delivery','3 · От Outbox до worker','send',`
+outbox После COMMIT в таблице виден номер.
+pub У двух API есть отдельные фоновые отправители.
+locked Блокируем до 20 свободных номеров, пропуская занятые.
+send Публикуем номер без суммы и имени покупателя.
+queue Кворумная очередь принимает запись.
+confirm Получаем подтверждение RabbitMQ.
+clear Удаляем отправленную строку. До фиксации ещё возможен повтор.
+worker Получатель независимо читает сообщения из очереди.
+receipt В лог попадает имя события и id.
+ack Worker подтверждает обработку брокеру.
+`);
+story('fw','4 · Блокировка базы','shield',`
+fwcheck Скрипт печатает действующие правила подов и worker.
+broker Worker подключается к rabbit1 на порту 5672.
+banned Проверка другого порта 15692 на том же адресе получает отказ по тайм-ауту.
+login Вход с исправной БД даёт 200.
+block Проверка временно закрывает 5432 в обоих подах.
+err503 Прочитать пользователя невозможно. Вход даёт 503.
+restored Удаляем временное правило. Повторный вход снова даёт 200.
+`);
+story('pg','5 · Отказ ведущей БД','db',`
+hacheck Находим ведущий узел, проверяем реплику и считаем строки.
+primary В тесте ведущий узел аварийно останавливается.
+lease В etcd перестаёт обновляться право лидерства.
+standby Проверяем, может ли резервный узел принять роль.
+promote Бывшая реплика становится ведущим сервером.
+driver Следующее соединение находит доступный для записи адрес.
+rewind Сверяем число строк и возвращаем прежний узел.
+`);
+story('mq','5 · Отказ лидера очереди','cluster',`
+queue Определяем состав operation.created.
+qleader Скрипт отключает фактического лидера.
+majority Из трёх узлов два всё ещё работают.
+elect Большинство выбирает нового лидера. Сравниваем имена.
+crud Тест создаёт новую операцию.
+receipt Ищем её id в журнале worker, затем возвращаем третий узел.
+`);
+story('backup','5 · Восстановление','archive',`
+primary Определяем текущий адрес для записи.
+dump Снимаем базу командой pg_dump в формате -Fc.
+archive Сохраняем файл с датой и временем.
+copy Создаём отдельную пустую базу.
+restore Читаем туда архив через pg_restore.
+digest Сравниваем число и отпечаток строк операций.
+cleanup Удаляем временную базу. Файл копии остаётся.
+`);
+story('load','6 · Пятьсот запросов','fork',`
+load Клиент начинает тест внутри сети web.
+pool Восемь потоков отправляют запросы к HAProxy.
+rr Балансировщик чередует доступные поды.
+hello Каждый отвечает коротким приветствием.
+match Сравниваем X-Pod и X-Backend.
+speed Подсчитываем ответы и делим их число на длительность теста.
+`);
+story('access','7 · Изменение роли','key',`
+admin Администратор создаёт пользователя.
+viewer Назначает ему роль читателя.
+login Читатель входит в Копилку.
+cookie В браузере сохраняется sid.
+forbid Запрос к /users отклонён с 403.
+accounts Администратор меняет роль.
+rbac При новом запросе API заново читает права.
+editor Если выбрали редактора, он теперь может добавить покупку.
+`);
+story('waf','8 · Одиннадцатый запрос','filter',`
+wafcheck Начинаем с пустого минутного окна.
+badmethod DELETE на /api занимает место и возвращает 405.
+badtype POST с text/plain занимает второе место и даёт 415.
+hello Восемь запросов GET /api успешны.
+slots Все десять мест заняты.
+rate Следующий запрос получает 429 до HAProxy.
+retryafter В заголовке видно, сколько секунд ждать.
+`);
+story('metrics','9 · Время ответа p95','pulse',`
+api Flask запоминает время начала запроса.
+latency Измеренное время попадает в гистограмму.
+meters Python отдаёт корзины гистограммы на 9101.
+prom Prometheus опрашивает два пода раз в 10 секунд.
+grafana Grafana запрашивает расчёт за минуту.
+p95 График показывает оценку порога для 95 % ответов в миллисекундах.
+`);
+story('security','10 · Два сигнала в логах','bell',`
+err503 При блокировке базы NGINX записывает ответ 503.
+rate В отдельном опыте WAF возвращает 429.
+frontlog Оба результата ищем в файле front.log.
+logstash Сборщик читает журналы полного стенда.
+parse Из имени файла определяет компонент front.
+level Выбирает строки входа на внутреннем порту 443.
+alert Все ответы 5xx получают отметку ALERT.
+warn Код 429 получает отметку WARNING.
+alerts Оба сигнала видны в локальном файле событий.
+seccheck Проверяем компоненты и оба уровня в ELK, Graylog и Splunk.
+`);
+
+const $=id=>document.getElementById(id);
+const art={
+ search:'M20 20l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0',
+ layers:'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5M2 17l10 5 10-5',
+ shield:'M12 2l8.5 3.5v5c0 5-4 9-8.5 11.5C7.5 19.5 3.5 15.5 3.5 10.5v-5z M8.5 12l2.5 2.5 5-5',
+ send:'M2 10L22 2l-8 20-3-9zM11 13L22 2',
+ box:'M12 2l9 5v10l-9 5-9-5V7z M12 22V12L3 7m9 5 9-5M7.5 4.5l9 5',
+ db:'M3.5 6a8.5 3.5 0 1 0 17 0 8.5 3.5 0 1 0-17 0V18a8.5 3.5 0 0 0 17 0V6M3.5 12a8.5 3.5 0 0 0 17 0',
+ code:'M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18',
+ key:'M21 7a5 5 0 1 0-9.6 2L2 18v4h5v-3h3v-3l4-4a5 5 0 0 0 7-5M17 6h.1',
+ users:'M8 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8M1 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3a4 4 0 0 1 0 8M18 14a5 5 0 0 1 4 5v2',
+ cluster:'M9 2h6v6H9z M2 16h6v6H2z M16 16h6v6h-6zM12 8v4M5 16v-4h14v4',
+ archive:'M2 3h20v5H2z M4 8v13h16V8 M9 12h6',
+ check:'M21 12a9 9 0 1 1-9-9h2 M8 11l4 4L22 4',
+ screen:'M2 4h20v13H2z M8 21h8M12 17v4',window:'M2 4h20v16H2z M2 9h20M6 6.5h.2M9 6.5h.2',
+ globe:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0M2.5 12h19M12 2.5c-5.5 4-5.5 15 0 19 5.5-4 5.5-15 0-19',
+ route:'M4.5 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M19.5 15a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M7 6.5h11a2.75 2.75 0 0 1 0 5.5H6a2.75 2.75 0 0 0 0 5.5h11',
+ fork:'M3 12h5q4 0 4-4t4-4h5m-3-3 3 3-3 3M8 12q4 0 4 4t4 4h5m-3-3 3 3-3 3',
+ chart:'M4 3v18h17M8 16v-5M13 16V4M18 16V8',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',
+ file:'M14 2H5v20h14V7l-5-5v6h5 M9 12h6M9 16h6',
+ bell:'M9 20q3 4 6 0M3 17h18l-2-3V9a7 7 0 1 0-14 0v5z',
+ pulse:'M1 13h6l3-10 4 18 3-8h6',refresh:'M21 4v6h-6M3 20v-6h6M4 9a9 9 0 0 1 17 1M20 15a9 9 0 0 1-17-1',
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',
+ table:'M3 3h18v18H3zM3 9h18M3 15h18M10 9v12',pen:'M4 16L17 3l4 4-13 13-5 1zM14 6l4 4',
+ plus:'M4 12h16M12 4v16',trash:'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 11v5M14 11v5',
+ eye:'M2 12q10-16 20 0-10 16-20 0M15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
+ filter:'M2 4h20l-8 9v6l-4 2v-8z',list:'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',
+ info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 8v.1M12 12v4',exit:'M10 3H4v18h6M10 12h12M17 7l5 5-5 5',
+ stop:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M5.5 5.5l13 13',
+ close:'M6 6l12 12M6 18L18 6',prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',back:'M21 12H3M10 5l-7 7 7 7',
+ down:'M6 9l6 6 6-6',play:'M6 3l15 9-15 9z',pause:'M8 4v16M16 4v16',less:'M4 12h16',more:'M4 12h16M12 4v16',
+ expand:'M3 9V3h6M15 3h6v6M3 15v6h6M15 21h6v-6',fit:'M3 7V3h4M17 3h4v4M3 17v4h4M17 21h4v-4M7 8h10v8H7z',
+ pointer:'M3 3l7 18 2-8 8-2zM13 14l6 6',pin:'M14 2l8 8-4 1-5 5v5L3 11h5l5-5zM9 15l-6 6',
+ moon:'M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1 1m14 14 1 1M4 20l1-1M19 5l1-1'
+};
+const icon=name=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+art[name]+'"/></svg>';
+document.querySelectorAll('[data-i]').forEach(i=>i.outerHTML=icon(i.dataset.i));
+const tint=kind=>'--tint:var(--'+kind+')';
+const glyph=n=>'<span class="glyph">'+icon(n.icon)+'</span>';
+const button=(id,name,label)=>{const el=$(id);el.innerHTML=icon(name);el.title=label;el.setAttribute('aria-label',label)};
+const allViews=Object.values(views), plane=$('plane'), svg=$('links'), vp=$('viewport'), panel=$('inspector');
+const memberships=id=>allViews.filter(v=>v.at[id]);
+const near=(links,id)=>links.filter(l=>l.a===id||l.b===id);
+const other=(l,id)=>l.a===id?l.b:l.a;
+const unique=new Map();
+for(const v of allViews) for(const l of v.links) unique.set(l.a+':'+l.b,l);
+const allLinks=[...unique.values()];
+let graph, layer='system', cards={}, cables=[], hot=null, pinned=null, hideTimer;
+let width,height,scale=1,tx=0,ty=0,mode='map',storyData,step=0,playing=false,timer;
+let still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CELL=200, ROW=104, CW=168, CH=56, cx=c=>CELL*c+100, cy=r=>ROW*r+65;
+const num=(v,min,max)=>Math.max(min,Math.min(v,max));
+const px=n=>n+'px';
+const styleRect=(x,y,w,h)=>'left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;';
+const word=(n,forms)=>n%100>=11&&n%100<=14?forms[2]:forms[n%10===1?0:n%10>=2&&n%10<=4?1:2];
+const counts=(n,e)=>n+' '+word(n,['узел','узла','узлов'])+' · '+e+' '+word(e,['связь','связи','связей']);
+
+// Ортогональные маршруты по свободным проходам между карточками.
+const centerOf=([x,y])=>[cx(x),cy(y)];
+function router(at){
+ const points=Object.entries(at).map(([id,cell])=>[id,...centerOf(cell)]);
+ const lanes=list=>[...new Set(list.map(Math.round))].sort((a,b)=>a-b);
+ const xs=lanes(points.flatMap(([,x])=>[x-100,x,x+100]));
+ const ys=lanes(points.flatMap(([,,y])=>[y-65,y,y+39]));
+ const occupied=ys.map(y=>xs.map(x=>points.find(([,a,b])=>Math.abs(a-x)<CW/2+6&&Math.abs(b-y)<CH/2+6)?.[0]));
+ const usage=new Map(), segment=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+ const ways=[[1,0],[0,1],[-1,0],[0,-1]];
+ const titles=graph.zones.map(z=>centerOf(z.rect));
+ return (from,to)=>{
+  const [sx,sy]=centerOf(at[from]).map(Math.round),[ex,ey]=centerOf(at[to]).map(Math.round);
+  const todo=[{x:xs.indexOf(sx),y:ys.indexOf(sy),dir:-1,cost:0,path:[[sx,sy]],rank:0}],best=new Map();
+  let path;
+  while(todo.length){
+   todo.sort((a,b)=>b.rank-a.rank);
+   const p=todo.pop(), last=p.path.at(-1);
+   if(last[0]===ex&&last[1]===ey){path=p.path;break}
+   ways.forEach(([dx,dy],dir)=>{
+    const x=p.x+dx,y=p.y+dy,point=[xs[x],ys[y]],block=occupied[y]?.[x];
+    if(point.includes(undefined)||block&&block!==from&&block!==to)return;
+    if(p.dir>=0&&(Math.abs(p.dir-dir)===2||occupied[p.y][p.x]&&dir!==p.dir))return;
+    if(block===to&&(dx&&point[1]!==ey||dy&&point[0]!==ex))return;
+    const used=usage.get(segment(last.join(),point.join()))||0;
+    const throughTitle=dy&&!graph.initial&&titles.some(([a,b])=>a===point[0]&&Math.max(last[1],point[1])===b);
+    const cost=p.cost+Math.abs(point[0]-last[0])+Math.abs(point[1]-last[1])+
+       (p.dir<0||p.dir===dir?0:80)+used*104+(throughTitle?180:0);
+    const state=x+','+y+':'+dir;
+    if((best.get(state)??Infinity)<=cost)return;
+    best.set(state,cost);
+    const rank=cost+Math.abs(ex-point[0])+Math.abs(ey-point[1]);
+    todo.push({x,y,dir,cost,rank,path:p.path.concat([point])});
+   });
+  }
+  if(!path)return direct(from,to);
+  for(let i=1;i<path.length;i++){
+    const key=segment(path[i-1].join(),path[i].join());
+    usage.set(key,(usage.get(key)||0)+1);
+  }
+  const pts=path.filter(([x,y],i,a)=>!i||i===a.length-1||
+    !(a[i-1][0]===x&&a[i+1][0]===x||a[i-1][1]===y&&a[i+1][1]===y));
+  const move=(a,b,d)=>[a[0]+Math.sign(b[0]-a[0])*d,a[1]+Math.sign(b[1]-a[1])*d];
+  function trim(i,j,pad){pts[i]=move(pts[i],pts[j],(pts[i][0]===pts[j][0]?CH:CW)/2+pad)}
+  trim(0,1,1);trim(pts.length-1,pts.length-2,4);
+  let d='M'+pts[0];
+  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  for(let i=1;i<pts.length-1;i++){
+   const a=pts[i],r=Math.min(11,distance(a,pts[i-1])*.48,distance(a,pts[i+1])*.48);
+   d+='L'+move(a,pts[i-1],r)+'Q'+a+' '+move(a,pts[i+1],r);
+  }
+  return d+'L'+pts.at(-1);
+ };
+}
+
+
+function draw(spec,focus,keep=false){
+ clearTimeout(hideTimer);closeInfo();
+ graph=spec;cards={};
+ plane.classList.toggle('custom',!!spec.initial);
+ $('reset').disabled=!spec.initial;
+ const pos=Object.entries(graph.at);
+ width=(1+Math.max(...pos.map(p=>p[1][0])))*CELL;
+ height=(1+Math.max(...pos.map(p=>p[1][1])))*ROW;
+ plane.style.width=px(width);plane.style.height=px(height);
+ $('zones').replaceChildren(...graph.zones.map(({kind,rect:[x,y,x2,y2],title})=>{
+  const el=document.createElement('div');el.className='zone';
+  el.style.cssText=tint(kind)+';'+styleRect(x*CELL+6,y*ROW+5,(x2-x+1)*CELL-12,(y2-y+1)*ROW-10);
+  el.append(document.createElement('span'));el.firstChild.textContent=title;
+  return el;
+ }));
+ $('nodes').replaceChildren();
+ for(const [id,[c,r]] of pos){
+  const n=nodes[id],el=document.createElement('button');
+  el.className='node'+(id===(focus||(spec.key==='system'?'ng':'api'))?' hero':'');
+  el.dataset.node=id;el.style.cssText=tint(n.kind)+';'+styleRect(cx(c)-CW/2,cy(r)-CH/2,CW,CH);
+  el.innerHTML=glyph(n)+'<span><b>'+n.title+'</b><small>'+n.caption+'</small></span>'+
+    (mode==='story'?'<span class="num">'+(storyData.steps.findIndex(s=>s.id===id)+1)+'</span>':'');
+  el.setAttribute('aria-label',n.title+' · '+n.caption);
+  el.addEventListener('pointerenter',e=>{
+   if(e.pointerType!=='mouse'||pointers.size)return;
+   if(pinned)highlight(id);else inspect(id);
+  });
+  el.addEventListener('pointerleave',()=>{if(pinned)highlight(pinned);else later()});
+  el.addEventListener('focus',()=>{if(!pointers.size&&el.matches(':focus-visible')){pinned=null;reveal(id);inspect(id)}});
+  el.addEventListener('blur',later);
+  el.addEventListener('click',e=>{
+   if(moved&&e.detail) return;
+   if(mode==='story'){pauseStory();step=storyData.steps.findIndex(s=>s.id===id);renderStep()}
+   if(pinned===id){closeInfo();return}
+   pinned=id;reveal(id);inspect(id);
+  });
+  $('nodes').append(el);cards[id]=el;
+  for(const item of el.querySelectorAll('b,small')){
+    let size=parseFloat(getComputedStyle(item).fontSize);
+    while(item.offsetWidth>106&&size>10){size-=.5;item.style.fontSize=px(size)}
+  }
+ }
+ const route=router(graph.at);
+ svg.setAttribute('width',width);svg.setAttribute('height',height);
+ svg.innerHTML='<defs>'+Object.keys(groups).map(kind=>'<marker id="arrow-'+kind+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5 0 10 2 5Z" fill="var(--'+kind+')"/></marker>').join('')+'</defs>';
+ cables=graph.links.map((l,i)=>{
+  const kind=l.mode==='deny'?'deny':nodes[l.b].kind;
+  const d=route(l.a,l.b), g=document.createElementNS(svg.namespaceURI,'g');
+  g.setAttribute('class','cable');g.style.cssText=tint(kind);
+  g.innerHTML='<path class="'+l.mode+'" d="'+d+'" marker-end="url(#arrow-'+kind+')"/>';
+  svg.append(g);
+  if(l.mode!=='deny'){
+    const seconds=Math.max(2.2,Math.min(7,g.firstChild.getTotalLength()/76+1.15));
+    g.insertAdjacentHTML('beforeend','<circle r="2.6"><animateMotion dur="'+seconds+'s" begin="-'+(i*.47%seconds)+'s" path="'+d+'" repeatCount="indefinite"/></circle>');
+  }
+  return {l,g};
+ });
+ $('blocked').hidden=!graph.links.some(l=>l.mode==='deny');
+ $('count').textContent=counts(pos.length,graph.links.length);
+ $('count').title='Во всех слоях '+counts(Object.keys(nodes).length,allLinks.length);
+ $('mini').setAttribute('viewBox','0 0 '+width+' '+height);
+ $('mini').innerHTML=pos.map(([id,[x,y]])=>'<rect id="dot-'+id+'" x="'+(cx(x)-77)+'" y="'+(cy(y)-24)+'" width="154" height="48" rx="12" fill="var(--'+nodes[id].kind+')" opacity=".65"/>').join('')+'<rect id="bounds" fill="var(--fg)" fill-opacity=".08" stroke="var(--fg)" stroke-width="12" rx="7"/>';
+ if(keep)position();else fit(false,focus);
+ animation();
+}
+
+function position(){
+ const margin=65;
+ tx=num(tx,margin-width*scale,vp.clientWidth-margin);ty=num(ty,margin-height*scale,vp.clientHeight-margin);
+ plane.style.transform='translate('+px(tx)+','+px(ty)+') scale('+scale+')';
+ $('zoom').textContent=Math.round(scale*100)+'%';
+ $('mini').style.display=width*scale>vp.clientWidth+8||height*scale>vp.clientHeight+8?'block':'none';
+ $('mini').removeAttribute('hidden');
+ const b=$('bounds');
+ const x=num(-tx/scale,0,width),y=num(-ty/scale,0,height);
+ b.setAttribute('x',x);b.setAttribute('y',y);
+ b.setAttribute('width',num((vp.clientWidth-tx)/scale-x,0,width-x));
+ b.setAttribute('height',num((vp.clientHeight-ty)/scale-y,0,height-y));
+}
+function center(id){
+ const [x,y]=graph.at[id];
+ tx=vp.clientWidth/2-cx(x)*scale;ty=vp.clientHeight*(vp.clientWidth<=650?.27:.5)-cy(y)*scale;
+ position();
+}
+function fit(full=true,focus){
+ const w=vp.clientWidth,h=vp.clientHeight;
+ scale=Math.min((w-24)/width,(h-18)/height,1.42);
+ if(!full)scale=Math.max(scale,w<650?num((w-10)/400,.78,1):.76);
+ tx=(w-width*scale)/2;ty=(h-height*scale)/2;
+ if(!full&&w<width*scale)tx=5;
+ if(!full&&h<height*scale)ty=6;
+ if(focus&&graph.at[focus]&&w<width*scale)center(focus);
+ else position();
+}
+function reveal(id){
+ const [x,y]=graph.at[id],sx=tx+cx(x)*scale,sy=ty+cy(y)*scale;
+ if(scale<.73){scale=.96;center(id)}
+ else if(sx<CW*scale/2||sx>vp.clientWidth-CW*scale/2||sy<CH*scale/2||
+     sy>vp.clientHeight*(vp.clientWidth<=650?.50:1)-CH*scale/2)center(id);
+}
+function zoom(value,x=vp.clientWidth/2,y=vp.clientHeight/2){
+ const next=num(value,.15,2.7);
+ tx=x+(tx-x)*next/scale;ty=y+(ty-y)*next/scale;scale=next;position();
+}
+// Во время перетаскивания изменяем только рёбра выбранной вершины.
+function direct(from,to){
+ const [x,y]=centerOf(graph.at[from]),[a,b]=centerOf(graph.at[to]);
+ const dx=a-x,dy=b-y,k=Math.min(.48,.5/Math.max(Math.abs(dx)/CW,Math.abs(dy)/CH));
+ return 'M'+[x+k*dx,y+k*dy]+'L'+[a-k*dx,b-k*dy];
+}
+function moveNode(){
+ const {id,start}=drag, [sx,sy]=centerOf(start);
+ const x=Math.round(sx+(previous[0]-origin[0])/scale), y=Math.round(sy+(previous[1]-origin[1])/scale);
+ if(!graph.initial){graph.initial=graph.at;graph.at={...graph.at}}
+ graph.at[id]=[(x-100)/CELL,(y-65)/ROW];
+ cards[id].style.left=px(x-CW/2);cards[id].style.top=px(y-CH/2);
+ cards[id].classList.add('moving');plane.classList.add('custom');
+ const dot=$('dot-'+id);
+ dot.setAttribute('x',x-77);dot.setAttribute('y',y-24);
+ for(const {l,g} of cables){
+  if(l.a!==id&&l.b!==id)continue;
+  const d=direct(l.a,l.b);
+  g.firstChild.setAttribute('d',d);
+  g.querySelector('animateMotion')?.setAttribute('path',d);
+ }
+}
+function dropNode(cancel=false){
+ const {id,start}=drag;drag=null;
+ const [x,y]=centerOf(graph.at[id]);
+ const others=Object.entries(graph.at).filter(([key])=>key!==id);
+ const peer=others.find(([,p])=>Math.abs(cx(p[0])-x)<CW*.38&&Math.abs(cy(p[1])-y)<CH*.48);
+ if(cancel)graph.at[id]=start;
+ else if(peer){
+  // Если попали в центр другой карточки, меняем их местами.
+  graph.at[peer[0]]=start;graph.at[id]=peer[1];
+ }else{
+  // Свободное размещение. Соседи уступают место только при наложении.
+  const axis=Math.abs(x-cx(start[0]))/CELL>Math.abs(y-cy(start[1]))/ROW?0:1;
+  const span=[CW+18,CH+18],origin=[x,y][axis],placed=[[x,y]];
+  const distance=([,cell])=>Math.abs(centerOf(cell)[axis]-origin);
+  for(const [key,cell] of others.sort((a,b)=>distance(a)-distance(b))){
+   const p=centerOf(cell),dir=p[axis]<origin?-1:1;
+   for(const q of placed){
+    if(p.every((v,i)=>Math.abs(v-q[i])<span[i]))p[axis]=q[axis]+dir*span[axis];
+   }
+   graph.at[key]=[(p[0]-100)/CELL,(p[1]-65)/ROW];
+   placed.push(p);
+  }
+ }
+ const dx=Math.min(0,...Object.values(graph.at).map(p=>p[0]));
+ const dy=Math.min(0,...Object.values(graph.at).map(p=>p[1]));
+ for(const [key,[a,b]] of Object.entries(graph.at))graph.at[key]=[a-dx,b-dy];
+ tx+=dx*CELL*scale;ty+=dy*ROW*scale;
+ if(Object.keys(graph.at).every(k=>graph.at[k].join()===graph.initial[k].join()))delete graph.initial;
+ draw(graph,null,true);highlight(null);
+}
+$('reset').onclick=()=>{
+ if(!graph.initial)return;
+ graph.at=graph.initial;delete graph.initial;draw(graph);highlight(null);
+};
+
+const pointers=new Map();
+let moved=false,origin,previous,drag;
+const point=e=>{const r=vp.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+function gesture(){
+ const [a,b]=[...pointers.values()];
+ return b?[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]:a;
+}
+vp.onpointerdown=e=>{
+ if(e.button!==0)return;
+ const node=e.target.closest('.node');
+ pointers.set(e.pointerId,point(e));previous=gesture();
+ if(pointers.size===1){
+  moved=false;origin=previous;
+  const id=node?.dataset.node;
+  drag=id?{id,start:graph.at[id]}:null;
+ }else{
+  if(drag&&moved)dropNode(true);
+  drag=null;moved=true;
+ }
+ (node?.isConnected?node:vp).setPointerCapture(e.pointerId);
+};
+window.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId))return;
+ pointers.set(e.pointerId,point(e));
+ const p=gesture();
+ if(!moved&&Math.hypot(p[0]-origin[0],p[1]-origin[1])<5)return;
+ if(!moved){
+  if(playing)pauseStory();
+  closeInfo();
+  if(drag)highlight(drag.id);
+ }
+ moved=true;vp.classList.add('drag');
+ if(drag){previous=p;moveNode();return}
+ if(p[2]&&previous[2])zoom(scale*p[2]/previous[2],previous[0],previous[1]);
+ tx+=p[0]-previous[0];ty+=p[1]-previous[1];previous=p;position();
+});
+function endGesture(e){
+ if(!pointers.delete(e.pointerId))return;
+ if(drag&&moved)dropNode(e.type==='pointercancel');
+ drag=null;
+ if(pointers.size)previous=gesture();else vp.classList.remove('drag');
+}
+window.addEventListener('pointerup',endGesture);
+window.addEventListener('pointercancel',endGesture);
+
+vp.onclick=e=>{if(!moved&&!e.target.closest('.node'))closeInfo()};
+vp.addEventListener('wheel',e=>{
+ e.preventDefault();zoom(scale*Math.exp(-num(e.deltaY,-150,150)*.0019),...point(e));
+},{passive:false});
+function panMini(e){
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('mini').getScreenCTM().inverse());
+ tx=vp.clientWidth/2-p.x*scale;ty=vp.clientHeight/2-p.y*scale;position();
+}
+$('mini').onpointerdown=e=>{$('mini').setPointerCapture(e.pointerId);panMini(e)};
+$('mini').onpointermove=e=>{if($('mini').hasPointerCapture(e.pointerId))panMini(e)};
+$('less').onclick=()=>zoom(scale/1.2);$('more').onclick=()=>zoom(scale*1.2);
+$('zoom').onclick=()=>zoom(1);$('fit').onclick=()=>{closeInfo();fit()};
+function highlight(id){
+ const neighbors=new Set(id?near(graph.links,id).map(l=>other(l,id)):[]);
+ const active=mode==='story'&&storyData.steps[step].id;
+ for(const [key,el] of Object.entries(cards)){
+   el.classList.toggle('dim',id?key!==id&&!neighbors.has(key):active&&storyData.steps.findIndex(s=>s.id===key)>step);
+   el.classList.toggle('near',neighbors.has(key));
+   el.classList.toggle('selected',key===(id||active));
+ }
+ cables.forEach(({l,g},i)=>{
+   const selected=id&&(l.a===id||l.b===id);
+   g.classList.toggle('faint',id?!selected:active&&i>=step);
+   g.classList.toggle('hot',!!selected||!id&&active&&i===step-1);
+ });
+}
+function closeInfo(){
+ clearTimeout(hideTimer);hot=pinned=null;panel.hidden=true;highlight(null);
+}
+function later(){
+ clearTimeout(hideTimer);
+ hideTimer=setTimeout(()=>{if(!pinned&&!panel.matches(':hover')&&!panel.contains(document.activeElement))closeInfo()},230);
+}
+panel.onpointerenter=()=>clearTimeout(hideTimer);
+panel.onpointerleave=later;
+function inspect(id){
+ clearTimeout(hideTimer);hot=id;highlight(id);
+ const n=nodes[id], links=near(graph.links,id);
+ const visible=links.map(l=>other(l,id));
+ const rest=near(allLinks,id).filter(l=>!visible.includes(other(l,id)));
+ const tabs=memberships(id);
+ const rect=cards[id].getBoundingClientRect();
+ panel.classList.toggle('left',rect.left+rect.width/2>vp.clientWidth/2);
+ panel.style.cssText=tint(n.kind);
+ const line=l=>{
+   const key=other(l,id),peer=nodes[key],sign=l.mode==='deny'?'×':l.b===id?'←':'→';
+   return '<button class="linked" data-color="'+(l.mode==='deny'?'deny':peer.kind)+'" data-peer="'+key+'">'+
+     '<span class="direction">'+sign+'</span>'+icon(peer.icon)+'<span><b>'+peer.title+'</b><small>'+l.text+'</small></span>'+icon('next')+'</button>';
+ };
+ panel.innerHTML='<div class="lead">'+glyph(n)+'<div><h2>'+n.title+'</h2><small>'+n.caption+'</small></div>'+
+  '<button class="close" id="pin" aria-pressed="'+!!pinned+'" title="Закрепить" aria-label="Закрепить">'+icon('pin')+'</button>'+
+  '<button id="close" title="Закрыть (Esc)" aria-label="Закрыть">'+icon('close')+'</button></div>'+
+  '<p>'+n.info+'</p><code>'+n.file+'</code>'+
+  '<div class="row"><button id="focus" class="active">'+icon('fork')+'Все связи · '+near(allLinks,id).length+'</button>'+
+   tabs.map(v=>'<button data-tab="'+v.key+'">'+(v.hw?'ДЗ '+v.hw+' · ':'')+v.label+'</button>').join('')+'</div>'+
+  '<h3>Связи на схеме · '+links.length+'</h3>'+links.map(line).join('')+
+  (rest.length?'<h3>На других слоях</h3>'+rest.map(line).join(''):'');
+ panel.hidden=false;panel.scrollTop=0;
+ $('close').onclick=closeInfo;
+ $('pin').onclick=()=>{if(pinned)closeInfo();else{pinned=id;inspect(id)}};
+ $('focus').onclick=()=>neighborhood(id);
+ panel.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>openLayer(el.dataset.tab,id));
+ panel.querySelectorAll('[data-peer]').forEach(el=>{
+  el.style.cssText=tint(el.dataset.color);el.onclick=()=>locate(el.dataset.peer);
+ });
+}
+function locate(id){
+ if(!graph.at[id])openLayer((memberships(id).find(v=>v.key!=='system')||memberships(id)[0]).key);
+ pinned=id;if(mode==='story')pauseStory();reveal(id);inspect(id);
+}
+function neighborhood(id){
+ leaveMode();mode='focus';$('scene').hidden=false;
+ $('sceneName').textContent='Все связи · '+nodes[id].title;
+ const links=near(allLinks,id);
+ const peers=[...new Set(links.map(l=>other(l,id)))];
+ const left=peers.filter(key=>links.some(l=>l.a===key));
+ const right=peers.filter(key=>!left.includes(key));
+ const height=Math.max(3,Math.min(6,Math.max(left.length,right.length)));
+ const mid=Math.ceil(left.length/height);
+ const at={[id]:[mid,Math.floor(height/2)]};
+ for(const [i,ids] of [left,right].entries()){
+   const cols=Math.ceil(ids.length/height)||1;
+   ids.forEach((key,j)=>at[key]=[mid+(i?1:-1)*(1+j%cols),Math.floor(j/cols)+Math.floor((height-Math.ceil(ids.length/cols))/2)]);
+ }
+ draw({at,links,zones:[]},id);highlight(id);
+}
+function leaveMode(){
+ clearTimeout(timer);playing=false;mode='map';$('route').hidden=$('scene').hidden=true;
+ hideMenus();
+}
+function openLayer(key,focus){
+ leaveMode();layer=key;
+ const v=views[key];
+ for(const el of $('tabs').children){
+  const active=Number(el.dataset.hw)===v.hw;
+  el.setAttribute('aria-pressed',active);
+  if(active)el.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
+ $('lesson').value=v.hw;
+ const family=allViews.filter(item=>item.hw===v.hw);
+ $('subtabs').innerHTML=family.length===1?'':family.map(item=>
+  '<button data-layer="'+item.key+'" aria-pressed="'+(item===v)+'">'+icon(item.icon)+item.label+'</button>').join('');
+ $('subtabs').hidden=family.length===1;
+ $('subtabs').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+ $('proof').title=v.hw?'Что показать по ДЗ '+v.hw:'Как пользоваться картой';
+ draw(v);
+ if(focus)locate(focus);
+}
+const mainKey=n=>Number(n)?'hw'+n:'system';
+$('tabs').innerHTML=lessons.map(([label],i)=>'<button data-hw="'+i+'" aria-label="'+
+ (i?'ДЗ '+i+' · ':'')+label+'">'+(i?'<b>'+String(i).padStart(2,'0')+'</b>':icon('layers'))+label+'</button>').join('');
+$('lesson').innerHTML=lessons.map(([label],i)=>'<option value="'+i+'">'+(i?'ДЗ '+i+' · ':'')+label+'</option>').join('');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)openLayer(mainKey(b.dataset.hw))};
+$('lesson').onchange=e=>openLayer(mainKey(e.target.value));
+$('subtabs').onclick=e=>{const b=e.target.closest('button');if(b)openLayer(b.dataset.layer)};
+$('home').onclick=()=>openLayer('system');
+$('back').onclick=$('end').onclick=()=>openLayer(layer);
+$('total').textContent=counts(Object.keys(nodes).length,allLinks.length);
+$('proof').onclick=()=>{
+ const n=mode==='story'?parseInt(storyData.title,10):views[layer].hw,[name,tip,commands]=lessons[n];
+ hideMenus();closeInfo();if(playing)pauseStory();
+ $('topic').textContent=n?'ДЗ '+n+' · '+name:'Карта Копилки';
+ $('goal').textContent=tip;
+ $('commands').textContent=commands;
+ $('warning').hidden=![3,4,5,7,8,10].includes(n);
+ $('manual').hidden=n!==0;
+ $('help').showModal();
+};
+$('help').onclick=e=>{if(e.target===$('help'))$('help').close()};
+function linkedLayer(){
+ const [key,id]=location.hash.slice(1).split('/');
+ const current=Object.hasOwn(views,key)?key:'system';
+ openLayer(current,Object.hasOwn(views[current].at,id)?id:null);
+}
+window.addEventListener('hashchange',linkedLayer);
+
+function animation(){
+ document.body.classList.toggle('still',still);
+ button('motion',still?'play':'pause',still?'Включить анимацию связей':'Остановить анимацию связей');
+ if(still)svg.pauseAnimations();else svg.unpauseAnimations();
+}
+$('motion').onclick=()=>{still=!still;animation()};
+function theme(light){
+ document.documentElement.classList.toggle('light',light);
+ button('theme',light?'moon':'sun',light?'Тёмная тема':'Светлая тема');
+}
+$('theme').onclick=()=>theme(!document.documentElement.classList.contains('light'));
+$('expand').hidden=!document.fullscreenEnabled;
+$('expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+
+function hideMenus(){
+ $('hits').hidden=$('chooser').hidden=true;$('routes').setAttribute('aria-expanded','false');
+}
+function showResults(){
+ hideMenus();closeInfo();
+ const q=$('search').value.toLowerCase().trim();
+ const lesson=/^дз\s*(\d+)$/.exec(q);
+ const score=n=>n.title.toLowerCase().startsWith(q)?0:n.title.toLowerCase().includes(q)?1:2;
+ const results=Object.values(nodes).filter(n=>lesson?memberships(n.key).some(v=>v.hw===Number(lesson[1])):[n.title,n.caption,n.info,n.key,n.file].join(' ').toLowerCase().includes(q)).sort((a,b)=>score(a)-score(b));
+ $('hits').style.left=px(Math.min(window.innerWidth-345,$('search').parentElement.getBoundingClientRect().left));
+ $('hits').innerHTML='<h3>Найдено '+results.length+' из '+Object.keys(nodes).length+'</h3>'+results.map(n=>
+  '<button data-id="'+n.key+'">'+icon(n.icon)+'<span>'+n.title+'<small>'+n.caption+' · '+groups[n.kind]+'</small></span></button>').join('')+
+  (results.length?'':'<p>Попробуйте порт, имя сервиса или файла.</p>');
+ $('hits').querySelectorAll('[data-id]').forEach(el=>el.style.cssText=tint(nodes[el.dataset.id].kind));
+ $('hits').hidden=false;$('hits').scrollTop=0;
+}
+$('search').onfocus=$('search').oninput=$('search').onclick=showResults;
+$('hits').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ hideMenus();$('search').value='';$('search').blur();locate(b.dataset.id);
+};
+$('routes').onclick=()=>{
+ const wasHidden=$('chooser').hidden;hideMenus();closeInfo();
+ if(wasHidden){$('chooser').hidden=false;$('routes').setAttribute('aria-expanded','true')}
+};
+$('chooser').innerHTML='<h3>Путь по системе</h3>'+Object.values(stories).map(s=>
+ '<button data-story="'+s.key+'">'+icon(s.icon)+s.title+'<span class="index">'+s.steps.length+' '+word(s.steps.length,['шаг','шага','шагов'])+'</span></button>').join('');
+$('chooser').onclick=e=>{const b=e.target.closest('button');if(b)startStory(b.dataset.story)};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.menu,.searchbox,#routes'))hideMenus()});
+function startStory(key){
+ leaveMode();mode='story';storyData=stories[key];step=0;playing=!still;
+ $('route').hidden=false;
+ const at={},links=[],len=storyData.steps.length;
+ const cols=window.innerWidth<650?2:Math.min(5,Math.ceil(len/(len>10?3:2)));
+ storyData.steps.forEach(({id},i)=>{
+  const row=Math.floor(i/cols);at[id]=[row%2?cols-1-i%cols:i%cols,row];
+  if(i)links.push({a:storyData.steps[i-1].id,b:id,mode:nodes[id].kind==='deny'?'deny':'flow',text:'Шаг '+(i+1)});
+ });
+ draw({at,links,zones:[]});renderStep();
+}
+function renderStep(){
+ clearTimeout(timer);
+ const s=storyData.steps[step],last=step===storyData.steps.length-1;
+ if(last)playing=false;
+ $('story').textContent=storyData.title+' · '+nodes[s.id].title;
+ $('stepText').textContent=s.text;
+ $('stepCount').textContent=(step+1)+' / '+storyData.steps.length;
+ $('progress').style.width=((step+1)/storyData.steps.length)*100+'%';
+ $('prev').disabled=!step;$('next').disabled=last;
+ button('play',playing?'pause':last?'refresh':'play',playing?'Пауза':last?'Повторить':'Продолжить');
+ if(!hot)highlight(null);
+ reveal(s.id);
+ if(playing)timer=setTimeout(()=>{step++;renderStep()},Number($('speed').value));
+}
+function pauseStory(){playing=false;renderStep()}
+$('play').onclick=()=>{
+ if(step===storyData.steps.length-1)step=0;
+ closeInfo();playing=!playing;renderStep();
+};
+$('speed').onchange=renderStep;
+$('prev').onclick=()=>{closeInfo();step--;pauseStory()};
+$('next').onclick=()=>{closeInfo();step++;pauseStory()};
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||$('help').open||pointers.size)return;
+ const activeMenu=!$('hits').hidden?$('hits'):!$('chooser').hidden?$('chooser'):null;
+ if(e.key==='Escape'){
+  if(activeMenu){hideMenus();$('search').blur()}
+  else if(hot)closeInfo();else if(mode!=='map')openLayer(layer);
+  return;
+ }
+ if(activeMenu&&['ArrowDown','ArrowUp','Enter'].includes(e.key)){
+  const choices=[...activeMenu.querySelectorAll('button')],i=choices.indexOf(document.activeElement);
+  e.preventDefault();
+  if(e.key==='Enter')choices[Math.max(0,i)]?.click();
+  else choices[(i+(e.key==='ArrowDown'?1:-1)+choices.length)%choices.length]?.focus();
+  return;
+ }
+ if(e.target.matches('input,select'))return;
+ if(e.key==='/'){e.preventDefault();$('search').focus();$('search').select()}
+ if(e.key==='+'||e.key==='=')$('more').click();
+ if(e.key==='-')$('less').click();
+ if(e.key==='0')$('fit').click();
+ if(mode==='story'){
+  if(e.key==='ArrowLeft')$('prev').click();
+  if(e.key==='ArrowRight')$('next').click();
+  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('play').click()}
+ }
+});
+window.addEventListener('resize',()=>{if(document.activeElement!==$('search')){fit(false);if(hot){reveal(hot);inspect(hot)}}});
+theme(false);linkedLayer();
+</script>
+</body>
 </html>

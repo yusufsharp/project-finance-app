@@ -8,6 +8,10 @@ done
 ./p exec api21 nc -z -w2 10.72.2.10 5432
 if ./p exec worker nc -z -w2 10.72.2.10 5432; then exit 1; fi
 echo 'API → PostgreSQL разрешено, worker → PostgreSQL запрещено'
+# В одной сети mq доступны сообщения, но не метрики брокера.
+./p exec worker nc -z -w2 10.72.3.10 5672
+if ./p exec worker nc -z -w2 10.72.3.10 15692; then exit 1; fi
+echo 'worker → rabbit1:5672 разрешено, порт 15692 запрещён'
 code=$(./p run --rm --network web --entrypoint python localhost/kapp -c '
 import http.client, ssl
 c = http.client.HTTPSConnection("10.72.1.11",context=ssl._create_unverified_context())

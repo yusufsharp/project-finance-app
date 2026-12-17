@@ -1,0 +1,1316 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Безопасность высоконагруженных систем · 60 билетов</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132f2c;--muted:#516862;--line:#d8e2de;--accent:#176953;--dark:#102f2c;--lime:#d5f693;--paper:#fcfdf9;--side:336px;font:16px/1.6 "Liberation Sans",Arial,sans-serif;color:var(--ink);background:var(--paper)}
+body,h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+a{color:var(--accent);text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,select{cursor:pointer}
+button{border-radius:8px;padding:8px 13px;border:1px solid var(--line);font-size:14px;font-weight:600;line-height:1.35;background:white;transition:background .15s}
+button:hover{background:#e5f2e7}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #94bf46;outline-offset:3px}
+aside{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--dark);padding:24px 16px 12px;color:#f4fff8;display:flex;flex-direction:column;z-index:5}
+aside h1{font-size:23px;line-height:1.17;letter-spacing:-.7px;margin:9px 5px 16px}
+aside small,.label{font-weight:bold;font-size:12px;line-height:1.4;letter-spacing:1px;text-transform:uppercase}
+aside small{color:var(--lime);padding:0 6px}
+aside input,aside select{background:#20403c;border:1px solid #405b55;border-radius:8px;margin-bottom:9px;padding:9px 12px;width:100%;font-size:15px;line-height:1.4}
+aside input::placeholder{color:#bccfca}
+#score{font-size:13px;font-variant-numeric:tabular-nums;margin:4px 4px 7px;color:#cef0de}
+progress{width:100%;height:4px;accent-color:var(--lime);margin:0 0 12px;border:0}
+progress::-webkit-progress-bar{background:#34514d}progress::-webkit-progress-value{background:var(--lime)}
+nav{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#476359 transparent}
+nav h2{color:#98bfb1;font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;line-height:1.3;margin:20px 8px 7px}
+nav a{display:flex;gap:12px;color:#e3efea;text-decoration:none;padding:9px;border-radius:7px;line-height:1.35;font-size:14px;align-items:baseline}
+nav a b{font:13px/1.4 monospace;color:#9ebfb3}
+nav a:hover{background:#224a43}
+nav a[aria-current]{background:var(--lime);color:var(--ink);font-weight:bold}
+nav a[aria-current] b{color:#27503b}
+nav a.done:after{content:"✓";margin-left:auto;color:inherit;font-weight:bold}
+#empty{padding:10px;font-size:14px}
+main{margin-left:var(--side)}
+header{height:66px;display:flex;align-items:center;gap:8px;padding:0 4vw;background:#fcfdf9f7;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+header a{margin-right:auto;white-space:nowrap;font-size:14px;text-decoration:none;font-weight:bold}
+#menu,#close,#shade{display:none}
+#number{font:14px/1 monospace;padding:0 5px;flex-shrink:0}
+#shuffle{background:var(--dark);border-color:var(--dark);color:white}
+#shuffle:hover{background:#23534b}
+button[aria-pressed=true]{background:var(--lime);border-color:#b8d388}
+#sheet{padding:36px 5vw 90px;max-width:1000px;margin:auto}
+article{font-size:18px;line-height:1.55;overflow-wrap:anywhere}
+article h2{font-size:clamp(28px,3vw,42px);line-height:1.12;letter-spacing:-1.1px;margin:12px 0 24px;text-wrap:balance}
+article h3{font-size:21px;line-height:1.28;margin:26px 0 12px;letter-spacing:-.4px}
+article p+p{margin-top:13px}
+.label{color:var(--accent)}
+.short,.project{padding:20px 24px;border-radius:14px}
+.short{background:#e3f3e8;border-left:4px solid #318567}
+.short strong,.project strong{display:block;color:#1b614f;font-size:14px;margin-bottom:7px}
+.example{border-left:3px solid #dda749;padding-left:18px;margin:23px 0}
+.example strong{color:#835304;font-size:16px}
+.project{background:#eff1f9;margin:24px 0}
+.project strong{color:#374679}
+.project a{display:inline-block;margin-top:12px;color:#324884;font-weight:bold;font-size:15px}
+details{border-block:1px solid var(--line);margin:22px 0;padding:16px 0}
+summary{font-size:17px;font-weight:bold;cursor:pointer}
+details p{margin:12px 0 0}
+.sources{display:flex;flex-direction:column;font-size:14px;color:var(--muted);gap:4px}
+.sources a{width:fit-content}
+#flip{display:block;margin:20px 0;padding:11px 15px;background:var(--lime);border-color:#b3ca8b}
+#prompt{color:var(--muted);line-height:1.6;max-width:600px}
+#bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:25px;border-top:1px solid var(--line);padding-top:20px}
+#bottom button{font-size:16px;padding:11px 15px}
+#bottom a{font-size:14px}
+@media(max-width:1110px){:root{--side:285px}header{padding-inline:20px}#sheet{padding-inline:4vw}header a{display:none}#shuffle{margin-left:auto}}
+@media(max-width:900px){
+ :root{--side:0px}#menu,#close{display:block}#close{position:absolute;top:10px;right:13px;color:white;background:none;border:0;font-size:20px}
+ aside{width:min(360px,92vw);display:none}body.open aside{display:flex}body.open #shade{display:block;position:fixed;inset:0;background:#11222077;z-index:4;border:none;border-radius:0}
+ body.open{overflow:hidden}#sheet{padding:24px 22px 60px}header{padding:10px 16px;height:auto}article{font-size:17px}aside input{font-size:16px}
+}
+@media(max-width:590px){
+ header{padding:9px 10px;gap:5px}header button{padding:9px;font-size:13px}#number{font-size:12px;padding:0}header span.extra{display:none}
+ #sheet{padding:24px 16px 50px}.short,.project{padding:15px 16px}article h2{font-size:29px}article h3{font-size:20px}#bottom a{display:none}
+}
+@media(max-width:375px){header button{padding:8px 6px;font-size:12px}#number{font-size:11px}article h2{font-size:26px}}
+@media print{
+ :root{--side:0}aside,header,#bottom,#prompt,#flip,.project a{display:none!important}
+ #sheet{padding:0}article,article[hidden],.answer[hidden],details p{display:block!important}
+ article{font:11pt/1.3 "Liberation Sans",Arial,sans-serif;break-before:page}
+ article:first-child{break-before:auto}article h2{font-size:20pt;margin:6pt 0 10pt}article h3{font-size:14pt;margin:11pt 0 5pt}
+ .example,.project,details{margin:10pt 0}.project,.short{padding:9pt}summary{font-size:11pt}.sources{font-size:9pt}
+}
+@media(max-width:345px){#number{display:none}header{justify-content:space-between}#bottom button{padding:10px;font-size:14px}}
+</style>
+</head>
+<body>
+<button type="button" id="shade" aria-label="Закрыть список"></button>
+<aside aria-label="Список билетов">
+ <small>Экзамен · осень 2026</small><button id="close" aria-label="Закрыть меню">×</button>
+ <h1>Безопасность высоконагруженных систем</h1>
+ <input id="query" type="search" placeholder="Номер, тема или слово" aria-label="Искать билет" autocomplete="off">
+ <select id="filter" aria-label="Отбор билетов">
+  <option value="all">Все билеты</option><option value="todo">Ещё повторить</option><option value="done">Уже знаю</option>
+  <option value="есть">Реализовано в Копилке</option><option value="частично">Реализовано частично</option><option value="теория">Только теория</option>
+ </select>
+ <div id="score" aria-live="polite"></div><progress id="progress" max="60" value="0"></progress>
+ <nav id="list" aria-label="Билеты по темам"><div><h2>Архитектура и данные</h2>
+<a href="#q1"><b>01</b><span>Брокеры сообщений и их применение</span></a>
+<a href="#q2"><b>02</b><span>SQL-базы данных сообщений и их применение</span></a>
+<a href="#q3"><b>03</b><span>Устройство монолитного ПО</span></a>
+<a href="#q4"><b>04</b><span>Устройство микросервисного ПО</span></a>
+<a href="#q5"><b>05</b><span>Сравнение монолитной и микросервисной архитектур</span></a>
+<a href="#q6"><b>06</b><span>Единая точка отказа (Single Point of Failure)</span></a>
+<a href="#q7"><b>07</b><span>Высокая доступность (High Availability)</span></a>
+<a href="#q8"><b>08</b><span>Многоуровневая архитектура (N-tier), объекты и связи</span></a>
+<a href="#q9"><b>09</b><span>Отказоустойчивость в реляционных СУБД</span></a>
+<a href="#q10"><b>10</b><span>Высокая доступность в реляционных СУБД</span></a>
+</div>
+<div><h2>Защита сети и сервисов</h2>
+<a href="#q11"><b>11</b><span>Базовые принципы безопасности микросервисов</span></a>
+<a href="#q12"><b>12</b><span>Сетевая защита шлюза API</span></a>
+<a href="#q13"><b>13</b><span>Как обеспечить высокую доступность шлюза API</span></a>
+<a href="#q14"><b>14</b><span>Принцип работы во вредоносном окружении</span></a>
+<a href="#q15"><b>15</b><span>Безопасность через сокрытие (Security through obscurity)</span></a>
+<a href="#q16"><b>16</b><span>Трансляция сетевых адресов (NAT)</span></a>
+<a href="#q17"><b>17</b><span>Прокси-сервер (Proxy)</span></a>
+<a href="#q18"><b>18</b><span>Сетевые зоны в облачной архитектуре</span></a>
+</div>
+<div><h2>Качество и надёжность</h2>
+<a href="#q19"><b>19</b><span>Стандартизация оценки сервисов</span></a>
+<a href="#q20"><b>20</b><span>ITIL, показатели SLI и цели SLO</span></a>
+<a href="#q21"><b>21</b><span>MTTR, MTTF и MTBF</span></a>
+<a href="#q22"><b>22</b><span>Цели восстановления RTO и RPO</span></a>
+<a href="#q23"><b>23</b><span>Расщепление кластера (Split-brain)</span></a>
+<a href="#q24"><b>24</b><span>SRE и DevOps</span></a>
+</div>
+<div><h2>Данные и восстановление</h2>
+<a href="#q25"><b>25</b><span>Шардирование в реляционных СУБД</span></a>
+<a href="#q26"><b>26</b><span>Резервное копирование в реляционных СУБД</span></a>
+<a href="#q27"><b>27</b><span>Распределение нагрузки и его применение</span></a>
+<a href="#q28"><b>28</b><span>Плюсы и минусы онлайн-синхронизации как способа резервирования</span></a>
+<a href="#q29"><b>29</b><span>Способы распределения нагрузки на базу данных</span></a>
+<a href="#q30"><b>30</b><span>Высокая доступность и аварийное восстановление (DR)</span></a>
+<a href="#q31"><b>31</b><span>Требования к аварийному восстановлению</span></a>
+</div>
+<div><h2>Нагрузка и доступность</h2>
+<a href="#q32"><b>32</b><span>Схемы active/passive и active/active</span></a>
+<a href="#q33"><b>33</b><span>Балансировка на прикладном уровне L7</span></a>
+<a href="#q34"><b>34</b><span>Как работают проверки здоровья (health checks)</span></a>
+<a href="#q35"><b>35</b><span>Как вывести неисправный узел из ротации и сохранить запросы пользователей</span></a>
+<a href="#q36"><b>36</b><span>Балансировка в Kubernetes</span></a>
+<a href="#q37"><b>37</b><span>Распределение ресурсов, автомасштабирование и шардирование</span></a>
+</div>
+<div><h2>Управление доступом и WAF</h2>
+<a href="#q38"><b>38</b><span>Модели доступа ACL и RBAC</span></a>
+<a href="#q39"><b>39</b><span>TLS и взаимная аутентификация mTLS</span></a>
+<a href="#q40"><b>40</b><span>Защита с помощью Istio, Linkerd и Consul Connect</span></a>
+<a href="#q41"><b>41</b><span>Отказ в обслуживании, DoS-атака и DDoS-атака</span></a>
+<a href="#q42"><b>42</b><span>Методы защиты от DDoS-атак</span></a>
+<a href="#q43"><b>43</b><span>Межсетевой экран веб-приложений (WAF)</span></a>
+</div>
+<div><h2>Технический мониторинг</h2>
+<a href="#q44"><b>44</b><span>Цели мониторинга систем</span></a>
+<a href="#q45"><b>45</b><span>Подсистемы мониторинга</span></a>
+<a href="#q46"><b>46</b><span>Хранение данных мониторинга</span></a>
+<a href="#q47"><b>47</b><span>Агрегация данных мониторинга</span></a>
+<a href="#q48"><b>48</b><span>Метрики технического мониторинга</span></a>
+<a href="#q49"><b>49</b><span>Инструменты мониторинга</span></a>
+<a href="#q50"><b>50</b><span>Метрики приложений</span></a>
+<a href="#q51"><b>51</b><span>Системные метрики</span></a>
+</div>
+<div><h2>Мониторинг безопасности</h2>
+<a href="#q52"><b>52</b><span>Источники данных для мониторинга безопасности</span></a>
+<a href="#q53"><b>53</b><span>Инструменты мониторинга безопасности</span></a>
+<a href="#q54"><b>54</b><span>Центр мониторинга и реагирования на инциденты (SOC)</span></a>
+<a href="#q55"><b>55</b><span>Паттерны обнаружения угроз</span></a>
+<a href="#q56"><b>56</b><span>Процесс реагирования на инциденты</span></a>
+<a href="#q57"><b>57</b><span>Подсистемы мониторинга безопасности</span></a>
+<a href="#q58"><b>58</b><span>Хранение данных мониторинга безопасности</span></a>
+<a href="#q59"><b>59</b><span>Нормализация данных безопасности</span></a>
+<a href="#q60"><b>60</b><span>Корреляция данных безопасности</span></a>
+</div></nav>
+ <p hidden id="empty">Ничего не найдено. Измените запрос или выберите «Все билеты».</p>
+</aside>
+<main>
+ <header>
+  <button id="menu" aria-label="Список билетов">☰ <span class="extra">Билеты</span></button>
+  <a href="GUIDE.html">Гайд по Копилке ↗</a>
+  <button id="practice" aria-pressed="false" title="Сначала показать только вопрос">Самопроверка</button>
+  <button id="shuffle" title="Случайный билет из текущего списка">Случайный<span class="extra"> билет</span></button>
+  <button id="prev" aria-label="Предыдущий билет">←</button>
+  <span id="number"></span>
+  <button id="next" aria-label="Следующий билет">→</button>
+ </header>
+ <div id="sheet">
+<article data-status="есть" data-number="1">
+ <div class="label">Билет 01 · Архитектура и данные</div>
+ <h2>Брокеры сообщений и их применение</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Брокер сообщений — посредник между программами. Одна программа передаёт ему задание или сообщает о событии, другая получает сообщение и выполняет работу. Благодаря этому отправителю не приходится ждать завершения фоновой задачи.</div>
+  <h3>Как это работает</h3>
+  <p>Отправитель, его ещё называют производителем, оформляет сообщение по согласованным правилам. «Распечатай чек № 42» — команда. «Заказ № 42 оплачен» — событие, то есть сообщение о свершившемся факте. Брокер по своим правилам направляет сообщение в нужную очередь.</p>
+<p>Если несколько обработчиков читают одну рабочую очередь, они делят задания между собой. Если новость нужна сразу складу и бухгалтерии, можно завести две очереди и доставлять копию события в каждую. Это модель «публикация и подписка».</p>
+<p>В RabbitMQ есть два разных подтверждения. Первое брокер даёт отправителю после приёма сообщения. Это publisher confirm. Второе, consumer acknowledgement, отправляет потребитель брокеру, когда закончил работу. Если второе потерялось, возможна повторная доставка. Поэтому полезно запоминать номера уже выполненных заданий.</p>
+  <div class="example"><strong>Пример</strong><p>За минуту пришло 100 заказов, а принтер печатает 25 чеков в минуту. За первую минуту останется 75 заданий. Без новых заказов очередь опустеет ещё через три минуты. Когда приток постоянно выше скорости печати, очередь будет расти.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В app/api.py отправитель берёт номер созданной операции из outbox. RabbitMQ хранит его в очереди operation.created. В app/events.py процесс worker пишет номер в журнал и вызывает basic_ack. Строку с тем же номером можно увидеть в выводе ./p logs --tail 5 worker.</p>
+   <a href="frontend/architecture.html#hw3-events/broker" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Можно ли по подтверждению брокера сказать, что worker уже напечатал номер?</summary><p>Нет. Пока worker выключен, брокер может успешно принять и хранить сообщение. О выполнении судят по результату работы и подтверждению потребителя.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.rabbitmq.com/docs/confirms" target="_blank" rel="noopener noreferrer">RabbitMQ · два вида подтверждений ↗</a><a href="https://www.rabbitmq.com/tutorials/tutorial-three-python" target="_blank" rel="noopener noreferrer">RabbitMQ · очередь работ и подписка на события ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="2">
+ <div class="label">Билет 02 · Архитектура и данные</div>
+ <h2>SQL-базы данных сообщений и их применение</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>SQL — язык структурированных запросов к данным. В реляционной базе записи лежат в таблицах, их можно находить, сопоставлять и менять по правилам. Если речь именно о сообщениях, в таблице можно хранить переписку или список событий, которые ещё предстоит отправить.</div>
+  <h3>Как это работает</h3>
+  <p>У вопроса два смысла. Сначала объясните устройство SQL-базы, затем уточните, какие сообщения она хранит. Для чата это переписка, а для Копилки — номера событий, ожидающих отправки брокеру.</p>
+<p>Одна строка соответствует одному объекту, столбцы описывают его свойства. Первичный ключ однозначно отличает строку от остальных. Внешний ключ позволяет проверить, что связанная запись существует. Например, у сообщения может быть ссылка на существующий чат.</p>
+<p>INSERT добавляет строку, SELECT читает, UPDATE меняет, DELETE удаляет. Например, SELECT amount FROM operations WHERE id = 42 означает «покажи сумму операции № 42». Индекс похож на предметный указатель книги. Он ускоряет подходящие запросы, но занимает место, и его тоже нужно обновлять.</p>
+<p>Транзакция объединяет несколько действий. При успехе COMMIT фиксирует их вместе. Если одно действие сорвалось, ROLLBACK отменяет изменения этой транзакции. На этом основан приём Outbox, когда вместе с основной записью сохраняют задание на отправку события.</p>
+  <div class="example"><strong>Пример</strong><p>В чате можно хранить номер сообщения, номер разговора, автора, текст и время. При открытии разговора человек запрашивает последние 20 строк, даже если уведомления давно доставлены. У истории переписки и очереди уведомлений разные сроки жизни.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В app/schema.sql три таблицы. В users хранятся пользователи, в operations — покупки и доходы, в outbox — только номера новых операций. В app/api.py две вставки идут в одной транзакции. После подтверждения RabbitMQ отправитель удаляет номер из outbox. Внешнего ключа у outbox нет.</p>
+   <a href="frontend/architecture.html#hw3-sql/outbox" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Что будет, если RabbitMQ недоступен в момент записи покупки?</summary><p>При успешной транзакции PostgreSQL сохранит и покупку, и задание. Отправитель повторит попытку позже. База отвечает за сохранность задания, брокер организует его доставку.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.postgresql.org/docs/16/tutorial-transactions.html" target="_blank" rel="noopener noreferrer">PostgreSQL 16 · транзакции ↗</a><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html" target="_blank" rel="noopener noreferrer">AWS · транзакционный Outbox ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="3">
+ <div class="label">Билет 03 · Архитектура и данные</div>
+ <h2>Устройство монолитного ПО</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Монолит — приложение, основные функции которого собирают и развёртывают как одно целое. В типичном случае эти функции работают в одном процессе и вызывают друг друга напрямую. Внутри монолита может быть много хорошо отделённых модулей.</div>
+  <h3>Как это работает</h3>
+  <p>Веб-приложение получает запрос. Один модуль разбирает его, второй проверяет правила предметной области, третий сохраняет результат. Между ними обычно достаточно вызова функции. Внешняя база данных, кэш или прокси вполне совместимы с такой архитектурой.</p>
+<p>В модульном монолите у каждой части есть своё назначение и понятные способы обращения к ней. Например, расчёт скидки не должен зависеть от того, какого цвета кнопка заказа. Общие правила можно тестировать без запуска сети.</p>
+<p>При небольшом проекте удобно ставить одну версию, искать ошибку в одном процессе и объединять операции одной транзакцией. С ростом системы изменение одного модуля затрагивает общий выпуск. Падение процесса останавливает все размещённые в нём функции.</p>
+  <div class="example"><strong>Пример</strong><p>У библиотеки одна программа для читателей, книг и выдачи. Чтобы изменить расчёт штрафа, разработчик правит один модуль, проверяет работу остальных и выпускает новую версию всей программы. При росте нагрузки можно запустить её вторую копию.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>Внутри app/api.py вместе работают вход, управление пользователями и журнал операций. Можно показать функции login(), users() и change(). Они обновляются как часть одного API. У Копилки в целом есть ещё отдельный фронтенд и потребитель событий, поэтому весь стенд сложнее классического монолита.</p>
+   <a href="frontend/architecture.html#hw2/kapp" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Если поставить две копии монолита за балансировщиком, получится два микросервиса?</summary><p>Нет. Это два экземпляра одной программы. Они одинаково обслуживают запросы и содержат тот же набор функций. Границы ответственности остались прежними.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures" target="_blank" rel="noopener noreferrer">Microsoft · устройство монолита и слои приложения ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="4">
+ <div class="label">Билет 04 · Архитектура и данные</div>
+ <h2>Устройство микросервисного ПО</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>В микросервисной архитектуре приложение делят на самостоятельные сервисы по задачам бизнеса. У каждого есть понятная зона ответственности и договорённость с соседями о формате запросов или событий. Важный признак — возможность обновлять сервис независимо от остальных.</div>
+  <h3>Как это работает</h3>
+  <p>Границу проводят там, где есть отдельное правило работы. Например, служба доставки рассчитывает маршрут и срок. Служба заказов знает, как запросить этот срок, но ей не нужно знать алгоритм построения маршрута.</p>
+<p>Сервис сам распоряжается своими данными. Соседи получают их через программный интерфейс, или API, либо из событий. Иногда достаточно раздельных схем на одном сервере базы данных, если чужие таблицы нельзя произвольно менять.</p>
+<p>Для немедленного ответа подходит запрос по сети. Для работы, которую можно сделать позже, подходит очередь. В обоих случаях возможны задержки и сбои. Поэтому договариваются о сроке ожидания, обработке повторов и способах найти один и тот же запрос в журналах разных процессов.</p>
+  <div class="example"><strong>Пример</strong><p>Магазин быстро принимает заказ. Служба чеков получает событие и формирует документ. В период распродажи можно добавить обработчики чеков, оставив число экземпляров каталога прежним. Это возможно, пока остальные зависимости справляются с потоком.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>Скрипт lab запускает front, два одинаковых экземпляра API и отдельный worker. API в app/api.py владеет журналом, worker в app/events.py получает номер операции через RabbitMQ. Прямого подключения worker к БД нет. Оба процесса используют общий образ, а ./lab deploy обновляет их вместе.</p>
+   <a href="frontend/architecture.html#hw2/app" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Нужно ли превращать каждую функцию в отдельный сервис?</summary><p>Нет. Если две функции постоянно меняются вместе и для любого действия должны многократно обращаться друг к другу, их разделение добавит задержки и работу по согласованию версий.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices" target="_blank" rel="noopener noreferrer">Microsoft · архитектура микросервисов ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="5">
+ <div class="label">Билет 05 · Архитектура и данные</div>
+ <h2>Сравнение монолитной и микросервисной архитектур</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>У монолита общая единица выпуска, у микросервисов таких единиц несколько. Сравнивать их стоит по тому, как часто меняются отдельные функции, где возникает нагрузка и кто будет обслуживать систему. Обе архитектуры можно масштабировать и резервировать.</div>
+  <h3>Как это работает</h3>
+  <p>Разработка и выпуск. Для небольшой команды проще собрать один пакет, запустить его локально и пройти весь сценарий в отладчике. Независимые сервисы удобны, когда команды выпускают изменения в разное время. Тогда интерфейсы должны оставаться совместимыми с соседними версиями.</p>
+<p>Нагрузка и отказы. У монолита обычно копируют весь процесс. У микросервисов можно отдельно увеличить число исполнителей медленной задачи. Но если главный запрос требует синхронного ответа каждого из них, отказ одного всё равно испортит результат.</p>
+<p>Данные и сопровождение. В рамках одной БД проще выполнить общую транзакцию. Между самостоятельными хранилищами приходится учитывать временные расхождения и продумывать, как отменять уже выполненные шаги. Для диагностики нужны согласованные журналы и метрики.</p>
+  <div class="example"><strong>Пример</strong><p>Два разработчика делают школьный дневник. Оценки и расписание меняются вместе, их удобно оставить в одном приложении. Если в конце четверти дорогая генерация отчётов задерживает просмотр оценок, можно вынести только её и добавить очередь.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В Копилке вход и операции собраны в app/api.py. Печать события вынесена в worker из app/events.py. Временная остановка потребителя не мешает API сохранить новую операцию при исправных хранилищах. Разделение потребовало очереди, работы с повторами и наблюдения за дополнительным процессом.</p>
+   <a href="frontend/architecture.html#hw2/worker" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Какая архитектура быстрее?</summary><p>Это зависит от сценария. Вызов функции внутри процесса обычно дешевле сетевого запроса. Под высокой нагрузкой раздельное масштабирование может уменьшить ожидание. Выбор проверяют одинаковой нагрузкой на одной и той же пользовательской операции.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures" target="_blank" rel="noopener noreferrer">Microsoft · устройство монолита и слои приложения ↗</a><a href="https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices" target="_blank" rel="noopener noreferrer">Microsoft · архитектура микросервисов ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="6">
+ <div class="label">Билет 06 · Архитектура и данные</div>
+ <h2>Единая точка отказа (Single Point of Failure)</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Single point of failure, или SPOF, — единая точка отказа. Это компонент или общая зависимость, чей отказ сам по себе останавливает выбранную функцию системы. Термин нужен при анализе архитектуры, чтобы найти такие места и решить, каким из них нужен резерв.</div>
+  <h3>Как это работает</h3>
+  <p>Сначала определяем, что обещано человеку. Увидеть главную страницу, войти и сохранить расход — три разных результата. Для каждого рисуем маршрут от клиента до места, где результат становится окончательным.</p>
+<p>Затем по очереди мысленно убираем каждое звено. Проверяем, есть ли второй путь, как клиент попадёт на него и хватит ли оставшихся ресурсов. Стоит заглянуть и под схему приложений. Две программы могут зависеть от одного диска, канала связи, источника питания или владельца ключей.</p>
+<p>Для критичных функций ставят независимый резерв и проверяют переключение. Некритичные действия иногда можно отложить. Если сервис печати занят, заказ допустимо принять и сохранить задание до его возвращения.</p>
+  <div class="example"><strong>Пример</strong><p>В зале стоят две кассы с разными кассирами. Обе работают через один маршрутизатор. Запасная касса спасёт при поломке первой, но при отключении маршрутизатора обе одновременно потеряют связь с банком.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В lab видно два пода API, но один front с NGINX и один ha с HAProxy. Без ha страница из NGINX ещё может открыться, а путь к операциям уже прерван. Единственный Redis нужен для сеансов. Все компоненты делят один ноутбук.</p>
+   <a href="frontend/architecture.html#hw5/limits" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Является ли единственный worker точкой отказа при сохранении покупки?</summary><p>Для сохранения покупки в PostgreSQL он не требуется. Для немедленной записи сообщения в журнал он единственный исполнитель. Поэтому ответ зависит от того, какую функцию проверяем.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html" target="_blank" rel="noopener noreferrer">AWS · доступность и зависимости ↗</a><a href="https://learn.microsoft.com/en-us/azure/well-architected/reliability/redundancy" target="_blank" rel="noopener noreferrer">Microsoft · как резервировать компоненты ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="7">
+ <div class="label">Билет 07 · Архитектура и данные</div>
+ <h2>Высокая доступность (High Availability)</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>High availability, или HA, означает высокую доступность. Систему проектируют так, чтобы услуга работала требуемую долю времени или успешно обрабатывала нужную долю запросов. При отказе части системы допустим короткий перерыв в пределах согласованной цели.</div>
+  <h3>Как это работает</h3>
+  <p>Сначала определяют полезный результат и период измерения. При подсчёте по времени доступность равна времени работоспособности, делённому на весь наблюдаемый период. При подсчёте по запросам сравнивают число успешных обращений с числом учитываемых попыток.</p>
+<p>Затем создают резерв. В схеме active/active оба экземпляра обслуживают клиентов, и после отказа нагрузка переходит оставшимся. В схеме active/passive основной выполняет работу, а запасной готов принять его роль. Для данных заранее организуют копирование изменений.</p>
+<p>Нужны проверки исправности и способ направить запросы к работающему экземпляру. Ещё нужно убедиться, что он справится с возросшей нагрузкой. После возвращения остановленного узла проверяют, что резерв снова готов.</p>
+  <div class="example"><strong>Пример</strong><p>За 30 суток проходит 43 200 минут. Для временной цели 99,9 % на простой остаётся 0,1 %, то есть 43,2 минуты. Два перерыва по 25 минут уже превышают этот предел, даже если в остальные дни всё работало идеально.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В ha/http.cfg два экземпляра API работают одновременно. У PostgreSQL только один ведущий принимает запись. В RabbitMQ очередь operation.created сохраняет работоспособность при наличии большинства из трёх участников. Одиночные входные компоненты и общий ноутбук ограничивают доступность всей Копилки.</p>
+   <a href="frontend/architecture.html#hw5/slo" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Доказывает ли один успешный опыт переключения доступность 99,9 % за месяц?</summary><p>Нет. Опыт показывает поведение при конкретном отказе. Для месячной оценки нужны измерения за весь месяц, включая остальные причины простоя, по заранее определённым правилам.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html" target="_blank" rel="noopener noreferrer">AWS · доступность и зависимости ↗</a><a href="https://www.rabbitmq.com/docs/quorum-queues" target="_blank" rel="noopener noreferrer">RabbitMQ · кворумные очереди ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="8">
+ <div class="label">Билет 08 · Архитектура и данные</div>
+ <h2>Многоуровневая архитектура (N-tier), объекты и связи</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>N-tier — архитектура из нескольких уровней развёртывания. Буква N обозначает их количество. Распространённый вариант состоит из уровня представления, уровня прикладной логики и уровня данных. Каждый отвечает за свою часть работы и обращается к соседям через понятный интерфейс.</div>
+  <h3>Как это работает</h3>
+  <p>Представление принимает ввод и показывает ответ. Прикладная часть проверяет пользователя, права и правила задачи. Хранилище записывает изменения, следит за ограничениями и возвращает данные по запросу. Пользователю не приходится выдавать пароль от базы.</p>
+<p>Важно различать layer и tier. Layer — логический слой кода с одной ответственностью. Tier — отдельно размещённая часть системы со своей границей исполнения. Три модуля в одном процессе дают три логических слоя, но сами по себе не создают три физических уровня.</p>
+<p>Уровни можно отдельно масштабировать и ограждать сетевыми правилами. Цена разделения — передача данных между процессами, задержки и возможность потерять связь. Два одинаковых сервера на одном уровне увеличивают его мощность, число уровней при этом сохраняется.</p>
+  <div class="example"><strong>Пример</strong><p>На сайте кинотеатра вы нажимаете на место в зале. Сервер проверяет, доступно ли оно. База фиксирует бронь с ограничением на повторную продажу. Экран получает результат от сервера и меняет цвет кресла.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В Копилке frontend/index.html и frontend/app.js задают интерфейс в браузере. NGINX и HAProxy доставляют запрос в один из подов с app/api.py. PostgreSQL хранит журнал, Redis — сеансы и кэш. Процессы разделены, но физический компьютер у учебного стенда один.</p>
+   <a href="frontend/architecture.html#system" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Можно ли совместить N-tier и микросервисы?</summary><p>Да. Уровни описывают размещение и взаимодействие частей. На прикладном уровне может работать несколько самостоятельных сервисов, каждый со своей задачей.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier" target="_blank" rel="noopener noreferrer">Microsoft · логические слои и физические уровни ↗</a><a href="https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures" target="_blank" rel="noopener noreferrer">Microsoft · устройство монолита и слои приложения ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="9">
+ <div class="label">Билет 09 · Архитектура и данные</div>
+ <h2>Отказоустойчивость в реляционных СУБД</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Отказоустойчивость СУБД — способность системы управления базами данных сохранять правильность работы при оговорённых сбоях. В строгом смысле Fault Tolerance, или FT, требует продолжения обслуживания без перерыва и деградации. При экзаменационном ответе полезно отдельно объяснить, что защищает данные и возможна ли пауза.</div>
+  <h3>Как это работает</h3>
+  <p>В PostgreSQL действует WAL, Write-Ahead Log, журнал предзаписи. Сначала на диск попадают записи об изменениях, затем могут сохраняться изменённые страницы таблиц. После сбоя процесса база повторяет необходимые изменения из журнала. Этот механизм зависит от сохранности самого журнала.</p>
+<p>От потери узла защищает реплика на другом узле. Она получает записи WAL и применяет их у себя. Асинхронный режим допускает ответ пользователю до подтверждения реплики. При аварии последние подтверждённые операции могут отсутствовать на ней.</p>
+<p>При синхронной записи ведущий ждёт заданного подтверждения резерва. Это увеличивает время ответа. При потере резерва приходится выбирать между приостановкой записи и временной работой с меньшими гарантиями.</p>
+  <div class="example"><strong>Пример</strong><p>База приняла платежи № 41 и № 42, резерв успел записать только № 41. Если основной диск потерян, после переключения в асинхронном режиме запись № 42 может исчезнуть, хотя кассир видел сообщение об успехе.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В ha/postgres/patroni.yml включён synchronous_mode. Строгий режим не включён, поэтому при отсутствии пригодной реплики Patroni может разрешить запись на единственном узле. check/ha.sh проверяет синхронизацию до опыта и число операций после переключения. При переключении возможен перерыв. Строгую FT стенд не обеспечивает.</p>
+   <a href="frontend/architecture.html#hw5/standby" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Зачем делать резервную копию при наличии реплики?</summary><p>Ошибочное удаление тоже попадёт на реплику. Копия, сделанная до ошибки, позволяет вернуть прежнее состояние. Реплика и архив решают разные задачи.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.postgresql.org/docs/16/warm-standby.html" target="_blank" rel="noopener noreferrer">PostgreSQL 16 · передача журнала и репликация ↗</a><a href="https://patroni.readthedocs.io/en/latest/replication_modes.html" target="_blank" rel="noopener noreferrer">Patroni · режимы репликации ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="10">
+ <div class="label">Билет 10 · Архитектура и данные</div>
+ <h2>Высокая доступность в реляционных СУБД</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Высокая доступность реляционной базы означает, что при отказе сервера клиенты быстро возвращаются к работе с согласованными данными. Для этого нужны готовая реплика, обнаружение отказа, безопасная передача роли ведущего и переподключение приложений.</div>
+  <h3>Как это работает</h3>
+  <p>Пока система исправна, ведущий сервер принимает изменения, а резерв воспроизводит журнал. Координатор помогает узлам согласовать, кто сейчас вправе принимать запись. Простая потеря связи ещё не доказывает, что старый ведущий выключен.</p>
+<p>Если право прежнего лидера истекло, система выбирает подходящую реплику и допускает её к записи. Важно лишить старый узел возможности параллельно менять данные. Иначе получатся две расходящиеся истории. Аварийный переход на резерв называют failover.</p>
+<p>Затем приложения должны обнаружить нового ведущего и открыть соединения заново. Возвращённый узел сначала сверяют с новой историей и синхронизируют. Только после этого снова есть готовый запасной сервер.</p>
+  <div class="example"><strong>Пример</strong><p>Сбой произошёл в 12:00:00. Новый ведущий готов в 12:00:20, а первая успешная покупка прошла в 12:00:27. На смену роли ушло 20 секунд, но для пользователя восстановление заняло 27 секунд. Полезно измерять оба момента.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В ha/postgres/patroni.yml Patroni через etcd согласует право на запись. Срок лидерства без продления составляет 20 секунд. В app/api.py указаны оба адреса PostgreSQL и параметр target_session_attrs=read-write. При новом подключении выбирается узел, принимающий запись. В docs/results.txt смена pg10 на pg11 заняла 20 секунд. Единственный etcd остаётся общей зависимостью.</p>
+   <a href="frontend/architecture.html#hw5/promote" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Можно ли после обрыва сразу повторить любую запись?</summary><p>Если подтверждение потерялось после фиксации, повтор может создать вторую покупку. Сначала нужно выяснить результат или предусмотреть уникальный ключ запроса. Для создания операции в Копилке такой ключ не предусмотрен.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.postgresql.org/docs/16/warm-standby-failover.html" target="_blank" rel="noopener noreferrer">PostgreSQL 16 · переключение на резервный узел ↗</a><a href="https://www.postgresql.org/docs/16/libpq-connect.html" target="_blank" rel="noopener noreferrer">PostgreSQL 16 · подбор подключения с правом записи ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="11">
+ <div class="label">Билет 11 · Защита сети и сервисов</div>
+ <h2>Базовые принципы безопасности микросервисов</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Безопасность микросервисов начинается с проектирования связей. Для каждого сервиса определяют, кто вправе к нему обращаться, какие действия разрешены и какие данные действительно нужны. Доступ ограничивают сразу на нескольких уровнях, решения проверяют тестами и наблюдают за работой системы.</div>
+  <h3>Как это работает</h3>
+  <p>Сначала устанавливают личность участника. Это аутентификация. Затем решают, можно ли этому участнику выполнить конкретное действие над конкретным объектом. Это авторизация. Проверять нужно и человека, и вызывающую программу, если запрос идёт между сервисами.</p>
+<p>Принцип минимальных привилегий означает, что сервис получает лишь нужные операции, сетевые направления и секреты. Шифрование защищает данные в пути. Проверка типов и диапазонов защищает обработчик от бессмысленных значений. Если одна проверка даст сбой, остальные продолжат действовать. Так устроена эшелонированная защита.</p>
+<p>Безопасность включает доступность. Ограничения нагрузки и времени ожидания помогают обслужить остальных клиентов при сбое соседа. Журналы и метрики позволяют заметить отказы и понять причину. В журналы не следует помещать пароли и значения сеансов.</p>
+  <div class="example"><strong>Пример</strong><p>Служба доставки должна знать адрес и номер заказа. У неё нет задачи читать пароли покупателей или изменять цену товара. Даже при ошибке в программе доставки эти действия должны остаться недоступны.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В app/firewall.sh по умолчанию действует DROP. Для worker разрешён выход к трём брокерам на порт 5672. Подключиться к PostgreSQL он не может. После установки правил Python работает от nobody. В app/api.py отдельно проверяются сеанс и роль. На входе есть HTTPS, внутренний HTTP в учебном стенде сохраняется.</p>
+   <a href="frontend/architecture.html#hw4/fw" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Заменит ли разрешённый сетевой адрес проверку роли пользователя?</summary><p>Нет. Тысячи людей могут приходить через один шлюз. Его адрес говорит о сетевом пути, а полномочия конкретного человека определяются после проверки его сеанса.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://csrc.nist.gov/pubs/sp/800/204/final" target="_blank" rel="noopener noreferrer">NIST SP 800-204 · безопасность микросервисов ↗</a><a href="https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">OWASP · защита веб-интерфейсов REST ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="12">
+ <div class="label">Билет 12 · Защита сети и сервисов</div>
+ <h2>Сетевая защита шлюза API</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>API Gateway — шлюз, который принимает обращения клиентов к программным интерфейсам приложений (API) и направляет их нужным сервисам. Его сетевая защита ограничивает пути входа, защищает канал и отсекает неподходящие запросы до передачи приложению.</div>
+  <h3>Как это работает</h3>
+  <p>На уровне сети определяют разрешённые источники, адреса назначения и порты. Снаружи публикуют только нужные точки входа. Прямые подключения к серверам приложения ограничивают отдельными правилами. Служебным панелям и сборщикам метрик дают свои маршруты и права.</p>
+<p>На входе HTTPS использует протокол защиты транспортного уровня TLS для шифрования и проверки подлинности сервера по сертификату. Если после шлюза есть ещё участок сети, его защищённость оценивают отдельно. Внешнее шифрование заканчивается там, где шлюз расшифровывает запрос.</p>
+<p>На уровне HTTP шлюз различает пути, методы, размеры и типы данных. Можно ограничивать частоту обращений. Сервер приложения по-прежнему проверяет права пользователя. В журнале полезно видеть адрес, маршрут, код ответа и время обработки.</p>
+  <div class="example"><strong>Пример</strong><p>Публичный сайт библиотеки принимает запросы на бронирование. База каталога доступна только серверу библиотеки. Сотрудник проходит отдельную проверку для списания книг. Даже корректно оформленная заявка на бронь не даёт ему полномочий списать книгу.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В lab порт 8080 опубликован на 127.0.0.1. В frontend/nginx.conf NGINX принимает TLS, проверяет адрес, ограничивает тело до 16 КиБ и проксирует маршруты API к HAProxy. В frontend/waf.js есть лимит десять запросов за 60 секунд на адрес. В app/firewall.sh порт 5000 API открыт только HAProxy.</p>
+   <a href="frontend/architecture.html#hw7-tls/ng" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Чем отличаются ответы 403 и 429?</summary><p>403 означает запрет доступа, например из-за адреса или недостаточных прав. 429 означает исчерпанную квоту запросов. В Копилке время до следующей попытки указано в Retry-After.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-offloading" target="_blank" rel="noopener noreferrer">Microsoft · общие функции на уровне шлюза ↗</a><a href="https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">OWASP · защита веб-интерфейсов REST ↗</a></div>
+ </div>
+</article>
+<article data-status="теория" data-number="13">
+ <div class="label">Билет 13 · Защита сети и сервисов</div>
+ <h2>Как обеспечить высокую доступность шлюза API</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Высокая доступность API Gateway нужна, чтобы отказ одного входного сервера не сделал исправные приложения недоступными. Для этого разворачивают несколько шлюзов, организуют устойчивый общий вход и автоматически направляют обращения к готовым экземплярам.</div>
+  <h3>Как это работает</h3>
+  <p>При active/passive один шлюз обслуживает клиентов. Второй готов принять общий виртуальный IP-адрес, если первый перестал отвечать. В режиме active/active запросы распределяются сразу между несколькими шлюзами. Тогда сам распределитель тоже нуждается в резервировании.</p>
+<p>Проверка должна подтверждать способность шлюза обработать запрос. Открытый порт этого полностью не доказывает. При обновлении шлюз сначала исключают из распределения новых запросов, дают закончиться текущим и только потом заменяют. После аварии незавершённые обращения могут потребовать повторной попытки.</p>
+<p>У всех копий должны быть согласованные маршруты, актуальные сертификаты и правила доступа. Сеансы удобно хранить вне отдельного экземпляра. Для общего ограничения запросов требуется согласованный подсчёт между копиями, иначе каждая разрешит собственную квоту.</p>
+  <div class="example"><strong>Пример</strong><p>Два активных шлюза обслуживают по 300 запросов в секунду. При потере одного второму нужно принять все 600. Если его предел 400, одного факта резервирования недостаточно. Потребуется дополнительная мощность или заранее согласованное ограничение нагрузки.</p></div>
+  <div class="project"><strong>Копилка · Только теория</strong><p>В lab запускаются один NGINX front и один HAProxy ha. В ha/http.cfg балансируются только pod21 и pod22. Отказ самого входного шлюза не перекрыт. Учебное расширение потребовало бы независимых узлов входа, проверки работоспособности и общего адреса для клиентов.</p>
+   <a href="frontend/architecture.html#hw6/ha" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Поможет ли второй NGINX на том же ноутбуке?</summary><p>Он может помочь при сбое одного процесса, если настроено переключение. Отключение ноутбука остановит обе копии. Для защиты от такого события экземпляры нужно разнести по независимым машинам.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://docs.f5.com/nginx/admin-guide/high-availability/ha-keepalived/" target="_blank" rel="noopener noreferrer">F5 · пример резервирования входа с виртуальным IP ↗</a><a href="https://learn.microsoft.com/en-us/azure/well-architected/reliability/redundancy" target="_blank" rel="noopener noreferrer">Microsoft · как резервировать компоненты ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="14">
+ <div class="label">Билет 14 · Защита сети и сервисов</div>
+ <h2>Принцип работы во вредоносном окружении</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Работа во вредоносном окружении означает, что при проектировании заранее допускают опасный ввод, ошибки соседних программ и потерю контроля над частью системы. Поэтому каждое важное действие должно проверяться там, где оно выполняется. Доверие опирается на проверяемые признаки.</div>
+  <h3>Как это работает</h3>
+  <p>Сначала выясняем, что защищаем. Для финансового журнала важны подлинность записи, правильная сумма и доступ только уполномоченных людей. Затем отмечаем границы, где данные приходят от другой стороны. Это браузер, очередь, соседний сервис и импортируемый файл.</p>
+<p>На каждой границе проверяем источник, право на действие, структуру и смысл данных. Строка может быть корректным числом, но отрицательный расход может нарушить правила конкретной системы. Подсказка в форме облегчает ввод. Решение о сохранении принимает сервер.</p>
+<p>Если нельзя подтвердить право, защищённое действие следует остановить. Отказ зависимости нужно отличать от отсутствия прав и фиксировать в журнале без лишних подробностей для клиента. Это помогает обнаруживать и сбой, и подозрительное поведение.</p>
+  <div class="example"><strong>Пример</strong><p>Оператор отправил заявку утром, а днём его полномочия были отозваны. Перед окончательным утверждением система повторно проверяет действующее право. Иначе устаревшая форма могла бы сохранить уже запрещённое решение.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В app/api.py роль заново читается из users для каждого защищённого запроса. Для суммы проверяются знак и число дробных разрядов. В app/schema.sql есть дополнительное ограничение amount больше нуля. Сценарий access в check/web.py показывает смену роли и прекращение доступа после удаления аккаунта.</p>
+   <a href="frontend/architecture.html#hw7/rbac" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Означает ли такой подход полноценное внедрение Zero Trust?</summary><p>Нет. Zero Trust исключает автоматическое доверие по расположению в сети. В учебной Копилке есть отдельные проверки, но внутренняя сеть считается доверенной и криптографическое подтверждение личности каждого сервиса не настроено.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://csrc.nist.gov/pubs/sp/800/207/final" target="_blank" rel="noopener noreferrer">NIST SP 800-207 · архитектура нулевого доверия ↗</a><a href="https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">OWASP · защита веб-интерфейсов REST ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="15">
+ <div class="label">Билет 15 · Защита сети и сервисов</div>
+ <h2>Безопасность через сокрытие (Security through obscurity)</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Security through obscurity — попытка обеспечить безопасность за счёт того, что посторонние не знают устройство системы. Сокращать ненужное раскрытие деталей полезно. Опасно делать эту неизвестность единственным препятствием к защищаемому действию.</div>
+  <h3>Как это работает</h3>
+  <p>Проверка идеи простая. Представим, что посторонний получил схему системы, названия маршрутов и описание алгоритма. Сохранилась ли проверка личности и права на действие? Если знание устройства само по себе даёт доступ, защита опирается на скрытность.</p>
+<p>Секретные ключи и пароли нужны даже при полностью известной архитектуре. У них есть конкретный владелец, способ безопасной выдачи и процедура замены. Секретность одного управляемого ключа отличается от надежды, что множество сотрудников и клиентов никогда не расскажут о внутреннем устройстве приложения.</p>
+<p>Убирать версии программ и служебные подробности из внешних ответов можно как дополнительную меру. Подробности ошибок лучше сохранять во внутренних журналах с контролем доступа. Исправление ошибок, проверка прав и обновления всё равно необходимы.</p>
+  <div class="example"><strong>Пример</strong><p>Если школьный электронный журнал разрешает выставить оценку любому, кто знает адрес страницы, секретность адреса быстро перестанет помогать. Если сервер проверяет учётную запись преподавателя и его предмет, адрес можно напечатать в инструкции.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В frontend/nginx.conf параметр server_tokens off скрывает версию NGINX в стандартных ответах. В frontend/app.js роль определяет, какие кнопки видит человек. Реальное ограничение на управление людьми находится в app/api.py. Читатель получает 403 при запросе списка пользователей, что проверяет check/web.py.</p>
+   <a href="frontend/architecture.html#hw7-tls/ng" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Почему можно показать преподавателю полную карту сети?</summary><p>Карта учебного стенда объясняет устройство. Она не предоставляет действующий сеанс и не меняет сетевые правила. Пароли, закрытые ключи и значения cookie в такую демонстрацию не включают.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://cwe.mitre.org/data/definitions/656.html" target="_blank" rel="noopener noreferrer">MITRE CWE-656 · зависимость защиты от скрытности ↗</a><a href="https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">OWASP · защита веб-интерфейсов REST ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="16">
+ <div class="label">Билет 16 · Защита сети и сервисов</div>
+ <h2>Трансляция сетевых адресов (NAT)</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>NAT расшифровывается как Network Address Translation, трансляция сетевых адресов. Устройство между сетями заменяет IP-адрес источника или назначения в проходящем пакете. Часто вместе с адресом меняется и порт, что позволяет нескольким устройствам пользоваться одним внешним адресом.</div>
+  <h3>Как это работает</h3>
+  <p>IP-адрес помогает доставить пакет нужному узлу. Порт помогает понять, для какой службы или сетевого соединения предназначены данные. Один компьютер может одновременно участвовать во множестве соединений.</p>
+<p>При SNAT, то есть трансляции адреса источника, маршрутизатор подставляет свой внешний адрес вместо внутреннего адреса отправителя. При совмещённой трансляции адресов и портов, известной как NAPT или PAT, он выделяет также внешний порт. Соответствие запоминается, чтобы вернуть ответ правильному устройству.</p>
+<p>При DNAT, трансляции назначения, меняют адрес получателя. Так обращение к опубликованному адресу можно направить на сервер внутри сети. Какие соединения разрешить, определяют правила межсетевого экрана. Само преобразование адреса не доказывает личность отправителя.</p>
+  <div class="example"><strong>Пример</strong><p>Телефон и ноутбук через домашний маршрутизатор открывают один сайт. Сайт видит один внешний IP и разные исходные порты. Когда ответы возвращаются, таблица соответствий помогает доставить каждому устройству его данные.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В lab параметр -p 127.0.0.1:8080:443 публикует порт 443 контейнера front на порту 8080 ноутбука. Это наглядный пример сопоставления портов. По одной этой строке нельзя утверждать, что Podman без прав root реализовал перенаправление именно правилом DNAT.</p>
+   <a href="frontend/architecture.html#hw7-tls/tls" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Как NAT влияет на ограничение по IP?</summary><p>Если несколько людей выходят с одного адреса, внешний сервис может считать их общим клиентом. Тогда они расходуют одну квоту. Это одна из причин, почему сетевой адрес нельзя считать уникальным именем пользователя.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.rfc-editor.org/rfc/rfc3022" target="_blank" rel="noopener noreferrer">IETF RFC 3022 · трансляция адресов и портов ↗</a><a href="https://docs.podman.io/en/latest/markdown/podman-run.1.html" target="_blank" rel="noopener noreferrer">Podman · публикация портов контейнера ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="17">
+ <div class="label">Билет 17 · Защита сети и сервисов</div>
+ <h2>Прокси-сервер (Proxy)</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Proxy, или прокси, — программа-посредник в сетевом обмене. В типичном случае HTTP-прокси принимает запрос по одному соединению и обращается к следующему серверу по другому. Прямой прокси представляет интересы клиентов, обратный обслуживает вход в систему со стороны серверов.</div>
+  <h3>Как это работает</h3>
+  <p>Прямой прокси, forward proxy, выбирает клиент или администратор его сети. Например, компьютеры организации выходят через него к внешним ресурсам. В одном месте можно задать правила доступа и вести журнал соединений.</p>
+<p>Обратный прокси, reverse proxy, устанавливает владелец сайта. Браузер открывает обычный адрес сервиса. Посредник может завершать защищённое соединение, выдавать статические файлы и выбирать внутренний сервер по пути запроса. Для чтения зашифрованного содержимого требуется завершить TLS на этом узле.</p>
+<p>При пересылке приложение обычно видит сетевой адрес ближайшего посредника. Если нужен адрес первоначального клиента, договариваются о его передаче через доверенную цепочку. Значения заголовков, пришедшие от произвольного клиента, сами по себе не подтверждают источник.</p>
+  <div class="example"><strong>Пример</strong><p>В офисе исходящие обращения сотрудников к сайтам проходят через прямой прокси. У самого сайта за одним доменным именем работают сервер каталога и сервер заказов. Входной обратный прокси направляет обращения к соответствующей службе.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В frontend/nginx.conf NGINX отдаёт index.html сам. Для /operations он использует proxy_pass и обращается к HAProxy. Тот по ha/http.cfg выбирает pod21 или pod22. Поэтому в app/api.py проверяется адрес HAProxy 10.72.1.10.</p>
+   <a href="frontend/architecture.html#hw7-tls/proxy" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Чем такой посредник отличается от обычного NAT?</summary><p>Транслятор заменяет адреса и, возможно, порты в пакетах. HTTP-прокси работает с запросом приложения. Например, он может выдать файл сам или выбрать другой сервер по пути запроса.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-3.7" target="_blank" rel="noopener noreferrer">IETF RFC 9110 · посредники HTTP, раздел 3.7 ↗</a><a href="https://docs.f5.com/nginx/admin-guide/web-server/reverse-proxy/" target="_blank" rel="noopener noreferrer">NGINX · настройка обратного прокси ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="18">
+ <div class="label">Билет 18 · Защита сети и сервисов</div>
+ <h2>Сетевые зоны в облачной архитектуре</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Сетевая зона — часть инфраструктуры, где для ресурсов действуют общие правила связи. В облаке зоны организуют с помощью виртуальных сетей, подсетей, маршрутов и политик доступа. Сначала определяют, каким программам нужно общаться, затем разрешают конкретные направления и порты.</div>
+  <h3>Как это работает</h3>
+  <p>Часто выделяют входную зону DMZ, или демилитаризованную зону, для внешнего трафика, внутреннюю зону приложений и защищённую зону данных. Администрирование, разработку, тестирование и рабочую среду тоже разделяют. Само название подсети не препятствует обмену, если маршруты и правила его разрешают.</p>
+<p>В терминологии Azure VNet, Virtual Network, задаёт виртуальную сеть. NSG, Network Security Group, содержит правила разрешения и запрета входящего и исходящего трафика. При проверке учитываются приоритет, направление, протокол, адреса и порты.</p>
+<p>ASG, Application Security Group, объединяет сетевые интерфейсы по роли приложения. В правиле NSG можно сослаться на группу серверов API вместо перечисления отдельных адресов. Само членство в ASG не создаёт разрешения.</p>
+  <div class="example"><strong>Пример</strong><p>У магазина появляются три новых сервера заказов. После включения их интерфейсов в соответствующую группу на них распространяется уже заданное правило доступа к базе заказов. Серверы рекламного сайта остаются вне этой группы.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В lab у Копилки четыре локальные сети Podman. web связывает вход и API, data содержит хранилища, mq обслуживает сообщения, obs отведена мониторингу. В app/firewall.sh перечислены разрешения. Worker и брокер находятся в одной сети, но worker разрешён только порт сообщений брокера. Облачные NSG и ASG здесь не развёрнуты.</p>
+   <a href="frontend/architecture.html#hw4-net" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Зона безопасности и зона доступности обозначают одно и то же?</summary><p>Нет. Первая определяет допустимое взаимодействие. Вторая разделяет инфраструктуру по независимым местам возможного отказа. Одну роль приложения можно разместить в нескольких зонах доступности.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview" target="_blank" rel="noopener noreferrer">Microsoft Azure · сетевые группы безопасности ↗</a><a href="https://learn.microsoft.com/en-us/azure/virtual-network/application-security-groups" target="_blank" rel="noopener noreferrer">Microsoft Azure · группы безопасности приложений ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="19">
+ <div class="label">Билет 19 · Качество и надёжность</div>
+ <h2>Стандартизация оценки сервисов</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Стандартизация оценки сервиса — общие правила, по которым поставщик и пользователи понимают качество услуги одинаково. Для этого описывают полезное действие, показатель, источник измерений, допустимый уровень и период отчёта. Тогда результаты можно сравнивать и разбирать спорные случаи.</div>
+  <h3>Как это работает</h3>
+  <p>Сначала определяем границы услуги. Для покупки успехом может считаться сохранение операции и получение подтверждения за две секунды. Нужно договориться, как учитывать ошибочный ввод, повторы, технические работы и запросы, на которые ответ не пришёл.</p>
+<p>Показатель уровня услуги называют SLI, его целевое значение за определённый период — SLO. SLA, Service Level Agreement, — соглашение с заказчиком об услуге, целях, правилах подсчёта и последствиях нарушения договорённостей. Внутренние обязанности подразделений могут оформлять отдельным соглашением OLA, Operational Level Agreement.</p>
+<p>KPI, Key Performance Indicator, показывает эффективность по выбранной цели. Число выпущенных версий может быть показателем команды, но мало говорит об успешности покупок. Стандарт ISO/IEC 20000-1 задаёт требования к системе управления услугами. Конкретную цель доступности выбирают для своей услуги.</p>
+  <div class="example"><strong>Пример</strong><p>За месяц прошло 10 000 учитываемых попыток, из них восемь не уложились в критерий успеха. Получаем 9 992 / 10 000 = 99,92 %. Цель 99,9 % выполнена. Для цели 99,95 % тот же результат недостаточен.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В README.md заданы цели переключения PostgreSQL до 60 секунд и RabbitMQ до 30 секунд. В docs/results.txt есть фактические результаты одного прогона. Это учебные критерии для двух компонентов. Договора с клиентами и подтверждения соответствия стандарту у стенда нет.</p>
+   <a href="frontend/architecture.html#hw5/slo" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Почему важно указать место измерения?</summary><p>Если считать только ответы API, пропадут запросы, которые остановились на входном шлюзе. Для оценки доступности сайта глазами человека нужна проверка всего пути от клиента.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.iso.org/standard/70636.html" target="_blank" rel="noopener noreferrer">ISO/IEC 20000-1 · требования к управлению услугами ↗</a><a href="https://sre.google/sre-book/service-level-objectives/" target="_blank" rel="noopener noreferrer">Google SRE · показатели, цели и соглашения ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="20">
+ <div class="label">Билет 20 · Качество и надёжность</div>
+ <h2>ITIL, показатели SLI и цели SLO</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>ITIL, исторически Information Technology Infrastructure Library, — набор практик управления ИТ-услугами. Он помогает организовать поддержку, изменения и постоянное улучшение сервиса. SLI показывает измеряемое качество услуги, SLO задаёт уровень, которого команда хочет достичь.</div>
+  <h3>Как это работает</h3>
+  <p>В ITIL 4, которую разбирают на курсе, система создания ценности связывает запрос пользователя с полезным результатом. Услугу рассматривают с четырёх сторон. Кто отвечает за работу, какие нужны информация и технологии, от каких партнёров зависит результат и через какие процессы запрос доходит до исполнителя.</p>
+<p>Если перестал работать вход, управление инцидентом помогает быстрее восстановить услугу. Управление проблемами ищет причину повторений. Управление изменениями помогает оценить риск исправления, проверить выпуск и заранее подготовить возврат к рабочей версии.</p>
+<p>SLI, Service Level Indicator, требует точного способа измерения. SLO, Service Level Objective, задаёт порог и период оценки. Для цели в виде доли успешных запросов можно рассчитать бюджет ошибок. Это допустимая доля неудач, равная 100 % минус целевой процент.</p>
+  <div class="example"><strong>Пример</strong><p>Поддержка обещает за месяц отвечать на 95 % обращений в пределах часа. Из 200 обращений вовремя ответили на 192. Показатель равен 96 %. Допустимы десять опозданий, уже произошло восемь. При таком объёме остаётся запас на два.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В check/load.py результат измеряют по 500 обращениям к /api через HAProxy. В README.md целевой результат при исправных подах равен 500 из 500. В docs/results.txt два пода дали по 250 ответов. Это узкая измеримая цель внутреннего теста. Полный процесс управления услугами ITIL на стенде не организован.</p>
+   <a href="frontend/architecture.html#hw5/slo" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Можно ли установить SLO без подписанного договора с заказчиком?</summary><p>Да. Команда может определить внутреннюю цель, следить за ней и при ухудшении отдавать приоритет надёжности. Договор с заказчиком — отдельное соглашение SLA.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-4-foundation-2565" target="_blank" rel="noopener noreferrer">PeopleCert · основы ITIL 4 ↗</a><a href="https://sre.google/sre-book/service-level-objectives/" target="_blank" rel="noopener noreferrer">Google SRE · показатели, цели и соглашения ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="21">
+ <div class="label">Билет 21 · Качество и надёжность</div>
+ <h2>MTTR, MTTF и MTBF</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>MTBF показывает, сколько в среднем работает ремонтируемый объект между отказами. MTTF оценивает срок службы до отказа для изделий, которые после поломки заменяют. MTTR показывает, сколько в среднем занимает ремонт и возврат в работу. Для первых двух показателей больше обычно лучше, для третьего лучше меньше.</div>
+  <h3>Как это работает</h3>
+  <p>MTBF (Mean Time Between Failures) оценивают по формуле «суммарное время исправной работы / число отказов». Время простоя вычитают из календарного периода. Этот показатель помогает оценить, насколько часто придётся вмешиваться.</p>
+<p>MTTF (Mean Time To Failure) для группы однотипных изделий, каждое из которых проработало до своего первого отказа, равен сумме их сроков службы, делённой на число изделий. Так можно планировать закупку замены.</p>
+<p>MTTR (Mean Time To Repair) = суммарное время ремонтов / число завершённых ремонтов. В эксплуатации под MTTR также понимают среднее время восстановления услуги. Заранее уточните, включаете ли вы в отсчёт обнаружение поломки и ожидание инженера.</p>
+  <div class="example"><strong>Пример</strong><p>За 102 часа сервер дважды сломался. Ремонты длились 30 и 90 минут. Он работал 100 часов, поэтому MTBF = 100 / 2 = 50 часов, MTTR = 120 / 2 = 60 минут. Три одноразовые лампы прослужили 900, 1 000 и 1 100 часов. Их MTTF = 3 000 / 3 = 1 000 часов.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В README.md для Копилки поставили цели MTBF от двух часов и MTTR до минуты. В docs/results.txt смена ведущего PostgreSQL заняла 20 секунд, лидера очереди — 2 секунды. Это два отдельных опыта с разными компонентами. Среднее время ремонта сервиса по ним вычислить нельзя.</p>
+   <a href="frontend/architecture.html#hw5-backup/mttr" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Если за сутки отказов не было, можно заявить бесконечный MTBF?</summary><p>Нет. Делить на ноль нельзя. Корректная запись для такого наблюдения — «24 часа работы, отказов не зарегистрировано».</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.ibm.com/think/topics/mttr-vs-mtbf" target="_blank" rel="noopener noreferrer">IBM · MTTR и MTBF ↗</a><a href="https://www.ibm.com/think/topics/mttf" target="_blank" rel="noopener noreferrer">IBM · MTTF ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="22">
+ <div class="label">Билет 22 · Качество и надёжность</div>
+ <h2>Цели восстановления RTO и RPO</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>RTO (Recovery Time Objective) задаёт предельно допустимую длительность простоя. RPO (Recovery Point Objective) задаёт, за какой период перед аварией допустимо потерять данные. Отметьте момент аварии на оси времени. RTO отсчитывают вправо до восстановления, RPO — влево до последнего состояния, которое удастся вернуть.</div>
+  <h3>Как это работает</h3>
+  <p>Сначала владелец сервиса определяет допустимый ущерб. Например, касса может остановиться на полчаса, но потеря записей даже за десять минут слишком дорога. Из этого получаются две независимые цели.</p>
+<p>После учений считают фактический простой = время возобновления нужной функции − время её отказа. Он должен быть не больше RTO. Для кассы важна возможность принять и сохранить платёж. Одного запуска процесса мало.</p>
+<p>Фактическое окно возможной потери = время аварии − время последнего восстановимого состояния. Оно должно быть не больше RPO. Для копии важно, на какой момент в ней зафиксированы данные. Завершение загрузки файла в хранилище может произойти позже.</p>
+  <div class="example"><strong>Пример</strong><p>Сбой произошёл в 14:00, удалось вернуть состояние на 13:52, платежи заработали в 14:24. При целях RTO 30 минут и RPO 5 минут простой составил 24 минуты и уложился в цель. Окно потери составило 8 минут и превысило цель на 3 минуты.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В README.md цель RPO для отказа одного PostgreSQL равна нулю подтверждённых операций при исправной синхронной реплике. ./check/ha.sh проверяет смену ведущего и число строк. Цель смены лидера за 60 секунд покрывает только часть восстановления всей Копилки.</p>
+   <a href="frontend/architecture.html#hw5-backup/rpo" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Гарантирует ли резервное копирование каждые пять минут RPO в пять минут?</summary><p>Только расписания мало. Последняя копия может оказаться непригодной. Нужны контроль успешности копирования и проверка восстановления.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp01.html" target="_blank" rel="noopener noreferrer">AWS · Цели восстановления ↗</a><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp04.html" target="_blank" rel="noopener noreferrer">AWS · Проверка копий ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="23">
+ <div class="label">Билет 23 · Качество и надёжность</div>
+ <h2>Расщепление кластера (Split-brain)</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Split-brain, или «раздвоение», — аварийная ситуация, когда разделившиеся части системы считают себя вправе независимо изменять одни и те же данные. Появляются две несовместимые версии истории. Чтобы этого избежать, право записи связывают с решением большинства или с действующим разрешением от координатора.</div>
+  <h3>Как это работает</h3>
+  <p>Разрыв связи внешне похож на гибель соседнего сервера. Если резервный узел просто перестал видеть ведущий и сам начал принимать изменения, прежний ведущий может оставаться живым и обслуживать другую часть клиентов.</p>
+<p>Кворум — минимальное число участников, чьё согласие требуется для решения. Для обычного большинства берут половину числа голосов, округляют вниз и прибавляют один. В группе из трёх нужны два голоса. При разделении на два узла и один меньшинство не сможет самостоятельно подтвердить запись.</p>
+<p>Другой механизм — разрешение на лидерство с ограниченным сроком действия. Ведущий обязан продлевать его. Если срок истекает, запись на старом узле должна прекратиться. Принудительную изоляцию прежнего ведущего от клиентов или хранилища называют fencing.</p>
+  <div class="example"><strong>Пример</strong><p>На счёте 1 000 ₽. Во время разрыва один сервер разрешил расход 800 ₽, другой — 700 ₽. Каждая покупка по отдельности помещалась в бюджет. Вместе они превышают его на 500 ₽. Простое копирование одной версии поверх другой сотрёт одну покупку.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В ha/postgres/patroni.yml Patroni использует etcd и срок лидерства 20 секунд. Единственный etcd остаётся точкой отказа. Для очереди operation.created в app/events.py выбран quorum. Из трёх участников RabbitMQ для продолжения работы нужны два. ./check/ha.sh проверяет остановку лидеров, сетевое разделение отдельно не моделирует.</p>
+   <a href="frontend/architecture.html#hw5/lease" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Каждый обрыв связи означает split-brain?</summary><p>Нет. Если одна сторона приостановила запись и только другая сохранила право менять данные, раздвоения истории не возникло.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://patroni.readthedocs.io/en/latest/watchdog.html" target="_blank" rel="noopener noreferrer">Patroni · Защита от split-brain ↗</a><a href="https://www.rabbitmq.com/docs/quorum-queues" target="_blank" rel="noopener noreferrer">RabbitMQ · Кворумные очереди ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="24">
+ <div class="label">Билет 24 · Качество и надёжность</div>
+ <h2>SRE и DevOps</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>DevOps объединяет разработку (Development) и эксплуатацию (Operations) вокруг общей ответственности за выпуск и работу сервиса. SRE (Site Reliability Engineering) применяет инженерные методы к надёжности. Эти подходы совместимы. SRE даёт команде способы измерить, насколько безопасно выпускать следующее изменение.</div>
+  <h3>Как это работает</h3>
+  <p>При DevOps команда заранее продумывает, как собрать обновление, проверить, развернуть, заметить ухудшение и вернуться к рабочей версии. Повторяемые шаги описывают кодом. Разработчик тоже видит последствия своих изменений для пользователей.</p>
+<p>В SRE выбирают измеримый показатель качества SLI (Service Level Indicator) и цель SLO (Service Level Objective) на определённый период. Для журнала покупок показателем может быть доля успешных сохранений, а целью — минимум 99,9 % за месяц. Затем настраивают измерение, оповещения и правила действий при ухудшении.</p>
+<p>Для процентной цели бюджет ошибок равен 100 % минус SLO. Он помогает принять решение о выпуске. Если допустимое число ошибок исчерпано, команда по договорённости может приостановить рискованные обновления и сначала устранить причины сбоев. Повторяющуюся ручную работу стараются автоматизировать.</p>
+  <div class="example"><strong>Пример</strong><p>За месяц поступило 100 000 учитываемых запросов. При цели 99,9 % успешных бюджет составляет 100 ошибок. После 80 неудач осталось 20. Ещё 25 ошибок приведут к превышению бюджета на пять.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>Сценарии ./lab build, ./lab deploy и каталог check автоматизируют сборку, замену подов и проверки. В README.md заданы цели переключения, а monitor/prometheus.yml описывает сбор показателей. Скрипты запускает человек. Автоматического запрета релиза при исчерпании бюджета ошибок в Копилке нет.</p>
+   <a href="frontend/architecture.html#hw2/deploy" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Достаточно установить Grafana, чтобы персонал работал по SRE?</summary><p>Нет. График нужен для решений. Должно быть понятно, какое ухудшение важно для пользователя, кто на него реагирует и как проверить результат исправления.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://sre.google/workbook/how-sre-relates/" target="_blank" rel="noopener noreferrer">Google SRE · Связь с DevOps ↗</a><a href="https://sre.google/workbook/error-budget-policy/" target="_blank" rel="noopener noreferrer">Google SRE · Бюджет ошибок ↗</a></div>
+ </div>
+</article>
+<article data-status="теория" data-number="25">
+ <div class="label">Билет 25 · Данные и восстановление</div>
+ <h2>Шардирование в реляционных СУБД</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Шардирование — горизонтальное разделение строк одной логической базы между несколькими хранилищами. Каждую часть называют шардом. По значению выбранного поля, ключа шардирования, система определяет, куда записать строку и где её искать. Такой подход помогает распределить объём данных и нагрузку на запись.</div>
+  <h3>Как это работает</h3>
+  <p>Столбцы у частей обычно одинаковы. Один сервер, например, хранит все операции первой группы семей, второй — другой группы. Если запрос содержит идентификатор семьи, маршрутизатор сразу выбирает нужный сервер.</p>
+<p>Есть несколько способов распределения. Можно выделить диапазоны номеров, вычислять номер части по хешу ключа или держать отдельную таблицу соответствий. Хороший ключ редко меняется, распределяет нагрузку равномерно и оставляет часто запрашиваемые вместе записи рядом.</p>
+<p>Сложности появляются при переводе между разными частями, поиске по всем семьям и добавлении серверов. Общий отчёт придётся собирать из нескольких ответов. Особенно активная семья может перегрузить один узел. Перенос части данных требует согласованного обновления маршрутов.</p>
+  <div class="example"><strong>Пример</strong><p>Для простоты берём остаток от деления номера семьи на четыре. Для семьи 17 он равен 1, для семьи 22 равен 2. Покупки семьи 17 попадут в шард 1. При изменении делителя часть записей пришлось бы переместить.</p></div>
+  <div class="project"><strong>Копилка · Только теория</strong><p>В app/schema.sql у таблицы operations нет номера семьи. Журнал общий. Серверы pg10 и pg11 содержат копии одной базы. Для шардирования семей пришлось бы добавить ключ семьи, маршрутизацию и отдельную защиту данных каждой семьи.</p>
+   <a href="frontend/architecture.html#hw3-sql/ops" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Разбиение таблицы по месяцам на одном сервере уже является распределением по серверам?</summary><p>Нет. Это секционирование таблицы. Оно помогает пропускать лишние месяцы при поиске, но само по себе не добавляет мощности второй машины.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding" target="_blank" rel="noopener noreferrer">Microsoft · Шардирование ↗</a><a href="https://www.postgresql.org/docs/16/ddl-partitioning.html" target="_blank" rel="noopener noreferrer">PostgreSQL · Секционирование таблиц ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="26">
+ <div class="label">Билет 26 · Данные и восстановление</div>
+ <h2>Резервное копирование в реляционных СУБД</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Резервное копирование сохраняет состояние базы, к которому можно вернуться после аварии или ошибочного изменения. Процедура включает выбор данных и расписания, создание согласованной копии, её защиту и хранение, затем пробное восстановление. Успешная запись файла подтверждает лишь часть работы.</div>
+  <h3>Как это работает</h3>
+  <p>Сначала определяем, сколько данных допустимо потерять и как быстро нужно восстановиться. Выбираем объекты копирования, место, срок хранения и ответственного. Кроме таблиц могут понадобиться роли, настройки, ключи шифрования и совместимая версия программы.</p>
+<p>Логическая копия описывает объекты базы и их содержимое. Физическая сохраняет файлы базы согласованным способом. Полная копия содержит весь выбранный набор данных. Инкрементальная хранит изменения с предыдущей опорной копии, поэтому для восстановления нужна вся требуемая цепочка.</p>
+<p>В PostgreSQL физическая базовая копия и непрерывный архив журнала изменений WAL (Write-Ahead Log) позволяют выбрать момент восстановления. Копии защищают от чтения и удаления, хранят отдельно от рабочей машины. В изолированной среде проверяют, открываются ли таблицы, совпадают ли данные и укладывается ли процесс в срок.</p>
+  <div class="example"><strong>Пример</strong><p>По ошибке в 11:07 удалили все операции. При наличии ночной физической копии и непрерывного архива WAL можно воспроизвести изменения до момента перед удалением. Один ночной логический дамп вернёт только ночное состояние.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В ./check/backup.sh команда pg_dump -Fc сохраняет базу finance в архив. Скрипт создаёт временную базу, восстанавливает в неё данные через pg_restore и сравнивает количество и отпечаток строк operations в порядке id. Удаляется только временная база. Дамп остаётся на том же диске. Архивации WAL для возврата к произвольной секунде здесь нет.</p>
+   <a href="frontend/architecture.html#hw5-backup/dump" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Достаточно ли совпадения количества строк?</summary><p>Нет. Две базы по сто строк могут иметь разные суммы покупок. Сравнение содержимого повышает уверенность, а работоспособность приложения стоит проверять дополнительно.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.postgresql.org/docs/16/app-pgdump.html" target="_blank" rel="noopener noreferrer">PostgreSQL · pg_dump и восстановление ↗</a><a href="https://www.postgresql.org/docs/16/continuous-archiving.html" target="_blank" rel="noopener noreferrer">PostgreSQL · Архив WAL и восстановление на момент времени ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="27">
+ <div class="label">Билет 27 · Данные и восстановление</div>
+ <h2>Распределение нагрузки и его применение</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Распределение нагрузки позволяет нескольким исполнителям делить работу. Балансировщик принимает соединение или запрос и выбирает доступный сервер по правилу. Это помогает обслуживать больше клиентов, уменьшать очереди и продолжать работу после отказа одного исполнителя, если оставшимся хватает мощности.</div>
+  <h3>Как это работает</h3>
+  <p>Распределять можно разные единицы работы. Сетевой балансировщик выбирает сервер для соединения. HTTP-балансировщик может выбирать его для отдельного запроса. В очереди сообщений работу между обработчиками распределяет брокер.</p>
+<p>Round robin направляет обращения по кругу. При разных мощностях задают веса. Least connections предпочитает сервер с меньшим числом активных соединений, что удобно при долгих сеансах. При выборе по хешу один ключ, например номер клиента, обычно ведёт к одному исполнителю, пока состав группы стабилен.</p>
+<p>Балансировщику нужен способ узнавать о сбоях. Состояние пользователя желательно держать в общем доступном хранилище, чтобы следующий запрос мог принять другой процесс. Также проверяют, выдержит ли нагрузку общий ресурс, например база, и есть ли запас на отказ.</p>
+  <div class="example"><strong>Пример</strong><p>Два сервера выдерживают по 80 запросов в секунду. При потоке 120 запросов каждому достанется примерно 60. После отказа одного второй сможет обслужить 80. Для оставшихся 40 ежесекундно придётся ограничивать приём, наращивать очередь или добавлять мощность.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В ha/http.cfg указан balance roundrobin. Команда ./lab load запускает check/load.py в сети web. Восемь потоков отправляют 500 запросов GET /api. В docs/results.txt записано по 250 ответов с каждого пода. Это проверка простого приветствия через HAProxy, без внешнего TLS и записи покупок.</p>
+   <a href="frontend/architecture.html#hw6/rr" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Почему поровну запросов ещё не означает поровну нагрузки?</summary><p>Один запрос может вернуть короткий текст, другой — построить большой отчёт. Время работы и расход памяти у них разные.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.haproxy.com/documentation/haproxy-configuration-tutorials/proxying-essentials/configuration-basics/backends/" target="_blank" rel="noopener noreferrer">HAProxy · Алгоритмы балансировки ↗</a><a href="https://www.haproxy.com/documentation/haproxy-configuration-tutorials/reliability/health-checks/" target="_blank" rel="noopener noreferrer">HAProxy · Проверка состояния серверов ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="28">
+ <div class="label">Билет 28 · Данные и восстановление</div>
+ <h2>Плюсы и минусы онлайн-синхронизации как способа резервирования</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Под on-line sync обычно понимают постоянную передачу изменений на вторую работающую копию. Такая реплика помогает быстро пережить отказ сервера. Для возврата к состоянию до ошибочного изменения нужны сохранённые версии данных. Одна постоянно обновляемая реплика этой задачи не решает.</div>
+  <h3>Как это работает</h3>
+  <p>Важно различать два вопроса. Изменения могут передаваться непрерывно, но момент подтверждения записи зависит от режима. При асинхронной передаче ведущий вправе ответить клиенту до получения данных репликой. Если ведущий сразу потерян, последние записи могут пропасть.</p>
+<p>При обычной синхронной записи PostgreSQL ждёт, пока требуемая реплика подтвердит сохранение записи журнала на диске. Так снижается риск потери подтверждённых операций при единичном отказе. За это платят временем ожидания сети и второго диска. В строгом режиме отсутствие подходящей реплики может остановить подтверждение новых записей.</p>
+<p>Реплика быстро повторяет и полезные изменения, и ошибочные удаления. Общий диск или питание создают ещё один риск. Поэтому сохраняют независимые копии за разные даты, по возможности архив журналов и регулярно проверяют восстановление.</p>
+  <div class="example"><strong>Пример</strong><p>В 10:00 бухгалтер случайно удалил запись о расходе. В 10:01 резервный сервер уже применил удаление. Переключение покажет тот же пустой список. Понадобится восстановить более раннее состояние отдельно и найти пропавшую запись.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В ha/postgres/patroni.yml включён synchronous_mode. Строгий режим не задан. Когда реплика недоступна, Patroni может разрешить работу единственного ведущего без синхронного подтверждения. Дополнительно ./check/backup.sh создаёт отдельный дамп finance. Обе машины базы и дамп зависят от одного ноутбука.</p>
+   <a href="frontend/architecture.html#hw5/standby" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Когда цель потери нуля подтверждённых записей реалистична на стенде?</summary><p>При одиночном отказе ведущего, когда обязательная синхронная реплика исправна и уже сохранила эти записи. Для потери всего ноутбука такой гарантии нет.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.postgresql.org/docs/16/warm-standby.html" target="_blank" rel="noopener noreferrer">PostgreSQL · Синхронная репликация ↗</a><a href="https://patroni.readthedocs.io/en/latest/replication_modes.html" target="_blank" rel="noopener noreferrer">Patroni · Режимы репликации ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="29">
+ <div class="label">Билет 29 · Данные и восстановление</div>
+ <h2>Способы распределения нагрузки на базу данных</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Сначала выясняют, что перегружает базу — чтение, запись, длинные отчёты или избыток подключений. Чтение можно распределить по репликам или частично обслуживать из кэша. Записи можно разделить по разным хранилищам. Для каждого варианта нужно понимать, насколько свежий ответ требуется пользователю.</div>
+  <h3>Как это работает</h3>
+  <p>В схеме с одним ведущим узлом изменения отправляют ему. Запросы, для которых допустимы слегка устаревшие данные, можно направлять на читаемые реплики. Реплика может уже получить запись журнала, но ещё не применить изменение. Для немедленного просмотра созданной покупки проще читать с ведущего.</p>
+<p>Кэш сохраняет готовый результат для повторного чтения. После изменения исходных данных соответствующую копию удаляют или обновляют. Ограничение срока жизни помогает сократить период показа устаревших данных.</p>
+<p>Долгие отчёты можно выполнять на отдельной аналитической копии. Для распределения записи применяют шардирование по ключу. Пул соединений повторно использует открытые подключения и сдерживает число одновременных запросов к базе. Он сам по себе не распределяет строки между узлами.</p>
+  <div class="example"><strong>Пример</strong><p>Страницу со списком товаров открывают 100 раз за секунду. Если 90 запросов получили сохранённый список из кэша, к базе за списком дошли десять. Для проверки наличия последней единицы товара при оплате нужно учитывать актуальные данные.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В app/api.py функция db() указывает два адреса PostgreSQL и параметр target_session_attrs=&#x27;read-write&#x27;. Даже чтение идёт на доступный ведущий. Функция history() хранит список в Redis 15 секунд и возвращает X-Cache со значением HIT или MISS. Проверка роли пользователя по-прежнему обращается к PostgreSQL.</p>
+   <a href="frontend/architecture.html#hw3/driver" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Почему нельзя просто распределять запросы на запись между pg10 и pg11 по очереди?</summary><p>В текущей паре только один узел принимает запись. Резервный находится в режиме восстановления и не выполнит обычный INSERT.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.postgresql.org/docs/16/hot-standby.html" target="_blank" rel="noopener noreferrer">PostgreSQL · Чтение с резервного узла ↗</a><a href="https://www.postgresql.org/docs/16/libpq-connect.html" target="_blank" rel="noopener noreferrer">PostgreSQL · Выбор узла для подключения ↗</a></div>
+ </div>
+</article>
+<article data-status="теория" data-number="30">
+ <div class="label">Билет 30 · Данные и восстановление</div>
+ <h2>Высокая доступность и аварийное восстановление (DR)</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>DR (Disaster Recovery) — подготовка к восстановлению системы после серьёзной аварии, например потери целого центра обработки данных. Резервная площадка и заранее проверенная процедура переключения сокращают простой. Вместе с локальной высокой доступностью, или HA (High Availability), это помогает переживать аварии разного масштаба.</div>
+  <h3>Как это работает</h3>
+  <p>Для отказа одного сервера может хватить соседней реплики. При исчезновении всей площадки резерв должен оставаться доступен. Для этого выбирают другую площадку с независимым питанием и связью. Заранее готовят данные, вычислительные ресурсы, сеть, доступы и способ направить туда запросы.</p>
+<p>Холодный резерв требует развернуть сервис и восстановить копии. Тёплый уже работает в уменьшенном составе, его нужно расширить. Горячий готов принять расчётную нагрузку. Чем выше готовность, тем обычно дороже содержание и меньше время запуска.</p>
+<p>Перевод обслуживания на резерв называют failover. Перед переключением нужно исключить одновременную независимую запись в старую и новую базы. После проверки данных перенаправляют клиентов и проводят контрольную операцию. Для возврата, failback, сначала синхронизируют изменения, сделанные во время работы резерва.</p>
+  <div class="example"><strong>Пример</strong><p>В здании пропало питание на сутки. Вторая стойка в той же серверной тоже остановилась. Если в другом городе есть подготовленная площадка, туда можно перенести обслуживание. При копировании с задержкой всё равно нужно выяснить, какие последние операции успели попасть на неё.</p></div>
+  <div class="project"><strong>Копилка · Только теория</strong><p>В Копилке ./check/ha.sh проверяет отказ отдельных контейнеров PostgreSQL и RabbitMQ на одном ноутбуке. Архив ./check/backup.sh лежит там же. Для DR понадобились бы как минимум независимая копия вне ноутбука, другая машина и проверенная процедура запуска на ней.</p>
+   <a href="frontend/architecture.html#hw5/limits" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Обещает ли горячий резерв нулевую потерю данных?</summary><p>Нет. Готовность принять нагрузку говорит о скорости восстановления. Сохранность последних операций зависит от способа передачи и подтверждения данных.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp02.html" target="_blank" rel="noopener noreferrer">AWS · Стратегии аварийного восстановления ↗</a><a href="https://learn.microsoft.com/en-us/azure/reliability/concept-failover-failback" target="_blank" rel="noopener noreferrer">Microsoft · Переключение и возврат ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="31">
+ <div class="label">Билет 31 · Данные и восстановление</div>
+ <h2>Требования к аварийному восстановлению</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Требования к DR (Disaster Recovery) определяют, от каких аварий мы защищаемся, какие услуги восстанавливаем первыми, сколько времени и данных допустимо потерять. Затем выбирают независимый резерв, назначают ответственных и проверяют план на практике. Критерий успеха — пользователь снова может выполнить нужное действие с корректными данными.</div>
+  <h3>Как это работает</h3>
+  <p>Сначала описывают сценарии. Для поломки сервера и для потери площадки понадобятся разные ресурсы. Для каждой важной функции назначают RTO, допустимое время простоя, и RPO, допустимый интервал потери данных. Отдельно указывают минимальную производительность в аварийном режиме.</p>
+<p>Далее составляют список зависимостей. Приложению могут понадобиться сеть, адреса сервисов, сертификаты, пароли, база и очередь. Для них предусматривают независимые ресурсы, порядок запуска и защищённый доступ даже при отказе основной площадки.</p>
+<p>В плане указывают, кто объявляет аварию, кто принимает решение о переключении и как уведомляют пользователей. Нужно исключить конфликтующие записи, проверить результат на резерве и описать безопасный возврат. На учениях измеряют полный путь от отказа до успешной операции. После изменения системы план обновляют.</p>
+  <div class="example"><strong>Пример</strong><p>По условиям магазина за 30 минут должны заработать продажи. Отчётность можно вернуть через сутки. Если кассовая программа стартовала за 10 минут, а вход сотрудников наладили только через 45, требование по продажам нарушено на 15 минут.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В Копилке есть порядок запуска в lab, цели в README.md и пробное восстановление через ./check/backup.sh. Для потери всего ноутбука потребовались бы внешние копии, новый хост, восстановление настроек и отдельный контрольный вход с записью покупки. Такого испытания в docs/results.txt нет.</p>
+   <a href="frontend/architecture.html#hw5-backup/restore" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Почему проверяют и возврат на исходную площадку?</summary><p>Пока работал резерв, на нём появились новые записи. Если вернуть пользователей на старую копию без синхронизации, эти записи для них исчезнут.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp01.html" target="_blank" rel="noopener noreferrer">AWS · Постановка целей DR ↗</a><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13-bp03.html" target="_blank" rel="noopener noreferrer">AWS · Учения по восстановлению ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="32">
+ <div class="label">Билет 32 · Нагрузка и доступность</div>
+ <h2>Схемы active/passive и active/active</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>В схеме active/passive основную функцию в обычное время выполняет один узел, второй готовится заменить его. В active/active несколько узлов одновременно обслуживают реальную нагрузку. Выбор зависит от того, можно ли безопасно выполнять работу параллельно, как быстро нужно восстановиться и сколько мощности доступно при отказе.</div>
+  <h3>Как это работает</h3>
+  <p>В active/passive резерв может всё время получать изменения и быть готовым к работе. При отказе нужно убедиться, что прежний ведущий больше не изменяет данные, повысить резервный узел и перевести на него клиентов. Так легче определить, чьи данные считать правильными. Время переключения может быть заметным.</p>
+<p>В active/active балансировщик делит запросы между работающими экземплярами. Неисправный узел выводят из ротации. Остальные уже принимают трафик. Важно, чтобы у них хватало свободных ресурсов и чтобы пользовательский сеанс не зависел от памяти одной машины.</p>
+<p>Схему называют применительно к конкретной функции. Распределять входящие запросы к сайту между несколькими серверами сравнительно просто. Одновременно менять один остаток в независимых копиях базы сложнее, поскольку придётся согласовывать изменения.</p>
+  <div class="example"><strong>Пример</strong><p>Есть два сервера по 100 запросов в секунду. При обычной нагрузке 140 каждый справляется со своими 70. После отказа одного оставшемуся не хватит мощности на 40 запросов в секунду. Нужен запас, даже если схема active/active.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В ha/http.cfg оба пода API участвуют в roundrobin, это active/active. В app/api.py два адреса PostgreSQL проверяются на возможность записи. Для записи действует active/passive. Команда ./lab primary показывает текущего ведущего, который может поменяться после отказа.</p>
+   <a href="frontend/architecture.html#hw6/rr" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Если резервная база всё время получает данные, почему её называют пассивной?</summary><p>Роль оценивают по обслуживанию выбранной функции. Реплика применяет журнал изменений, но обычную клиентскую запись в этой паре принимает только ведущий.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://learn.microsoft.com/en-us/azure/reliability/concept-failover-failback" target="_blank" rel="noopener noreferrer">Microsoft · Режимы работы резерва ↗</a><a href="https://learn.microsoft.com/en-us/azure/well-architected/reliability/redundancy" target="_blank" rel="noopener noreferrer">Microsoft · Запас мощности ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="33">
+ <div class="label">Билет 33 · Нагрузка и доступность</div>
+ <h2>Балансировка на прикладном уровне L7</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>L7 означает седьмой, прикладной уровень сетевой модели OSI. Балансировщик этого уровня понимает протокол приложения, например HTTP. Он может выбрать группу серверов по имени сайта, пути, методу или заголовку запроса, а затем выбрать конкретный исправный экземпляр внутри группы.</div>
+  <h3>Как это работает</h3>
+  <p>Сравним с L4, транспортным уровнем. Там для обычного распределения TCP-соединений достаточно сетевых адресов, портов и сведений о соединении. По этим признакам нельзя отличить запрос истории операций от запроса картинки на том же сайте.</p>
+<p>Чтобы прочитать путь внутри HTTPS, балансировщик или предшествующий ему доверенный узел должен завершить защищённое соединение TLS. Для следующего участка можно установить новое защищённое соединение. Если зашифрованные данные просто пересылаются дальше, HTTP-путь на этом участке скрыт.</p>
+<p>Разбор HTTP позволяет направлять разные запросы одного клиентского соединения к разным исполнителям, вести журнал по маршрутам и добавлять заголовки. За гибкость приходится платить вычислительными ресурсами и сопровождать правила.</p>
+  <div class="example"><strong>Пример</strong><p>На одном домене путь /images/ ведёт к серверам картинок, а /orders/ — к обработчикам заказов. В группу заказов входят три одинаковых сервера. Выбор группы отвечает на вопрос «кто умеет выполнять заказ», выбор экземпляра — «кто выполнит этот заказ сейчас».</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В frontend/nginx.conf NGINX завершает TLS и разделяет статические файлы и запросы к API. В ha/http.cfg HAProxy работает в mode http, чередует pod21 и pod22 и добавляет X-Backend. В check/load.py заголовок сравнивают с X-Pod от самого приложения.</p>
+   <a href="frontend/architecture.html#hw6/ha" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Если проверка доступности использует TCP, остаётся ли сама балансировка на L7?</summary><p>Да. Способ проверки сервера и уровень обработки пользовательского запроса выбираются отдельно. В Копилке TCP-проверка сочетается с HTTP-балансировкой.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.haproxy.com/glossary/what-is-layer-7-load-balancing" target="_blank" rel="noopener noreferrer">HAProxy · Балансировка на L7 ↗</a><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/rule-condition-types.html" target="_blank" rel="noopener noreferrer">AWS · Условия маршрутизации HTTP ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="34">
+ <div class="label">Билет 34 · Нагрузка и доступность</div>
+ <h2>Как работают проверки здоровья (health checks)</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Health check — проверка работоспособности экземпляра. Она позволяет решить, стоит ли направлять к нему новые запросы. Активная проверка сама обращается к серверу через заданные интервалы. Пассивная наблюдает за тем, как сервер отвечает реальным клиентам.</div>
+  <h3>Как это работает</h3>
+  <p>Глубина проверки зависит от цели. TCP-проверка узнаёт, открылось ли соединение с портом. HTTP-проверка может дополнительно проверить статус ответа и его содержание. Сервер способен принимать соединения, но возвращать ошибку при каждом обращении к базе.</p>
+<p>Задают интервал между попытками, предельное время ожидания и пороги отказа и возврата. В HAProxy параметр fall отвечает за число последовательных неудач до исключения, rise — за число успехов для возврата. Так одиночный сбой реже приводит к ненужному переключению.</p>
+<p>Полезно различать живость и готовность. Живость показывает, работает ли процесс. Готовность означает, что он уже способен обслужить запрос. Тяжёлый тест на каждую проверку создаст лишнюю нагрузку. Зависимость теста от общего ресурса может привести к одновременному исключению всех серверов.</p>
+  <div class="example"><strong>Пример</strong><p>Проверку запускают каждые две секунды. При пороге три неудачи одиночная задержка сервер не выключит. Если ошибки получены на второй, четвёртой и шестой секундах, после третьей попытки сервер исключат. Два следующих успешных ответа вернут его при пороге возврата два.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В ha/http.cfg включены option tcp-check и check у обоих серверов. Это проверка порта 5000. В ./lab primary отдельно проверяется HTTP-адрес /primary у Patroni на порту 8008. Так определяется роль узла PostgreSQL.</p>
+   <a href="frontend/architecture.html#hw6/health" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Поможет ли просто заменить проверку порта на GET /api и считать базу проверенной?</summary><p>Нет. В app/api.py приветствие возвращается без запроса к БД. Оно проверяет способность Flask ответить, но не чтение или запись покупки.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.haproxy.com/documentation/haproxy-configuration-tutorials/reliability/health-checks/" target="_blank" rel="noopener noreferrer">HAProxy · Активные и пассивные проверки ↗</a><a href="https://kubernetes.io/docs/concepts/workloads/pods/probes/" target="_blank" rel="noopener noreferrer">Kubernetes · Живость и готовность ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="35">
+ <div class="label">Билет 35 · Нагрузка и доступность</div>
+ <h2>Как вывести неисправный узел из ротации и сохранить запросы пользователей</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Проверки помогают отвести новые запросы от неисправного узла. Абсолютную сохранность уже отправленных запросов они не гарантируют. При плановом обслуживании узел можно сначала исключить из распределения, дать ему закончить начатую работу и только потом остановить. При внезапном отказе нужны дополнительные меры.</div>
+  <h3>Как это работает</h3>
+  <p>Балансировщик замечает заданное число неудачных проб и перестаёт выбирать сервер. Новые обращения распределяются по доступным экземплярам. После нескольких успешных проб восстановленный сервер возвращают в работу. Между поломкой и обнаружением остаётся промежуток, в который часть запросов ещё попадёт на неисправный узел.</p>
+<p>При плановой замене сначала проверяют запас мощности. Узел объявляют неготовым, ждут обновления маршрутов и завершения текущих запросов в пределах установленного срока. Такой режим завершения оставшихся запросов называют draining. Затем процесс можно остановить.</p>
+<p>При резком обрыве соединения клиент может не знать, успел ли сервер выполнить действие. Повтор безопасен для чтения. Для создания покупки нужен способ распознать уже выполненный запрос. Например, клиент присылает уникальный ключ операции, а сервер сохраняет его вместе с результатом и при повторе возвращает прежний ответ.</p>
+  <div class="example"><strong>Пример</strong><p>Сервер успел сохранить расход 125 ₽ и выключился до отправки ответа. Пользователь видит ошибку. Если вслепую повторить создание покупки на втором сервере, в журнале могут появиться два расхода и суммарно 250 ₽.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В ha/http.cfg есть проверка обоих подов. В app/api.py создание операции через POST не использует клиентский ключ повторного запроса. Таблица outbox сохраняет событие после записи и не устраняет повтор самой покупки. ./lab deploy заменяет оба пода с возможной паузой.</p>
+   <a href="frontend/architecture.html#hw6/health" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Почему балансировщик не может просто перенести уже начатую обработку соседу?</summary><p>Сосед не знает, какие шаги прежний сервер успел выполнить и что уже зафиксировано в базе. Нужна проверка результата операции.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html" target="_blank" rel="noopener noreferrer">AWS · Завершение текущих запросов ↗</a><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2" target="_blank" rel="noopener noreferrer">RFC 9110 · Когда допустим повтор запроса ↗</a></div>
+ </div>
+</article>
+<article data-status="теория" data-number="36">
+ <div class="label">Билет 36 · Нагрузка и доступность</div>
+ <h2>Балансировка в Kubernetes</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>В Kubernetes экземпляры приложения работают в подах (Pod). При замене пода его сетевой адрес может измениться. Объект Service даёт клиентам постоянное имя и, в типичной конфигурации, виртуальный адрес. Новые соединения распределяются между готовыми подами за этим адресом.</div>
+  <h3>Как это работает</h3>
+  <p>Подам присваивают метки, например app=payments. В Service задают условие отбора по этим меткам, входной порт и порт приложения. Контроллер находит подходящие поды и обновляет объекты EndpointSlice со списком адресов, портов и признаком готовности.</p>
+<p>На узлах кластера kube-proxy или другой сетевой компонент настраивает пересылку трафика по этим сведениям. Если проверка готовности readinessProbe не проходит, под обычно перестаёт получать новые соединения после обновления правил. Уже открытое соединение автоматически на другой под не переносится.</p>
+<p>Для внешнего доступа можно использовать Service типа LoadBalancer при наличии соответствующего провайдера. Для правил по имени сайта и пути HTTP используют, например, Gateway API с установленным контроллером. Количеством копий приложения управляют отдельно.</p>
+  <div class="example"><strong>Пример</strong><p>Три пода обслуживают каталог. Один обновляется, новый ещё загружает данные. Пока он не готов, клиенты по прежнему имени получают ответы от оставшихся двух. Когда третий станет готов, его включат в распределение.</p></div>
+  <div class="project"><strong>Копилка · Только теория</strong><p>Новая Копилка использует поды Podman. В lab создаются pod21 и pod22 с постоянными адресами. В ha/http.cfg эти адреса явно перечислены для HAProxy. Название «под» здесь не означает, что запущен кластер Kubernetes. Объектов Service и EndpointSlice в текущей версии нет.</p>
+   <a href="frontend/architecture.html#hw2/pod21" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Почему три пода могут получить разное количество HTTP-запросов?</summary><p>Через одно длительное TCP-соединение могут пройти сотни запросов к одному поду. Балансировка отдельных соединений не обязана делить каждый следующий запрос поровну.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://kubernetes.io/docs/concepts/services-networking/service/" target="_blank" rel="noopener noreferrer">Kubernetes · Service ↗</a><a href="https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/" target="_blank" rel="noopener noreferrer">Kubernetes · EndpointSlice и готовность ↗</a></div>
+ </div>
+</article>
+<article data-status="теория" data-number="37">
+ <div class="label">Билет 37 · Нагрузка и доступность</div>
+ <h2>Распределение ресурсов, автомасштабирование и шардирование</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Автомасштабирование меняет объём выделенных ресурсов вслед за нагрузкой. Шардирование делит данные и связанную с ними работу между частями. Механизмы можно сочетать. Например, при росте числа клиентов автоматически добавить обработчики, а журнал каждой семьи хранить на определённом сервере.</div>
+  <h3>Как это работает</h3>
+  <p>Горизонтальное масштабирование меняет число экземпляров. Вертикальное меняет объём процессора или памяти одного экземпляра. Выбирают показатель, который отражает перегрузку, например загрузку процессора или длину очереди. Затем задают целевое значение и пределы изменения ресурсов.</p>
+<p>Контроллер периодически сравнивает измерение с целью. Новому экземпляру нужно время на запуск. Слишком быстрое уменьшение числа копий может вызвать повторную перегрузку. Поэтому применяют ограничения скорости и период наблюдения перед сокращением.</p>
+<p>При шардировании для записи выбирают хранилище по ключу, например по номеру семьи. Добавление пустого сервера не переносит на него старые строки. Нужен план перемещения данных и изменения маршрутов. Если на один ключ приходится половина запросов, один сервер может перегрузиться даже при равном количестве строк на каждом.</p>
+  <div class="example"><strong>Пример</strong><p>Упрощённая формула HPA (Horizontal Pod Autoscaler) в Kubernetes даёт число подов, равное текущему количеству, умноженному на отношение показателя к цели, с округлением вверх. При двух подах, средней загрузке 80 % и цели 50 % получаем 2 × 80 / 50 = 3,2. Потребуется четыре пода, если нет других ограничений.</p></div>
+  <div class="project"><strong>Копилка · Только теория</strong><p>В lab запускаются ровно два пода API. В ha/http.cfg maxconn 12 ограничивает одновременные соединения с каждым подом. Это ограничение не создаёт третий под. В app/schema.sql журнал общий, шардирования нет.</p>
+   <a href="frontend/architecture.html#hw6/limit" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Что произойдёт, если добавить API при уже перегруженной базе?</summary><p>Запросов к базе может стать ещё больше. Сначала нужно найти ограничивающий ресурс и проверить, снизит ли именно его нагрузку выбранное изменение.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/" target="_blank" rel="noopener noreferrer">Kubernetes · Алгоритм HPA ↗</a><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding" target="_blank" rel="noopener noreferrer">Microsoft · Разделение данных ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="38">
+ <div class="label">Билет 38 · Управление доступом и WAF</div>
+ <h2>Модели доступа ACL и RBAC</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>ACL (Access Control List) — список правил доступа к ресурсу. В нём указывают, кто и какие действия может выполнить. RBAC (Role-Based Access Control) связывает разрешения с ролями, а пользователей с этими ролями. Оба механизма можно применить последовательно к одному запросу.</div>
+  <h3>Как это работает</h3>
+  <p>Для ACL сначала называют защищаемый объект. Например, для сетевого входа разрешают соединения с указанных адресов на конкретный порт. Для файла можно перечислить пользователей, которым разрешено чтение. Важно понимать порядок проверки правил и решение при отсутствии совпадений.</p>
+<p>В RBAC описывают рабочие обязанности. Читателю достаточно просмотра, редактору добавляют создание и правку, администратору доверяют управление пользователями. Чтобы выдать одинаковые права десяти новым редакторам, каждому назначают готовую роль.</p>
+<p>Проверка личности называется аутентификацией. Решение о допустимости конкретного действия — авторизацией. Разрешённый сетевой адрес не устанавливает личность человека. Даже после успешного входа сервер должен проверять каждое действие, включая запросы, отправленные напрямую без кнопок интерфейса.</p>
+  <div class="example"><strong>Пример</strong><p>На входе в библиотеку проверяют, есть ли фамилия в списке приглашённых. Внутри читатель может взять книгу, а сотрудник ещё и списать испорченный экземпляр. Пропуск через вход и право на списание проверяются отдельно.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В frontend/nginx.conf блок geo определяет разрешённые адреса. В app/firewall.sh вход на порт API 5000 разрешён от HAProxy. В app/api.py функция authorize() читает текущую роль из PostgreSQL. Проверка python3 check/web.py access показывает, что читатель видит историю и получает 403 при запросе списка пользователей.</p>
+   <a href="frontend/architecture.html#hw7/acl" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Что означают 401 и 403 на примере журнала?</summary><p>При обращении к истории без действующего сеанса API вернёт 401. Если сеанс читателя действителен, но он запрашивает управление пользователями, API откажет с 403.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://csrc.nist.gov/glossary/term/access_control_list" target="_blank" rel="noopener noreferrer">NIST · Список контроля доступа ↗</a><a href="https://csrc.nist.gov/projects/role-based-access-control" target="_blank" rel="noopener noreferrer">NIST · Ролевая модель ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="39">
+ <div class="label">Билет 39 · Управление доступом и WAF</div>
+ <h2>TLS и взаимная аутентификация mTLS</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>TLS (Transport Layer Security) защищает передаваемые данные от чтения и незаметного изменения. В обычном HTTPS клиент проверяет сертификат сервера и убеждается, что общается с нужным сайтом. В mTLS (mutual TLS) проверка взаимна. Сервер также требует подтверждения личности клиента по сертификату.</div>
+  <h3>Как это работает</h3>
+  <p>При установке соединения стороны согласуют параметры защиты и получают общие ключи сеанса. В типичном соединении TLS 1.3 с сертификатами сервер отправляет сертификат и доказывает владение соответствующим закрытым ключом. Сам закрытый ключ по сети не передают.</p>
+<p>Клиент проверяет, доверяет ли он издателю, действует ли сертификат и соответствует ли адрес назначения имени или IP-адресу в сертификате. Дальше данные шифруются ключами сеанса и проверяются на целостность.</p>
+<p>При взаимной проверке сервер запрашивает клиентский сертификат, проверяет доверие к нему и доказательство владения ключом. После этого отдельное правило определяет разрешённые действия клиента. Для эксплуатации нужны безопасное хранение ключей, своевременный выпуск новых сертификатов и процедура прекращения доверия к старым.</p>
+  <div class="example"><strong>Пример</strong><p>Склад открывает зашифрованное соединение с сервисом заказов. Сертификат подтверждает, что это действительно сервис заказов. При mTLS сам сервис заказов также проверяет, что к нему пришёл склад. По правилам складу можно разрешить чтение заказа и запретить возврат денег.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В frontend/nginx.conf включены TLS 1.2 и 1.3. Команда ./lab tls обновляет самоподписанный сертификат и его закрытый ключ. Проверки в check/web.py доверяют конкретному cert.pem. В README.md описано удаление старого доверия у клиентов. Клиентские сертификаты не требуются. Участок NGINX → HAProxy работает по HTTP.</p>
+   <a href="frontend/architecture.html#hw7-tls/tls" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Заменяет ли mTLS роли людей в Копилке?</summary><p>Нет. Сертификат может подтверждать личность программы. Решение о том, вправе ли конкретный пользователь удалить расход, остаётся за приложением.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.rfc-editor.org/rfc/rfc8446.html" target="_blank" rel="noopener noreferrer">RFC 8446 · TLS 1.3 ↗</a><a href="https://nginx.org/en/docs/http/ngx_http_ssl_module.html" target="_blank" rel="noopener noreferrer">NGINX · Проверка клиентских сертификатов ↗</a></div>
+ </div>
+</article>
+<article data-status="теория" data-number="40">
+ <div class="label">Билет 40 · Управление доступом и WAF</div>
+ <h2>Защита с помощью Istio, Linkerd и Consul Connect</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Istio, Linkerd и Consul Connect помогают управлять защищённым обменом между сервисами. Такой инфраструктурный слой называют service mesh, или сервисной сеткой. Он позволяет выдать службам удостоверения, защищать соединения взаимным TLS и применять централизованные правила доступа.</div>
+  <h3>Как это работает</h3>
+  <p>Управляющая часть распространяет настройки и организует выдачу сертификатов. Компоненты, через которые проходит трафик, проверяют собеседника и применяют правила. Часто рядом с приложением запускают небольшой прокси, который выполняет эту работу. Возможны и другие варианты размещения.</p>
+<p>В Istio правило PeerAuthentication задаёт требование взаимного TLS, а AuthorizationPolicy определяет разрешённых отправителей и действия. Linkerd автоматически применяет взаимный TLS к TCP-соединениям между подами, чей трафик проходит через его прокси. Приём запросов извне сетки регулируют отдельно.</p>
+<p>В Consul Connect правила связи называют intentions. Например, можно разрешить одному сервису обращаться к другому. Для поддерживаемых протоколов доступны и условия по HTTP-запросу. Во всех трёх случаях нужно проверить, что нужный трафик действительно проходит через механизм защиты. Сетка добавляет нагрузку и требует обслуживания сертификатов и правил.</p>
+  <div class="example"><strong>Пример</strong><p>Сервис заказов должен обращаться к оплате, сервис отчётов — только читать готовые сводки. Даже если у отчётов сменится IP-адрес, правило по подтверждённому имени сервиса по-прежнему может запрещать ему вызов оплаты.</p></div>
+  <div class="project"><strong>Копилка · Только теория</strong><p>В Копилке сервисной сетки нет. Правила app/firewall.sh различают адреса и порты. Трафик к API приходит от HAProxy. На внешнем входе TLS завершает NGINX. В варианте с сеткой можно было бы дополнительно проверять удостоверение HAProxy при соединении с API.</p>
+   <a href="frontend/architecture.html#hw4-net" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Почему наличия шифрования между сервисами недостаточно?</summary><p>Шифрование скрывает содержимое. После проверки личности всё равно требуется решение, разрешено ли этому сервису выполнять конкретное действие.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://istio.io/latest/docs/concepts/security/" target="_blank" rel="noopener noreferrer">Istio · Защита и правила доступа ↗</a><a href="https://developer.hashicorp.com/consul/docs/secure-mesh/intention" target="_blank" rel="noopener noreferrer">Consul · Правила intentions ↗</a><a href="https://linkerd.io/docs/features/automatic-mtls/" target="_blank" rel="noopener noreferrer">Linkerd · Автоматический mTLS ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="41">
+ <div class="label">Билет 41 · Управление доступом и WAF</div>
+ <h2>Отказ в обслуживании, DoS-атака и DDoS-атака</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>DoS (Denial of Service) означает отказ в обслуживании. Законный пользователь не может получить нужную услугу вовремя. Когда кто-то намеренно добивается такого результата, говорят о DoS-атаке. Если в ней участвует множество распределённых по сети устройств, это DDoS (Distributed Denial of Service).</div>
+  <h3>Как это работает</h3>
+  <p>Доступность оценивают с точки зрения человека. Магазин может открывать главную страницу, но если покупка подтверждается через час вместо нескольких секунд, важнейшая функция фактически недоступна.</p>
+<p>У любой системы ресурсы ограничены. Сеть может передать лишь определённый объём данных в секунду, сервер одновременно обслуживает ограниченное число соединений, у базы есть предел скорости обработки. Когда работы приходит больше, чем успевают выполнить, растёт очередь. Часть клиентов перестаёт ждать.</p>
+<p>Внезапная популярность, ошибка программы и преднамеренная перегрузка могут выглядеть одинаково. Для вывода о причине проверяют историю нагрузки, доступность разных функций, распределение источников и время изменений в системе.</p>
+  <div class="example"><strong>Пример</strong><p>У касс стадиона собралась толпа, зрители не успевают купить билеты до матча. Возможно, начались продажи и все пришли одновременно. Возможно, группа людей умышленно мешает кассирам обслуживать зрителей. Видимый результат одинаков, но лишь во втором случае речь об атаке.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В «Копилке» frontend/waf.js ограничивает частоту запросов. В docs/results.txt есть ответ 429 после исчерпания квоты. Он показывает срабатывание правила. Даже один студент, обновляя страницу, может получить такой ответ. Распределённую атаку на стенде не проводили.</p>
+   <a href="frontend/architecture.html#hw8/rate" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Если сайт отвечает 429, значит ли это, что он уже недоступен всем?</summary><p>Нет. Один клиент мог исчерпать свою квоту, пока остальные по-прежнему получают услугу. Для оценки доступности нужны результаты обычных пользовательских действий и их длительность.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://csrc.nist.gov/glossary/term/denial_of_service" target="_blank" rel="noopener noreferrer">NIST · определение отказа в обслуживании ↗</a><a href="https://csrc.nist.gov/glossary/term/distributed_denial_of_service" target="_blank" rel="noopener noreferrer">NIST · распределённый отказ в обслуживании ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="42">
+ <div class="label">Билет 42 · Управление доступом и WAF</div>
+ <h2>Методы защиты от DDoS-атак</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Защита от распределённой атаки на доступность (DDoS) должна сберечь ресурсы для обычных пользователей. Часть трафика отсеивают до входа в свою сеть, часть запросов обслуживают из кэша, а внутри приложения ограничивают объём работы и следят за качеством обслуживания.</div>
+  <h3>Как это работает</h3>
+  <p>Сначала определяют, что обязательно должно работать и какая нагрузка для этого обычна. Для сайта продаж важнее сохранить оформление заказа, чем пересчитывать рекомендации при каждом открытии страницы.</p>
+<p>Если исчерпана пропускная способность канала, фильтровать трафик нужно выше по сети, у провайдера или в службе очистки. CDN (Content Delivery Network, сеть доставки контента) хранит копии публичных файлов ближе к посетителям. До исходного сервера доходит меньше запросов.</p>
+<p>На входе применяют правила веб-фильтра, квоты и ограничения размера запросов. Внутри задают предел параллельной работы и времени ожидания. Дополнительные экземпляры приложения полезны, пока общие ресурсы выдерживают нагрузку. Нужно следить и за ошибочными блокировками клиентов.</p>
+  <div class="example"><strong>Пример</strong><p>У школьников в классе может быть один внешний сетевой адрес. Строгая квота на адрес затронет сразу весь класс. Для вошедших пользователей полезно дополнительно учитывать отдельные учётные записи.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В frontend/waf.js действует квота на адрес. В frontend/nginx.conf тело запроса ограничено 16 КиБ. В ha/http.cfg HAProxy распределяет HTTP-запросы между двумя подами и ограничивает одновременные соединения с каждым до 12. Защиты у оператора связи, CDN и автоматического масштабирования на стенде нет.</p>
+   <a href="frontend/architecture.html#hw8/slots" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Почему нельзя просто добавить ещё десять серверов?</summary><p>Все они могут зависеть от одной перегруженной базы или одного сетевого канала. Добавление серверов поможет только при нехватке мощности именно на этом участке.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">OWASP · защита от отказа в обслуживании ↗</a><a href="https://aws.amazon.com/shield/ddos-attack-protection/" target="_blank" rel="noopener noreferrer">AWS · эшелоны защиты от DDoS ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="43">
+ <div class="label">Билет 43 · Управление доступом и WAF</div>
+ <h2>Межсетевой экран веб-приложений (WAF)</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>WAF (Web Application Firewall) — межсетевой экран для веб-приложений. Он разбирает запросы протокола HTTP и по правилам решает, пропустить запрос к приложению, отклонить его или записать событие для анализа.</div>
+  <h3>Как это работает</h3>
+  <p>Сетевой фильтр может разрешить соединение с определённым адресом и портом. WAF понимает, к какому пути обращается клиент, каким методом, с какими заголовками и, если настроен разбор, с какими данными. Это прикладной уровень L7.</p>
+<p>При защищённом соединении HTTPS для проверки содержимого нужно расшифровать запрос в доверенной точке. Часто это делает входной сервер. Затем фильтр проверяет допустимые действия и признаки запрещённых запросов. Разрешённый запрос идёт дальше.</p>
+<p>Правила нужно сверять с реальным поведением приложения. Слишком широкое разрешение пропустит лишнее, слишком узкое заблокирует обычных пользователей. Проверка роли пользователя и корректности суммы остаётся обязанностью самого приложения.</p>
+  <div class="example"><strong>Пример</strong><p>В приёмную может войти любой посетитель. Однако сотрудник принимает заявление только на правильном бланке. Даже после приёма заявления ещё предстоит проверить полномочия заявителя.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В frontend/nginx.conf NGINX принимает HTTPS и вызывает frontend/waf.js. Каждый адрес получает десять мест на скользящие 60 секунд. Затем проверяются метод и формат тела. В docs/results.txt видны 405 за метод, 415 за формат, восемь ответов 200 и наконец 429. Заголовок Retry-After подсказывает время ожидания.</p>
+   <a href="frontend/architecture.html#hw8/waf" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Почему получилось только восемь успешных ответов при квоте десять?</summary><p>В этой реализации место резервируется до проверки метода и формата. Первые два отказа уже заняли два места. Каждое место освобождается отдельно спустя 60 секунд.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://owasp.org/www-community/Web_Application_Firewall" target="_blank" rel="noopener noreferrer">OWASP · межсетевой экран веб-приложений ↗</a><a href="https://www.rfc-editor.org/rfc/rfc6585" target="_blank" rel="noopener noreferrer">RFC 6585, § 4 · ответ 429 и Retry-After ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="44">
+ <div class="label">Билет 44 · Технический мониторинг</div>
+ <h2>Цели мониторинга систем</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Мониторинг — регулярное наблюдение за состоянием системы и качеством её работы. Он помогает заметить проблему, оценить влияние на людей, найти причину, проверить восстановление и заранее спланировать запас ресурсов.</div>
+  <h3>Как это работает</h3>
+  <p>Начинают с полезного действия. Для финансового журнала важно, может ли человек войти, добавить покупку и прочитать результат. Запущенный процесс ещё не гарантирует, что это получится.</p>
+<p>Проверка снаружи воспроизводит действие пользователя. Так оценивают симптом. Наблюдение изнутри показывает работу отдельных компонентов и помогает найти объяснение. Например, вход замедлился одновременно с ростом времени ответа базы.</p>
+<p>Для регулярной оценки выбирают показатель и цель. По истории видно, как часто цель нарушается и что изменилось после обновления. Срочное оповещение имеет смысл, когда требуется конкретное действие. Долгосрочный рост лучше изучать на графике и учитывать при планировании.</p>
+  <div class="example"><strong>Пример</strong><p>Клиенты сообщают, что не могут оплатить заказ. Проверка покупки воспроизводит проблему, график указывает время её начала, журнал содержит причину отказа. После исправления нужно ещё раз провести покупку и убедиться, что доля ошибок снизилась.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В «Копилке» check/web.py проверяет пользовательские действия при ручном запуске. Prometheus собирает метрики постоянно, а monitor/home.json задаёт графики Grafana. В опыте check/firewall.sh вход даёт 200, при блокировке базы 503, после снятия запрета снова 200. Это пример проверки результата восстановления.</p>
+   <a href="frontend/architecture.html#hw9/targets" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Можно ли считать систему исправной, если Prometheus показывает up = 1?</summary><p>Это доказывает успешный опрос конкретного источника метрик. Для проверки журнала нужно дополнительно увидеть успешные операции с данными и приемлемое время ответа.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://sre.google/sre-book/monitoring-distributed-systems/" target="_blank" rel="noopener noreferrer">Google SRE · мониторинг распределённых систем ↗</a><a href="https://prometheus.io/docs/concepts/jobs_instances/" target="_blank" rel="noopener noreferrer">Prometheus · источники и показатель up ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="45">
+ <div class="label">Билет 45 · Технический мониторинг</div>
+ <h2>Подсистемы мониторинга</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Подсистема мониторинга — часть системы наблюдения со своей задачей. Обычно выделяют источники данных, сбор и доставку, хранение, обработку, показ результатов и оповещение ответственных. Несколько таких задач может выполнять одна программа.</div>
+  <h3>Как это работает</h3>
+  <p>Источником может быть программа или сама операционная система. Метрика представляет число во времени. Журнал описывает отдельное событие. Трассировка связывает этапы одного запроса в нескольких сервисах, чтобы узнать, где он задержался.</p>
+<p>Сборщик забирает эти сведения сам или принимает их от источников. Хранилище позволяет вернуться к нужному времени. Слой обработки вычисляет показатели, например долю ошибок за последние пять минут, и сравнивает их с условиями правила.</p>
+<p>Графики нужны для изучения ситуации, уведомления привлекают внимание к определённому событию. Нужно наблюдать и за самим сбором данных. Если перестал работать сборщик, пустой график можно ошибочно принять за отсутствие проблем.</p>
+  <div class="example"><strong>Пример</strong><p>В холодильнике датчик измеряет температуру, самописец сохраняет показания, экран показывает историю, а звуковой сигнал привлекает внимание при перегреве. Если датчик отключён, отсутствие новых значений само требует проверки.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В app/events.py сервер на порту 9101 отдаёт метрики Python-процессов. В monitor/prometheus.yml задан опрос раз в 10 секунд. Prometheus также хранит данные, Grafana показывает их. Отдельно monitor/logstash.conf обрабатывает журналы и выделяет сигналы для команды ./lab alerts. Распределённая трассировка и отдельный Alertmanager в проекте не настроены.</p>
+   <a href="frontend/architecture.html#hw9/prom" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Почему для расследования недостаточно одних метрик?</summary><p>График может показать двадцать отказов за минуту. По нему обычно нельзя восстановить точный путь и обстоятельства каждого запроса. Для подробностей ищут подходящие записи в журналах или трассировках.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://prometheus.io/docs/introduction/overview/" target="_blank" rel="noopener noreferrer">Prometheus · компоненты и схема сбора ↗</a><a href="https://opentelemetry.io/docs/concepts/signals/" target="_blank" rel="noopener noreferrer">OpenTelemetry · метрики, журналы и трассировки ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="46">
+ <div class="label">Билет 46 · Технический мониторинг</div>
+ <h2>Хранение данных мониторинга</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Показатели мониторинга часто хранят как временные ряды. Каждый ряд отвечает за одну измеряемую величину с определённым набором признаков. В нём последовательно появляются точки со временем измерения и значением.</div>
+  <h3>Как это работает</h3>
+  <p>Например, для числа ответов сервера важны имя показателя, имя экземпляра и код ответа. Такие признаки называются метками. При смене одного значения метки получается другой ряд. По ним удобно выбирать данные и сравнивать экземпляры.</p>
+<p>База временных рядов записывает новые измерения, объединяет их в блоки на диске и позволяет запросить нужный интервал. В Prometheus свежие изменения дополнительно попадают в журнал предзаписи, который помогает восстановиться после сбоя процесса.</p>
+<p>Место на диске зависит от количества рядов, частоты измерений и срока хранения. Идентификатор каждой покупки в метке создаст огромное количество рядов. Для подробностей отдельного события лучше использовать журнал. Старые измерения можно сворачивать в более крупные интервалы, если такая потеря точности приемлема.</p>
+  <div class="example"><strong>Пример</strong><p>Если датчик сообщает температуру раз в 10 секунд, получится 6 точек в минуту и 8 640 в сутки. Сто постоянно работающих датчиков с одним рядом на каждый дадут 864 000 точек в сутки без пропусков.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В monitor/prometheus.yml задан интервал 10 секунд. В monitor/metrics.sh каталог данных Prometheus находится в томе metrics, срок хранения задан параметром --storage.tsdb.retention.time=1d. В monitor/home.json графики изначально открываются за последние 15 минут. Более ранние данные ещё могут быть доступны.</p>
+   <a href="frontend/architecture.html#hw9/prom" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Если изменить график с 15 минут на неделю, появятся ли данные недельной давности?</summary><p>Только если они ещё хранятся. Выбор периода меняет запрос. Уже удалённые измерения Grafana восстановить не сможет.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://prometheus.io/docs/prometheus/latest/storage/" target="_blank" rel="noopener noreferrer">Prometheus · хранение и срок жизни данных ↗</a><a href="https://prometheus.io/docs/practices/instrumentation/" target="_blank" rel="noopener noreferrer">Prometheus · выбор показателей и меток ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="47">
+ <div class="label">Билет 47 · Технический мониторинг</div>
+ <h2>Агрегация данных мониторинга</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Агрегация — объединение многих измерений в один показатель по выбранному правилу. Можно свести данные за период, объединить несколько серверов или разбить их на группы, например по коду ответа.</div>
+  <h3>Как это работает</h3>
+  <p>Сумма показывает общий объём, максимум находит самый большой результат, минимум помогает заметить отказ хотя бы одного из наблюдаемых экземпляров. Среднее может скрывать редкие долгие ожидания.</p>
+<p>Счётчик запросов растёт с запуска процесса. Чтобы узнать нагрузку, нужен его прирост за время. В Prometheus функция rate оценивает среднюю скорость роста в секунду и учитывает сбросы счётчика. Её применяют к отдельным рядам до суммирования.</p>
+<p>Доли объединяют по исходным числам. Для общего процента ошибок складывают ошибки всех серверов и делят на общее число их запросов. Простой средний процент даст искажённый результат, если объёмы работы различались.</p>
+  <div class="example"><strong>Пример</strong><p>Первый сервер получил 10 запросов и выдал одну ошибку, второй получил 90 запросов и тоже выдал одну ошибку. Общая доля равна 2 из 100, то есть 2 %. Среднее двух процентов, 10 % и примерно 1,11 %, дало бы неверные 5,56 %.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В monitor/home.json выражение sum by(code) (rate(kopilka_requests_total[1m])) сначала вычисляет скорость по каждой серии за минуту, затем складывает результаты двух подов с одинаковым кодом ответа. Если скорости для кода 200 равны 3 и 5, график покажет 8 ответов в секунду.</p>
+   <a href="frontend/architecture.html#hw9-charts/rps" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Можно ли усреднить значения p95 с двух серверов?</summary><p>Обычно нет. Для общей оценки 95-го перцентиля сначала объединяют количества наблюдений по одинаковым границам гистограмм, затем вычисляют перцентиль по общему распределению.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://prometheus.io/docs/prometheus/latest/querying/functions/" target="_blank" rel="noopener noreferrer">Prometheus · функции языка запросов PromQL ↗</a><a href="https://prometheus.io/docs/practices/histograms/" target="_blank" rel="noopener noreferrer">Prometheus · гистограммы и расчёт перцентилей ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="48">
+ <div class="label">Билет 48 · Технический мониторинг</div>
+ <h2>Метрики технического мониторинга</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Технические метрики — числовые показатели работы системы. Для сервиса удобно начать с четырёх сигналов. Сколько поступает работы, как долго ждут клиенты, какая доля операций заканчивается ошибкой и насколько близки ресурсы к исчерпанию.</div>
+  <h3>Как это работает</h3>
+  <p>Нагрузку измеряют, например, запросами в секунду. Задержку измеряют в миллисекундах. Перцентиль p95 — граница времени, в которую укладывается примерно 95 % наблюдений. Так видны задержки, которые трудно заметить по одному среднему.</p>
+<p>Для ошибок заранее определяют, какое действие должно считаться успешным. Ответ 503 при обычном входе указывает на недоступность. Ожидаемый отказ в доступе при проверке прав может говорить о корректной работе защиты.</p>
+<p>Насыщение показывает, насколько ресурс близок к пределу. Если все обработчики заняты и очередь растёт, увеличение нагрузки скоро отразится на пользователях. Дополнительно наблюдают доступность зависимостей, например соединение с базой.</p>
+  <div class="example"><strong>Пример</strong><p>За минуту поступило 600 запросов, 12 из них закончились серверной ошибкой. Получается 10 запросов в секунду в среднем и 2 % ошибок. Если p95 равен 300 мс, около 30 запросов могли ждать дольше 300 мс. Это могут быть и вполне успешные запросы.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В monitor/home.json есть панели скорости ответов по кодам, задержки p95, памяти и состояния соединений. По kopilka_seconds_bucket строится оценка p95 за минуту. Умножение на 1 000 переводит секунды в миллисекунды. Это время внутри приложения, оно не включает весь путь от браузера.</p>
+   <a href="frontend/architecture.html#hw9-charts/uptime" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Можно ли по загрузке процессора в 90 % объявить сервис неисправным?</summary><p>Одной цифры мало. Важно, сколько длится нагрузка, растут ли очереди, задержки и ошибки, остаётся ли запас на ожидаемый пик.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://sre.google/sre-book/monitoring-distributed-systems/" target="_blank" rel="noopener noreferrer">Google SRE · мониторинг распределённых систем ↗</a><a href="https://prometheus.io/docs/practices/histograms/" target="_blank" rel="noopener noreferrer">Prometheus · гистограммы и расчёт перцентилей ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="49">
+ <div class="label">Билет 49 · Технический мониторинг</div>
+ <h2>Инструменты мониторинга</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Инструменты мониторинга выбирают по тому, какие данные нужны и как их предполагается использовать. Например, экспортёр выдаёт показатели программы, Prometheus собирает и хранит их, Grafana строит графики по запросам к источнику данных.</div>
+  <h3>Как это работает</h3>
+  <p>Разработчик может встроить библиотеку измерений прямо в программу. Если сервис уже готов и выдаёт сведения в своём формате, используют экспортёр. Это небольшая программа, которая запрашивает состояние сервиса и переводит ответ в понятный сборщику вид.</p>
+<p>Prometheus периодически обращается к адресам источников. По собранным рядам можно задавать вопросы на языке запросов PromQL. Например, можно узнать, сколько запросов в секунду обслужили все экземпляры приложения вместе.</p>
+<p>Grafana позволяет сохранить запросы и расположить результаты на одной странице. Если нужны автоматические сообщения, можно настроить правила оповещения в Grafana или связать правила Prometheus с Alertmanager. Последний группирует срабатывания и отправляет их получателям.</p>
+  <div class="example"><strong>Пример</strong><p>Если график базы опустел, сначала проверяют, видит ли Prometheus экспортёр. Затем выясняют, смог ли экспортёр обратиться к самой базе. Если данные есть, смотрят выбранный интервал времени и запрос в Grafana.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В monitor/metrics.sh запускаются экспортёры Linux, NGINX, Redis и двух PostgreSQL. HAProxy отдаёт показатели сам на порту 8404. В docs/results.txt зафиксированы 18 доступных источников с Graylog и шесть панелей Grafana. Сигналы о проблемах сайта выделяет Logstash. Alertmanager здесь не установлен.</p>
+   <a href="frontend/architecture.html#hw9/grafana" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Почему адресов мониторинга 18, а источников журналов 26?</summary><p>Это разные единицы подсчёта. Отдельно считаются адреса опроса числовых метрик и процессы, для которых собираются журналы. У одного процесса может быть журнал без собственного адреса метрик.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://prometheus.io/docs/introduction/overview/" target="_blank" rel="noopener noreferrer">Prometheus · компоненты и схема сбора ↗</a><a href="https://grafana.com/docs/grafana/latest/datasources/prometheus/" target="_blank" rel="noopener noreferrer">Grafana · подключение к Prometheus ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="50">
+ <div class="label">Билет 50 · Технический мониторинг</div>
+ <h2>Метрики приложений</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Метрики приложения описывают выполняемую им работу. Например, сколько запросов завершилось успешно, сколько времени заняла обработка, как часто нужные данные нашлись в кэше и сколько сообщений получил обработчик очереди.</div>
+  <h3>Как это работает</h3>
+  <p>Место измерения выбирает разработчик. Если нужно считать успешные покупки, показатель увеличивают после подтверждения сохранения данных. Если увеличить его сразу при открытии формы, получится число попыток, включая отменённые.</p>
+<p>Счётчик (counter) растёт по мере событий и может сброситься при перезапуске. Текущее значение (gauge) способно расти и уменьшаться, например длина очереди. Гистограмма (histogram) распределяет измерения по границам, чтобы оценивать длительность большинства операций и медленных запросов.</p>
+<p>Нужно понимать, что именно попало в подсчёт. Запрос, остановленный до входа в приложение, не попадёт в его счётчик. Повторная доставка сообщения может увеличить число получений без появления второй покупки.</p>
+  <div class="example"><strong>Пример</strong><p>Из 100 чтений истории в 80 случаях удалось использовать сохранённую копию. Доля попаданий в кэш равна 80 %. Если за это же время было ещё 50 входов в систему, включать их в число чтений истории нельзя.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В app/api.py показатель kopilka_requests_total считает ответы по кодам, kopilka_seconds измеряет длительность, kopilka_hits_total учитывает попадания в кэш истории. В app/events.py у kopilka_events_total есть метка action. После подтверждения брокером публикации отправитель увеличивает счётчик с пометкой sent. Счётчик received увеличивает обработчик worker перед подтверждением получения.</p>
+   <a href="frontend/architecture.html#hw9-charts/meters" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Разность отправленных и полученных событий точно равна длине очереди?</summary><p>Нет. Процессы могут перезапускаться, между измерениями проходит время, а часть сообщений доставляется повторно. Для размера очереди лучше использовать показатели самого RabbitMQ.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://prometheus.io/docs/concepts/metric_types/" target="_blank" rel="noopener noreferrer">Prometheus · типы метрик ↗</a><a href="https://prometheus.io/docs/practices/instrumentation/" target="_blank" rel="noopener noreferrer">Prometheus · выбор показателей и меток ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="51">
+ <div class="label">Билет 51 · Технический мониторинг</div>
+ <h2>Системные метрики</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Системные метрики описывают состояние операционной системы и ресурсов машины. Обычно следят за процессором, памятью, дисками и сетью. Их сопоставляют со временем ответа приложения, чтобы понять, что ограничивает производительность.</div>
+  <h3>Как это работает</h3>
+  <p>У процессора проверяют долю занятого времени и число задач, ждущих выполнения. У памяти смотрят доступный объём и активность подкачки, при которой часть данных из оперативной памяти переносится во вспомогательное хранилище.</p>
+<p>Для диска важны и свободное место, и время чтения или записи. Диск может оставаться почти пустым и при этом медленно отвечать. Для сети полезны объём переданных данных за секунду, ошибки и потери пакетов.</p>
+<p>Значения сравнивают с обычной работой той же машины. Малое количество совершенно свободной памяти в Linux само по себе мало говорит о проблемах. Ядро использует часть памяти как кэш и может высвободить её при необходимости.</p>
+  <div class="example"><strong>Пример</strong><p>На машине установлено 16 ГиБ оперативной памяти. Система оценивает, что ещё 4 ГиБ можно предоставить программам без подкачки. По такой оценке занято 100 × (1 − 4 / 16) = 75 %. Это оценка для всей машины.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В monitor/metrics.sh программа node_exporter читает служебные каталоги /proc и /sys в режиме только чтения. Prometheus опрашивает её на порту 9100. Панель в monitor/home.json вычисляет занятый процент по node_memory_MemAvailable_bytes и node_memory_MemTotal_bytes.</p>
+   <a href="frontend/architecture.html#hw9-charts/ram" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Можно ли по этой панели сказать, сколько памяти потребляет именно «Копилка»?</summary><p>Нет. На том же компьютере работают другие процессы. Чтобы определить вклад приложения, потребуется отдельное измерение по его процессам или группам контейнеров.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://prometheus.io/docs/guides/node-exporter/" target="_blank" rel="noopener noreferrer">Prometheus · сбор показателей Linux с Node Exporter ↗</a><a href="https://docs.kernel.org/filesystems/proc.html" target="_blank" rel="noopener noreferrer">Документация ядра Linux · /proc/meminfo ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="52">
+ <div class="label">Билет 52 · Мониторинг безопасности</div>
+ <h2>Источники данных для мониторинга безопасности</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Источники мониторинга информационной безопасности — системы, которые оставляют сведения о действиях и изменениях. По этим сведениям выясняют, кто или что выполнило действие, когда оно произошло, какой объект затронут и чем всё закончилось.</div>
+  <h3>Как это работает</h3>
+  <p>У разных источников разные возможности. Служба входа знает учётную запись и результат проверки личности. Приложение знает смысл операции. Журнал базы может показать изменение записи. Сетевой экран видит адреса и решения о пропуске соединений.</p>
+<p>Сведения также поступают от рабочих станций, операционных систем, облачных служб и средств защиты. Для сопоставления нужны согласованное время, имя источника и по возможности общий идентификатор запроса. Для важных действий полезно фиксировать и успешные результаты.</p>
+<p>Заранее определяют допустимый состав записи. Пароли, ключи доступа и действующие идентификаторы сеансов не следует записывать в журнал. Сам журнал тоже требует ограничений доступа, потому что содержит сведения о пользователях и устройстве системы.</p>
+  <div class="example"><strong>Пример</strong><p>Если сотрудник сообщил о неожиданном изменении своей роли, журнал входа покажет время сеанса. Для выяснения, кто и кому выдал новые права, нужна запись самого административного действия с прежним и новым значением роли.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>В frontend/nginx.conf журнал NGINX содержит адрес, метод, путь, порт, статус и время обработки. В app/events.py worker выводит номер полученного события. Скрипт lab собирает отдельные файлы 26 процессов. Полного аудита изменений ролей с именем инициатора в приложении нет.</p>
+   <a href="frontend/architecture.html#hw10-sources/files" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Можно ли определить человека по одному сетевому адресу?</summary><p>Не всегда. Несколько людей могут выходить через один шлюз. Для обоснованного вывода нужны дополнительные сведения, например подтверждённая учётная запись и запись действия в приложении.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">OWASP · что стоит записывать в журналы ↗</a><a href="https://csrc.nist.gov/pubs/sp/800/92/final" target="_blank" rel="noopener noreferrer">NIST SP 800-92 · управление журналами безопасности ↗</a></div>
+ </div>
+</article>
+<article data-status="есть" data-number="53">
+ <div class="label">Билет 53 · Мониторинг безопасности</div>
+ <h2>Инструменты мониторинга безопасности</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Инструменты мониторинга безопасности собирают события, помогают искать в них признаки проблем и разбирать срабатывания. SIEM (Security Information and Event Management) — система управления информацией и событиями безопасности. Она объединяет данные из разных источников и позволяет применять правила обнаружения.</div>
+  <h3>Как это работает</h3>
+  <p>На компьютерах и в сети могут работать отдельные средства наблюдения. Например, EDR (Endpoint Detection and Response) регистрирует происходящее на рабочих станциях и серверах и помогает реагировать на угрозы. Сетевой датчик следит за обменом между узлами.</p>
+<p>Центральная система принимает события, приводит важные поля к общему виду и создаёт индекс, по которому можно быстро найти нужные записи. Правила помогают выделять случаи, требующие внимания. Аналитик может проверить время, источник и соседние события.</p>
+<p>В наборе ELK три основные роли. Logstash принимает и преобразует данные, Elasticsearch хранит документы и выполняет поиск, Kibana предоставляет интерфейс. Возможности управления инцидентами зависят от того, какие функции системы действительно настроены.</p>
+  <div class="example"><strong>Пример</strong><p>Когда дежурный получает предупреждение о сбое, он открывает записи за нужную минуту, выбирает имя сервера, находит соответствующий запрос и выясняет, сопровождался ли он ошибкой приложения.</p></div>
+  <div class="project"><strong>Копилка · Есть в проекте</strong><p>По monitor/logstash.conf один сборщик отправляет события в Elasticsearch, Graylog и Splunk. Для ELK доступен индекс kopilka-logs, Graylog использует OpenSearch, в Splunk данные попадают в индекс main. В docs/results.txt у каждого получателя найдены все 26 имён источников.</p>
+   <a href="frontend/architecture.html#hw10/logstash" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Зачем в учебном проекте сразу три системы?</summary><p>Так можно показать один поток данных в трёх интерфейсах и проверить экспорт. Для реальной эксплуатации выбор зависит от цены, объёма данных и нужных функций. Три системы на одном ноутбуке зависят от его исправности.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.microsoft.com/en-us/security/business/security-101/what-is-siem" target="_blank" rel="noopener noreferrer">Microsoft Security · возможности SIEM ↗</a><a href="https://www.elastic.co/docs/get-started/the-stack" target="_blank" rel="noopener noreferrer">Elastic · как устроен Elastic Stack ↗</a></div>
+ </div>
+</article>
+<article data-status="теория" data-number="54">
+ <div class="label">Билет 54 · Мониторинг безопасности</div>
+ <h2>Центр мониторинга и реагирования на инциденты (SOC)</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>SOC (Security Operations Center) — центр мониторинга и реагирования на инциденты информационной безопасности. Это команда, её рабочие процедуры и средства наблюдения. Задача центра — заметить опасное событие, оценить последствия, организовать ответ и проверить, что риск устранён.</div>
+  <h3>Как это работает</h3>
+  <p>Сначала определяют, какие системы особенно ценны, какие события о них собирать, кто дежурит и кого вызывать. Для непрерывной работы организуют смены и передачу незавершённых расследований.</p>
+<p>На первой линии проверяют срабатывание и отсеивают очевидные ложные тревоги. Если нужны специальные знания, расследование передают более опытным аналитикам. Вместе с владельцем сервиса они выясняют масштаб и согласуют меры. Конкретное разделение ролей зависит от организации.</p>
+<p>В карточке инцидента фиксируют факты, время, принятые решения и ответственных. После восстановления уточняют правила и инструкции. Полезно измерять время до обнаружения, время до начала работы и долю ошибочных тревог.</p>
+  <div class="example"><strong>Пример</strong><p>После обновления портала резко выросло число отказов во входе. Дежурный сверяет время с журналом изменений, связывается с владельцем портала и проверяет, не затронуты ли другие системы. Если причина в настройке, это тоже нужно документировать.</p></div>
+  <div class="project"><strong>Копилка · Только теория</strong><p>В «Копилке» командой ./lab alerts можно вывести локальные сигналы, а через Kibana, Splunk и Graylog проверить обстоятельства. Студент на защите может сыграть роль дежурного. Команды со сменами, очереди расследований, распределения полномочий и формальной процедуры передачи инцидентов в проекте нет.</p>
+   <a href="frontend/architecture.html#hw10/alerts" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Чем SOC отличается от SIEM?</summary><p>SIEM собирает и анализирует данные. SOC использует результаты анализа вместе с другими сведениями, принимает решения и организует работу людей. Установка программы сама по себе не создаёт такой центр.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.microsoft.com/en-us/security/business/security-101/what-is-a-security-operations-center-soc" target="_blank" rel="noopener noreferrer">Microsoft Security · устройство и задачи SOC ↗</a><a href="https://www.microsoft.com/en-us/security/business/security-101/what-is-siem" target="_blank" rel="noopener noreferrer">Microsoft Security · возможности SIEM ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="55">
+ <div class="label">Билет 55 · Мониторинг безопасности</div>
+ <h2>Паттерны обнаружения угроз</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Паттерн обнаружения угрозы — узнаваемый признак или сочетание событий, по которому система выделяет подозрительную ситуацию. Срабатывание даёт основание проверить гипотезу. Окончательный вывод зависит от контекста и дополнительных данных.</div>
+  <h3>Как это работает</h3>
+  <p>Один способ — искать совпадение с известным признаком, например обращение к ресурсу, который организация заранее пометила как запрещённый. Другой способ — считать события и сравнивать число с заданным порогом за период.</p>
+<p>Для некоторых случаев важен порядок событий. Например, сначала меняются права учётной записи, затем сразу выполняется редкое административное действие. Эти события должны относиться к одной учётной записи. Также можно искать отклонение от обычного поведения конкретного сервиса.</p>
+<p>При настройке правила указывают источники, условия и ожидаемую реакцию. Проверяют ложные срабатывания, когда безопасное действие вызвало тревогу, и пропуски, когда известный опасный случай не был отмечен. Регламентные работы и учебные проверки могут объяснить необычную картину.</p>
+  <div class="example"><strong>Пример</strong><p>Ежедневная выгрузка отчёта в полночь может быть обычным заданием. Та же выгрузка с новой учётной записи сразу после выдачи расширенных прав требует дополнительной проверки.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В monitor/logstash.conf есть два простых правила для строк front с портом 443. Код 429 помечается как WARNING (предупреждение), любой код от 500 до 599 — как ALERT (тревога). Они обозначают превышение квоты или серверный сбой. Анализа привычного поведения и поиска цепочек событий здесь нет.</p>
+   <a href="frontend/architecture.html#hw10/level" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Как объяснить WARNING во время собственной демонстрации?</summary><p>Проверка из check/web.py намеренно доходит до границы квоты. Сигнал правильно отражает ограничение запросов. Чтобы говорить о злонамеренной активности, нужны другие свидетельства.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://www.elastic.co/docs/solutions/security/detect-and-alert/threshold" target="_blank" rel="noopener noreferrer">Elastic · пороговые правила ↗</a><a href="https://www.elastic.co/docs/solutions/security/detect-and-alert/eql" target="_blank" rel="noopener noreferrer">Elastic · правила корреляции событий ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="56">
+ <div class="label">Билет 56 · Мониторинг безопасности</div>
+ <h2>Процесс реагирования на инциденты</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Реагирование на инцидент — согласованные действия от обнаружения проблемы до безопасного восстановления работы и разбора причин. Важно ограничить вред, сохранить сведения для расследования и подтвердить, что проблема устранена.</div>
+  <h3>Как это работает</h3>
+  <p>Заранее определяют ответственных, каналы связи, полномочия, способы резервного копирования и критерии срочности. Когда приходит сигнал, его проверяют, устанавливают время начала, затронутые системы и возможный ущерб. Отдельно выясняют, требуется ли объявлять инцидент безопасности.</p>
+<p>Далее ограничивают распространение последствий и устраняют причину. Например, по согласованному регламенту временно приостанавливают доступ к затронутой функции. Сохраняют относящиеся к делу журналы, защищают их от изменения и записывают, кто, когда и что сделал.</p>
+<p>Сервис возвращают в работу под наблюдением. Проверяют основные действия пользователей и целостность данных. Заинтересованным сторонам сообщают результат. Затем команда разбирает, почему это произошло, какие сигналы помогли и что нужно исправить в системе и инструкциях.</p>
+  <div class="example"><strong>Пример</strong><p>Если доступ к отчётам случайно получили лишние сотрудники, ограничивают выдачу отчётов, выясняют, кто успел их получить, исправляют права и проверяют доступ с разрешённой и запрещённой ролями. Итоги расследования фиксируют.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В check/firewall.sh есть учебный опыт со сбоем. При временном запрете соединений с базой вход меняет ответ с 200 на 503. В журнале возникает ALERT. После снятия запрета снова ожидается 200. Это пример обнаружения и проверки восстановления. Полноценное расследование инцидента безопасности здесь не автоматизировано.</p>
+   <a href="frontend/architecture.html#hw4/block" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Когда можно считать инцидент закрытым?</summary><p>Когда выполнены согласованные критерии восстановления, оценены последствия, проверены исправления и зафиксированы решения. Одного исчезнувшего предупреждения недостаточно, ведь мог перестать работать и сбор событий.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" target="_blank" rel="noopener noreferrer">NIST SP 800-61 Rev. 3 · реагирование на инциденты ↗</a><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf" target="_blank" rel="noopener noreferrer">NIST SP 800-61 Rev. 3 · действия и сохранение свидетельств ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="57">
+ <div class="label">Билет 57 · Мониторинг безопасности</div>
+ <h2>Подсистемы мониторинга безопасности</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>В мониторинге безопасности выделяют подсистемы сбора, доставки, обработки, хранения, анализа, оповещения и работы с инцидентами. У каждой есть свой результат. Сначала появляется запись о событии, затем оценка её значимости, а при необходимости начинается расследование.</div>
+  <h3>Как это работает</h3>
+  <p>Сборщик получает сведения с серверов, от приложений и средств защиты. Доставка переносит их к обработчику. Если сеть ненадёжна, полезны буфер и подтверждение получения. Нужен также контроль, продолжают ли поступать свежие события.</p>
+<p>Обработчик разбирает записи на поля и приводит их к общей форме. При наличии справочников можно дополнить событие сведениями о владельце или важности сервера. Хранилище позволяет найти исходные сведения и проследить историю.</p>
+<p>Анализатор проверяет правила по одному или нескольким событиям. Подсистема оповещения передаёт результат ответственным. Если проблема подтверждается, в системе работы с инцидентами фиксируют приоритет, назначают исполнителя, отслеживают действия и документируют закрытие.</p>
+  <div class="example"><strong>Пример</strong><p>На проходной считыватель фиксирует отказ по пропуску. Центральный журнал получает время и номер двери. Несколько отказов подряд у особо важного помещения могут стать поводом для звонка дежурному.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В «Копилке» lab направляет вывод процессов в файлы. В monitor/logstash.conf Logstash читает их, выделяет компонент, применяет два правила и передаёт данные трём получателям. Помеченные строки также записываются в output/lab/alerts/events.log. Автоматического создания карточек инцидентов и назначения ответственного нет.</p>
+   <a href="frontend/architecture.html#hw10" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Что случится при остановке общего Logstash?</summary><p>Приложение может продолжать работу, а локальные файлы будут пополняться в пределах ограничений. Передача новых событий в три системы и формирование сигналов приостановятся. Успеет ли сборщик догнать пропущенное, зависит от сохранности файлов.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://csrc.nist.gov/pubs/sp/800/92/final" target="_blank" rel="noopener noreferrer">NIST SP 800-92 · управление журналами безопасности ↗</a><a href="https://www.microsoft.com/en-us/security/business/security-101/what-is-siem" target="_blank" rel="noopener noreferrer">Microsoft Security · возможности SIEM ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="58">
+ <div class="label">Билет 58 · Мониторинг безопасности</div>
+ <h2>Хранение данных мониторинга безопасности</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Хранение журналов безопасности должно позволять найти и проверить нужное событие даже спустя время. Для этого определяют, что сохранять, на какой срок, кто может читать и изменять записи, как защитить их от потери и как проверить восстановление.</div>
+  <h3>Как это работает</h3>
+  <p>Для расследования полезны исходная строка и разобранные поля. Первую можно перепроверить, по вторым удобно искать. Недавние события обычно держат в быстро доступном поисковом хранилище, старые можно переносить в более дешёвый архив.</p>
+<p>Срок хранения выбирают по требованиям организации, применимым правилам и тому, насколько поздно может понадобиться расследование. Считают место для потока записей, индексов, копий и запаса. Заранее определяют порядок удаления по истечении срока.</p>
+<p>Чтение и изменение журналов ограничивают разными правами. Для важных записей применяют защищённые копии, проверки целостности и учёт доступа. Если единственный сервер потерян, копия на том же диске не поможет. Отдельно проверяют, все ли события дошли до хранилища.</p>
+  <div class="example"><strong>Пример</strong><p>При 100 событиях в секунду и среднем размере 500 байт за сутки получится 100 × 500 × 86 400 = 4,32 ГБ исходных данных. За 30 дней это 129,6 ГБ до учёта сжатия, индексов и копий.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В lab задан предел 5 МБ для отдельного файла вывода контейнера. В monitor/logstash.conf события идут в индекс kopilka-logs. Для этого выхода Logstash управление жизненным циклом индекса отключено. Graylog и Splunk получают копии по протоколу UDP (User Datagram Protocol) без гарантии доставки каждой записи. Все хранилища расположены на одном ноутбуке.</p>
+   <a href="frontend/architecture.html#hw10/elastic" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Доказывает ли результат «26 из 26» отсутствие потерь?</summary><p>Он подтверждает наличие каждого источника в накопленных данных. Для проверки полноты за период потребовалось бы сравнить конкретные отправленные и принятые события, учитывая повторы и задержки.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-92.pdf" target="_blank" rel="noopener noreferrer">NIST SP 800-92, раздел 3 · обработка и сопоставление записей ↗</a><a href="https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management" target="_blank" rel="noopener noreferrer">Elasticsearch · жизненный цикл индексов ↗</a></div>
+ </div>
+</article>
+<article data-status="частично" data-number="59">
+ <div class="label">Билет 59 · Мониторинг безопасности</div>
+ <h2>Нормализация данных безопасности</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Нормализация событий безопасности — приведение сведений из разных источников к общей форме и одинаковому смыслу. После этого одним запросом можно найти, например, все отказы в доступе независимо от того, какая программа их записала.</div>
+  <h3>Как это работает</h3>
+  <p>Сначала определяют, какие поля понадобятся для анализа. Обычно это время события, источник, действие, адрес клиента, объект и результат. Время самого события нужно отличать от момента, когда сборщик получил запись.</p>
+<p>Далее выполняют разбор. Он извлекает значения из текста. Нормализация присваивает им общие названия, типы и единицы измерения. Время приводят к одной временной зоне, длительность к одной единице, значения результата сопоставляют по смыслу.</p>
+<p>Неизвестные значения отмечают отдельно. Если трудно понять, чей именно адрес записан, полезно оставить исходное поле, пока его смысл не уточнён. Для исправления ошибок разбора сохраняют допустимую исходную запись и проверяют преобразование на примерах.</p>
+  <div class="example"><strong>Пример</strong><p>Один сервер указывает длительность как 0,25 секунды, другой как 250 миллисекунд. После пересчёта у обоих будет duration_ms = 250. Если просто переименовать поля без пересчёта, один сервер покажется в тысячу раз быстрее.</p></div>
+  <div class="project"><strong>Копилка · Частично</strong><p>В monitor/logstash.conf фильтр dissect извлекает из пути /logs/api21.log поле component со значением api21. Так появляется общее имя источника. Строки NGINX с 5xx и 429 дополнительно классифицируются по level. Время, адрес, метод и статус всех систем в единую схему пока не приведены.</p>
+   <a href="frontend/architecture.html#hw10/parse" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Чем нормализация отличается от обогащения?</summary><p>Нормализация делает сопоставимыми уже имеющиеся данные. При обогащении добавляют сведения из другого места, например по имени сервера находят его владельца и важность для организации.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://learn.microsoft.com/en-us/azure/sentinel/normalization" target="_blank" rel="noopener noreferrer">Microsoft Sentinel · нормализация данных ↗</a><a href="https://www.elastic.co/docs/reference/logstash/plugins/plugins-filters-dissect" target="_blank" rel="noopener noreferrer">Logstash · извлечение полей фильтром Dissect ↗</a></div>
+ </div>
+</article>
+<article data-status="теория" data-number="60">
+ <div class="label">Билет 60 · Мониторинг безопасности</div>
+ <h2>Корреляция данных безопасности</h2>
+ <div class="answer">
+  <div class="short"><strong>Короткий ответ</strong>Корреляция событий безопасности — поиск связи между несколькими записями. Она помогает увидеть общую ситуацию, даже если каждое событие по отдельности выглядит обычным. Для проверки связи используют общие признаки, время и при необходимости порядок действий.</div>
+  <h3>Как это работает</h3>
+  <p>Сначала формулируют гипотезу. Например, после выдачи новых прав учётная запись сразу обратилась к важному отчёту. Для проверки нужны записи о выдаче роли и о чтении отчёта, время и идентификатор того же пользователя.</p>
+<p>Затем задают правило сопоставления. Нужно убедиться, что получатель новых прав совпадает с тем, кто открыл отчёт. Устанавливают допустимый интервал и порядок действий. Учитывают задержку доставки журналов, повторные записи и расхождение часов.</p>
+<p>Результат должен позволять перейти к исходным событиям. Совпадение по времени ещё не доказывает причинную связь. Задача аналитика — проверить контекст, в том числе согласованные изменения и обычные рабочие процессы.</p>
+  <div class="example"><strong>Пример</strong><p>В 10 часов сотруднику дали доступ к отчётам. Через три минуты он выгрузил отчёт. Одно правило может связать записи по номеру сотрудника в пределах пяти минут. Если доступ выдали одному, а отчёт открыл другой, совпадения быть не должно.</p></div>
+  <div class="project"><strong>Копилка · Только теория</strong><p>В monitor/logstash.conf каждая строка проверяется самостоятельно. Это классификация отдельных событий. В учебном разборе можно вручную сопоставить ошибку Storage error из app/api.py и статус 503 на входе NGINX с временем опыта check/firewall.sh. Сквозного идентификатора запроса и автоматического правила такой корреляции нет.</p>
+   <a href="frontend/architecture.html#hw10/level" target="_blank" rel="noopener">Показать на карте проекта ↗</a>
+  </div>
+  <details><summary>Чем корреляция отличается от агрегации?</summary><p>Агрегация отвечает, например, сколько отказов было за минуту. Корреляция выясняет, какие события могут относиться к одному случаю и как связаны их участники и действия.</p></details>
+  <div class="sources"><strong>Источники</strong><a href="https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-92.pdf" target="_blank" rel="noopener noreferrer">NIST SP 800-92, раздел 3 · обработка и сопоставление записей ↗</a><a href="https://www.elastic.co/docs/solutions/security/detect-and-alert/eql" target="_blank" rel="noopener noreferrer">Elastic · правила корреляции событий ↗</a></div>
+ </div>
+</article>
+
+  <p id="prompt" hidden>Сначала ответьте вслух. Попробуйте дать определение, объяснить ход работы и привести один пример из проекта.</p>
+  <button id="flip" hidden>Сверить ответ</button>
+  <div id="bottom">
+   <button id="known" aria-pressed="false">Уже знаю</button>
+   <a href="frontend/architecture.html">Карта ДЗ 1–10 ↗</a>
+   <button id="forward">Дальше →</button>
+  </div>
+ </div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const articles=[...document.querySelectorAll('article')],links=[...document.querySelectorAll('nav a')];
+const terms=articles.map(a=>a.textContent.toLowerCase());
+let current,practice=false,eligible=[],known=new Set();
+try{known=new Set(JSON.parse(localStorage.getItem('kopilka.exam.2026')||'[]'))}catch{}
+function filter(){
+ const q=$('query').value.trim().toLowerCase(),f=$('filter').value;
+ eligible=[];
+ links.forEach((a,i)=>{
+  const n=i+1,done=known.has(n);
+  const match=/^\d+$/.test(q)?Number(q)===n:terms[i].includes(q);
+  const pass=f==='all'||f==='todo'&&!done||f==='done'&&done||f===articles[i].dataset.status;
+  a.classList.toggle('done',done);
+  a.hidden=!(match&&pass);
+  if(!a.hidden)eligible.push(n);
+ });
+ for(const group of $('list').children)group.hidden=!group.querySelector('a:not([hidden])');
+ $('score').textContent='Знаю '+known.size+' из 60 · В списке '+eligible.length;
+ $('progress').value=known.size;
+ $('empty').hidden=!!eligible.length;
+ $('shuffle').disabled=!eligible.length;
+}
+function toggleMenu(show){
+ document.body.classList.toggle('open',show);
+ if(show)$('query').focus();
+}
+function show(){
+ const n=Number(location.hash.slice(2));
+ current=location.hash.startsWith('#q')&&Number.isInteger(n)&&n>=1&&n<=60?n:1;
+ articles.forEach((a,i)=>{
+  a.hidden=i+1!==current;
+  links[i].toggleAttribute('aria-current',!a.hidden);
+  a.querySelector('.answer').hidden=practice;
+  a.querySelector('details').open=false;
+ });
+ $('prompt').hidden=$('flip').hidden=!practice;
+ $('number').textContent=String(current).padStart(2,'0')+' / 60';
+ document.title='Билет '+current+' · '+articles[current-1].querySelector('h2').textContent;
+ $('prev').disabled=current===1;
+ $('next').disabled=$('forward').disabled=current===60;
+ $('known').setAttribute('aria-pressed',known.has(current));
+ $('known').textContent=known.has(current)?'✓ Уже знаю':'Отметить изученным';
+ toggleMenu(false);
+ const item=links[current-1],nav=$('list');
+ if(!item.hidden)nav.scrollTop+=item.getBoundingClientRect().top-nav.getBoundingClientRect().top-nav.clientHeight*.35;
+ window.scrollTo(0,0);
+}
+function go(n){
+ if(n<1||n>60)return;
+ if(location.hash==='#q'+n)show();else location.hash='q'+n;
+}
+$('list').onclick=e=>{
+ const a=e.target.closest('a');
+ if(a){e.preventDefault();go(Number(a.hash.slice(2)))}
+};
+$('query').oninput=$('filter').onchange=filter;
+$('query').onkeydown=e=>{if(e.key==='Enter'&&eligible.length)go(eligible[0])};
+$('menu').onclick=()=>toggleMenu(true);
+$('close').onclick=$('shade').onclick=()=>toggleMenu(false);
+$('shuffle').onclick=()=>{
+ const pool=eligible.length>1?eligible.filter(n=>n!==current):eligible;
+ if(pool.length)go(pool[Math.floor(Math.random()*pool.length)]);
+};
+$('prev').onclick=()=>go(current-1);
+$('next').onclick=$('forward').onclick=()=>go(current+1);
+$('practice').onclick=()=>{
+ practice=!practice;
+ $('practice').setAttribute('aria-pressed',practice);show();
+};
+$('flip').onclick=()=>{
+ articles[current-1].querySelector('.answer').hidden=false;
+ $('prompt').hidden=$('flip').hidden=true;
+};
+$('known').onclick=()=>{
+ if(known.has(current))known.delete(current);else known.add(current);
+ try{localStorage.setItem('kopilka.exam.2026',JSON.stringify([...known]))}catch{}
+ filter();
+ $('known').setAttribute('aria-pressed',known.has(current));
+ $('known').textContent=known.has(current)?'✓ Уже знаю':'Отметить изученным';
+};
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='Escape'){toggleMenu(false);$('query').blur();return}
+ if(e.target.matches('input,select'))return;
+ if(e.key==='/'){e.preventDefault();if(!document.querySelector('aside').offsetWidth)toggleMenu(true);$('query').focus()}
+ if(e.key==='ArrowLeft')go(current-1);
+ if(e.key==='ArrowRight')go(current+1);
+});
+window.addEventListener('hashchange',show);
+filter();show();
+</script>
+</body>
+</html>

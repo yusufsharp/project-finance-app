@@ -58,62 +58,70 @@ GET /api 200 pod21
 GET /api 200 pod22
 GET /api 200 pod21
 GET /api 429   ip-window
+
+Правила после обновления и повторной проверки ДЗ 4, 17.12.2026
 api21
--P INPUT ACCEPT
+-P INPUT DROP
 -P FORWARD DROP
--P OUTPUT ACCEPT
+-P OUTPUT DROP
 -A INPUT -i lo -j ACCEPT
 -A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
 -A INPUT -s 10.72.3.40/32 -p tcp -m tcp --dport 9101 -j ACCEPT
 -A INPUT -s 10.72.1.10/32 -p tcp -m tcp --dport 5000 -j ACCEPT
--A INPUT -j REJECT --reject-with icmp-port-unreachable
 -A OUTPUT -o lo -j ACCEPT
 -A OUTPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
--A OUTPUT -d 10.72.3.8/29 -p tcp -m tcp --dport 5672 -j ACCEPT
--A OUTPUT -d 10.72.2.10/31 -p tcp -m tcp --dport 5432 -j ACCEPT
+-A OUTPUT -d 10.72.3.10/32 -p tcp -m tcp --dport 5672 -j ACCEPT
+-A OUTPUT -d 10.72.3.11/32 -p tcp -m tcp --dport 5672 -j ACCEPT
+-A OUTPUT -d 10.72.3.12/32 -p tcp -m tcp --dport 5672 -j ACCEPT
+-A OUTPUT -d 10.72.2.10/32 -p tcp -m tcp --dport 5432 -j ACCEPT
+-A OUTPUT -d 10.72.2.11/32 -p tcp -m tcp --dport 5432 -j ACCEPT
 -A OUTPUT -d 10.72.2.12/32 -p tcp -m tcp --dport 6379 -j ACCEPT
--A OUTPUT -j REJECT --reject-with icmp-port-unreachable
 -P INPUT DROP
--P FORWARD ACCEPT
+-P FORWARD DROP
 -P OUTPUT DROP
 api22
--P INPUT ACCEPT
+-P INPUT DROP
 -P FORWARD DROP
--P OUTPUT ACCEPT
+-P OUTPUT DROP
 -A INPUT -i lo -j ACCEPT
 -A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
 -A INPUT -s 10.72.3.40/32 -p tcp -m tcp --dport 9101 -j ACCEPT
 -A INPUT -s 10.72.1.10/32 -p tcp -m tcp --dport 5000 -j ACCEPT
--A INPUT -j REJECT --reject-with icmp-port-unreachable
 -A OUTPUT -o lo -j ACCEPT
 -A OUTPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
--A OUTPUT -d 10.72.3.8/29 -p tcp -m tcp --dport 5672 -j ACCEPT
--A OUTPUT -d 10.72.2.10/31 -p tcp -m tcp --dport 5432 -j ACCEPT
+-A OUTPUT -d 10.72.3.10/32 -p tcp -m tcp --dport 5672 -j ACCEPT
+-A OUTPUT -d 10.72.3.11/32 -p tcp -m tcp --dport 5672 -j ACCEPT
+-A OUTPUT -d 10.72.3.12/32 -p tcp -m tcp --dport 5672 -j ACCEPT
+-A OUTPUT -d 10.72.2.10/32 -p tcp -m tcp --dport 5432 -j ACCEPT
+-A OUTPUT -d 10.72.2.11/32 -p tcp -m tcp --dport 5432 -j ACCEPT
 -A OUTPUT -d 10.72.2.12/32 -p tcp -m tcp --dport 6379 -j ACCEPT
--A OUTPUT -j REJECT --reject-with icmp-port-unreachable
 -P INPUT DROP
--P FORWARD ACCEPT
+-P FORWARD DROP
 -P OUTPUT DROP
 worker
--P INPUT ACCEPT
+-P INPUT DROP
 -P FORWARD DROP
--P OUTPUT ACCEPT
+-P OUTPUT DROP
 -A INPUT -i lo -j ACCEPT
 -A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
 -A INPUT -s 10.72.3.40/32 -p tcp -m tcp --dport 9101 -j ACCEPT
--A INPUT -j REJECT --reject-with icmp-port-unreachable
 -A OUTPUT -o lo -j ACCEPT
 -A OUTPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
--A OUTPUT -d 10.72.3.8/29 -p tcp -m tcp --dport 5672 -j ACCEPT
--A OUTPUT -j REJECT --reject-with icmp-port-unreachable
+-A OUTPUT -d 10.72.3.10/32 -p tcp -m tcp --dport 5672 -j ACCEPT
+-A OUTPUT -d 10.72.3.11/32 -p tcp -m tcp --dport 5672 -j ACCEPT
+-A OUTPUT -d 10.72.3.12/32 -p tcp -m tcp --dport 5672 -j ACCEPT
 -P INPUT DROP
--P FORWARD ACCEPT
+-P FORWARD DROP
 -P OUTPUT DROP
 API → PostgreSQL разрешено, worker → PostgreSQL запрещено
+worker → rabbit1:5672 разрешено, порт 15692 запрещён
 Другой IP → 403
-POST /auth/login 200 pod22
-POST /auth/login 503 pod21
-POST /auth/login 200 pod22
+POST /auth/login 200 pod21
+POST /auth/login 503 pod22
+POST /auth/login 200 pod21
+
+Метрики исходного прогона
+
 graylog 10.72.4.90:9833 up
 haproxy 10.72.1.10:8404 up
 nginx 10.72.1.41:9113 up
@@ -154,3 +162,28 @@ ELK 26 из 26 отсутствуют: []
 Копилка 1250 и 360 px, вход и добавление трёх операций
 Панели Grafana, Prometheus, Kibana, Splunk и Graylog открываются по HTTPS
 GUIDE.html — поиск SKIP LOCKED, скрытие кода, навигация, 20 вопросов
+
+
+Повторный прогон после изменения правил, 17.12.2026
+POST /auth/login 200 pod22
+POST /operations 201 pod21
+GET /operations 200 pod22 MISS
+GET /operations 200 pod21 HIT
+PUT /operations/67 200 pod22
+GET /operations 200 pod21 MISS
+DELETE /operations/67 200 pod22
+GET /operations 200 pod21 MISS
+POST /auth/logout 200 pod22
+GET /operations 401 pod21
+Получено событие operation.created 67
+Counter({'pod21': 250, 'pod22': 250}) 2217 req/s
+18 целей Prometheus в состоянии up, 6 панелей Grafana
+В Splunk, Graylog и ELK по 26 источников и оба сигнала, пропусков в списках нет.
+
+Карта и подготовка, 17.12.2026
+NGINX проверил конфигурацию. Chromium открыл карту по HTTPS и отдельно локальным файлом.
+18 схем, 203 уникальных узла, 378 направленных связей, 14 сценариев.
+Проверены карточки всех узлов, связи, поиск, наведение, перетаскивание и возврат раскладки.
+Сенсорный режим Chromium, 375 px. Выбор ДЗ, нажатие, масштаб двумя пальцами и перенос узла.
+EXAM.html, 360 px. 60 билетов без горизонтальной прокрутки, проверены поиск, самопроверка и сохранение отметки.
+EXAM.pdf, 60 страниц. Из каждой извлечены и сверены основной текст, пример, связь с проектом и дополнительный вопрос с ответом.

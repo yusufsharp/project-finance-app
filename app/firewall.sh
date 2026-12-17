@@ -1,22 +1,30 @@
 #!/bin/sh
 set -eu
+# Внутри пода по умолчанию всё закрыто.
+for chain in INPUT OUTPUT FORWARD; do
+    iptables -P "$chain" DROP
+    ip6tables -P "$chain" DROP
+done
 iptables -F
-iptables -P FORWARD DROP
 iptables -A INPUT -i lo -j ACCEPT
 iptables -A OUTPUT -o lo -j ACCEPT
 for chain in INPUT OUTPUT; do
     iptables -A "$chain" -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 done
-# Prometheus читает счётчики обоих типов процессов.
-iptables -A INPUT -s 10.72.3.40 -p tcp --dport 9101 -j ACCEPT
-iptables -A OUTPUT -d 10.72.3.8/29 -p tcp --dport 5672 -j ACCEPT
+
+allow_in()  { iptables -A INPUT  -s "$1" -p tcp --dport "$2" -j ACCEPT; }
+allow_out() { iptables -A OUTPUT -d "$1" -p tcp --dport "$2" -j ACCEPT; }
+
+# API и worker
+allow_in  10.72.3.40 9101  # Prometheus
+allow_out 10.72.3.10 5672  # rabbit1
+allow_out 10.72.3.11 5672  # rabbit2
+allow_out 10.72.3.12 5672  # rabbit3
+
 if [ "$1" = api ]; then
-    iptables -A INPUT -s 10.72.1.10 -p tcp --dport 5000 -j ACCEPT
-    iptables -A OUTPUT -d 10.72.2.10/31 -p tcp --dport 5432 -j ACCEPT
-    iptables -A OUTPUT -d 10.72.2.12 -p tcp --dport 6379 -j ACCEPT
+    allow_in  10.72.1.10 5000  # HAProxy
+    allow_out 10.72.2.10 5432  # pg10
+    allow_out 10.72.2.11 5432  # pg11
+    allow_out 10.72.2.12 6379  # Redis
 fi
-iptables -A INPUT -j REJECT
-iptables -A OUTPUT -j REJECT
-ip6tables -P INPUT DROP
-ip6tables -P OUTPUT DROP
 exec su-exec nobody python -u "$1.py"
